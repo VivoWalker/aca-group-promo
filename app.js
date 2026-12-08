@@ -384,159 +384,14 @@
     return filtered;
   }
 
-  const cardCache = new Map();
-  let hasMountedCards = false;
-
-  function buildCardElement(group, idx) {
-    const card = document.createElement('article');
-    card.className = `intel-card${group.isNew ? ' is-new' : ''}`;
-    card.dataset.groupId = group.id;
-    card.style.animationDelay = idx < 6 ? `${idx * 18}ms` : '0ms';
-
-    // Top Catalog Obi Strip
-    const obi = document.createElement('div');
-    obi.className = 'card-obi';
-
-    const platformTag = document.createElement('span');
-    platformTag.className = `obi-platform ${group.platform === 'QQ群' ? 'qq' : 'wechat'}`;
-    platformTag.appendChild(platformIcon(group.platform));
-    const pLabel = document.createElement('span');
-    pLabel.textContent = group.platform;
-    platformTag.appendChild(pLabel);
-
-    const obiRight = document.createElement('div');
-    obiRight.className = 'obi-right';
-
-    if (group.isNew) {
-      const newStamp = document.createElement('span');
-      newStamp.className = 'obi-new';
-      newStamp.textContent = 'NEW!';
-      obiRight.appendChild(newStamp);
-    }
-
-    const noSpan = document.createElement('span');
-    noSpan.className = 'obi-no';
-    noSpan.textContent = `NO.${group.no}`;
-    obiRight.appendChild(noSpan);
-
-    obi.appendChild(platformTag);
-    obi.appendChild(obiRight);
-
-    // Unobstructed 16:9 Artwork Cover
-    const cover = document.createElement('div');
-    cover.className = 'card-cover';
-
-    if (group.banner) {
-      const img = document.createElement('img');
-      img.src = group.banner;
-      img.alt = `${group.name} 封面`;
-      img.loading = idx < 6 ? 'eager' : 'lazy';
-      if (group.bannerPos) {
-        img.style.objectPosition = group.bannerPos;
-      }
-      img.addEventListener('error', () => {
-        img.remove();
-        cover.appendChild(buildZineCover(group));
-      });
-      cover.appendChild(img);
-    } else {
-      cover.appendChild(buildZineCover(group));
-    }
-
-    // Body
-    const body = document.createElement('div');
-    body.className = 'card-body';
-
-    const title = document.createElement('h3');
-    title.className = 'card-title';
-    title.textContent = group.name;
-
-    const tagsWrap = document.createElement('div');
-    tagsWrap.className = 'card-tags';
-    const visibleTags = group.tags.slice(0, 3);
-    visibleTags.forEach((tagText) => {
-      const tag = document.createElement('span');
-      tag.className = 'card-tag';
-      const inner = document.createElement('span');
-      inner.className = 'unskew';
-      inner.textContent = `#${tagText}`;
-      tag.appendChild(inner);
-      tagsWrap.appendChild(tag);
-    });
-    if (group.tags.length > 3) {
-      const more = document.createElement('span');
-      more.className = 'card-tag card-tag-more';
-      const inner = document.createElement('span');
-      inner.className = 'unskew';
-      inner.textContent = `+${group.tags.length - 3}`;
-      more.appendChild(inner);
-      tagsWrap.appendChild(more);
-    }
-
-    const desc = document.createElement('p');
-    desc.className = 'card-desc';
-    desc.textContent = group.desc.replace(/\n+/g, ' ');
-
-    body.appendChild(title);
-    body.appendChild(tagsWrap);
-    body.appendChild(desc);
-
-    // Footer
-    const footer = document.createElement('div');
-    footer.className = 'card-footer';
-
-    const adminWrap = document.createElement('div');
-    adminWrap.className = 'card-admin';
-    const adminLabel = document.createElement('span');
-    adminLabel.className = 'card-admin-label';
-    adminLabel.textContent = 'ADMIN';
-    const adminName = document.createElement('span');
-    adminName.className = 'card-admin-name';
-    adminName.textContent = group.admin;
-    adminWrap.appendChild(adminLabel);
-    adminWrap.appendChild(adminName);
-
-    const cta = document.createElement('button');
-    cta.type = 'button';
-    cta.className = 'card-cta';
-    cta.setAttribute('aria-label', `查看「${group.name}」详情并扫码进群`);
-
-    const ctaInner = document.createElement('span');
-    ctaInner.className = 'unskew';
-    ctaInner.appendChild(qrSvgIcon());
-    const ctaSpan = document.createElement('span');
-    ctaSpan.textContent = '扫码进群';
-    ctaInner.appendChild(ctaSpan);
-    cta.appendChild(ctaInner);
-
-    cta.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openDetailModal(group.id, true, cta);
-    });
-
-    card.addEventListener('click', () => {
-      openDetailModal(group.id, true, cta);
-    });
-
-    footer.appendChild(adminWrap);
-    footer.appendChild(cta);
-
-    card.appendChild(obi);
-    card.appendChild(cover);
-    card.appendChild(body);
-    card.appendChild(footer);
-    return card;
-  }
-
   function renderDirectory() {
     const list = getFilteredGroups();
     els.resultReadout.textContent = `显示 ${list.length} / ${groups.length} 个群`;
 
     if (list.length === 0) {
-      els.cardGrid.replaceChildren();
+      els.cardGrid.innerHTML = '';
       els.cardGrid.hidden = true;
       els.emptyState.hidden = false;
-      hasMountedCards = true;
       return;
     }
 
@@ -545,18 +400,148 @@
 
     const frag = document.createDocumentFragment();
     list.forEach((group, idx) => {
-      let card = cardCache.get(group.id);
-      if (!card) {
-        card = buildCardElement(group, idx);
-        cardCache.set(group.id, card);
-      } else if (hasMountedCards) {
-        card.style.animation = 'none';
+      const card = document.createElement('article');
+      card.className = `intel-card${group.isNew ? ' is-new' : ''}`;
+      card.dataset.groupId = group.id;
+      card.style.animationDelay = `${Math.min(idx * 25, 220)}ms`;
+
+      // Top Catalog Obi Strip
+      const obi = document.createElement('div');
+      obi.className = 'card-obi';
+
+      const platformTag = document.createElement('span');
+      platformTag.className = `obi-platform ${group.platform === 'QQ群' ? 'qq' : 'wechat'}`;
+      platformTag.appendChild(platformIcon(group.platform));
+      const pLabel = document.createElement('span');
+      pLabel.textContent = group.platform;
+      platformTag.appendChild(pLabel);
+
+      const obiRight = document.createElement('div');
+      obiRight.className = 'obi-right';
+
+      if (group.isNew) {
+        const newStamp = document.createElement('span');
+        newStamp.className = 'obi-new';
+        newStamp.textContent = 'NEW!';
+        obiRight.appendChild(newStamp);
       }
+
+      const noSpan = document.createElement('span');
+      noSpan.className = 'obi-no';
+      noSpan.textContent = `NO.${group.no}`;
+      obiRight.appendChild(noSpan);
+
+      obi.appendChild(platformTag);
+      obi.appendChild(obiRight);
+
+      // Unobstructed 16:9 Artwork Cover
+      const cover = document.createElement('div');
+      cover.className = 'card-cover';
+
+      if (group.banner) {
+        const img = document.createElement('img');
+        img.src = group.banner;
+        img.alt = `${group.name} 封面`;
+        img.loading = idx < 6 ? 'eager' : 'lazy';
+        if (group.bannerPos) {
+          img.style.objectPosition = group.bannerPos;
+        }
+        img.addEventListener('error', () => {
+          img.remove();
+          cover.appendChild(buildZineCover(group));
+        });
+        cover.appendChild(img);
+      } else {
+        cover.appendChild(buildZineCover(group));
+      }
+
+      // Body
+      const body = document.createElement('div');
+      body.className = 'card-body';
+
+      const title = document.createElement('h3');
+      title.className = 'card-title';
+      title.textContent = group.name;
+
+      const tagsWrap = document.createElement('div');
+      tagsWrap.className = 'card-tags';
+      const visibleTags = group.tags.slice(0, 3);
+      visibleTags.forEach((tagText) => {
+        const tag = document.createElement('span');
+        tag.className = 'card-tag';
+        const inner = document.createElement('span');
+        inner.className = 'unskew';
+        inner.textContent = `#${tagText}`;
+        tag.appendChild(inner);
+        tagsWrap.appendChild(tag);
+      });
+      if (group.tags.length > 3) {
+        const more = document.createElement('span');
+        more.className = 'card-tag card-tag-more';
+        const inner = document.createElement('span');
+        inner.className = 'unskew';
+        inner.textContent = `+${group.tags.length - 3}`;
+        more.appendChild(inner);
+        tagsWrap.appendChild(more);
+      }
+
+      const desc = document.createElement('p');
+      desc.className = 'card-desc';
+      desc.textContent = group.desc.replace(/\n+/g, ' ');
+
+      body.appendChild(title);
+      body.appendChild(tagsWrap);
+      body.appendChild(desc);
+
+      // Footer
+      const footer = document.createElement('div');
+      footer.className = 'card-footer';
+
+      const adminWrap = document.createElement('div');
+      adminWrap.className = 'card-admin';
+      const adminLabel = document.createElement('span');
+      adminLabel.className = 'card-admin-label';
+      adminLabel.textContent = 'ADMIN';
+      const adminName = document.createElement('span');
+      adminName.className = 'card-admin-name';
+      adminName.textContent = group.admin;
+      adminWrap.appendChild(adminLabel);
+      adminWrap.appendChild(adminName);
+
+      const cta = document.createElement('button');
+      cta.type = 'button';
+      cta.className = 'card-cta';
+      cta.setAttribute('aria-label', `查看「${group.name}」详情并扫码进群`);
+
+      const ctaInner = document.createElement('span');
+      ctaInner.className = 'unskew';
+      ctaInner.appendChild(qrSvgIcon());
+      const ctaSpan = document.createElement('span');
+      ctaSpan.textContent = '扫码进群';
+      ctaInner.appendChild(ctaSpan);
+      cta.appendChild(ctaInner);
+
+      cta.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openDetailModal(group.id, true, cta);
+      });
+
+      card.addEventListener('click', () => {
+        openDetailModal(group.id, true, cta);
+      });
+
+      footer.appendChild(adminWrap);
+      footer.appendChild(cta);
+
+      card.appendChild(obi);
+      card.appendChild(cover);
+      card.appendChild(body);
+      card.appendChild(footer);
       frag.appendChild(card);
     });
 
-    els.cardGrid.replaceChildren(frag);
-    hasMountedCards = true;
+    els.cardGrid.innerHTML = '';
+    els.cardGrid.appendChild(frag);
   }
 
   // ===== Modal Helpers =====
@@ -904,7 +889,7 @@
     }
   }
 
-  // ===== Chibi Confetti Click Burst (Pre-Baked Sprite Canvas + Confetti Drift) =====
+  // ===== Chibi Confetti Click Burst =====
   function initChibiConfetti() {
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const canvas = document.createElement('canvas');
@@ -912,204 +897,75 @@
     canvas.setAttribute('aria-hidden', 'true');
     document.body.appendChild(canvas);
 
-    const ctx = canvas.getContext('2d', { alpha: true });
+    const ctx = canvas.getContext('2d');
     if (!ctx) return;
-
-    const BASE_CHIBI_CSS_H = 44;
-    const BASE_ACCENT_CSS = 16;
-    const accentColors = ['#00A8EC', '#FFCE1F', '#FF4757'];
 
     let viewW = window.innerWidth;
     let viewH = window.innerHeight;
-    let dpr = viewW <= 720 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
-    let bakedDpr = 0;
-
-    const dirtyRect = { minX: 0, minY: 0, maxX: 0, maxY: 0, valid: false };
-
-    const rawImages = officialAdmins.map((admin) => {
-      const img = new Image();
-      const entry = { id: admin.id, img, loaded: false, sprite: null };
-      img.onload = () => {
-        entry.loaded = img.naturalWidth > 0;
-        if (entry.loaded) {
-          entry.sprite = bakeChibiSprite(img, dpr);
-        }
-      };
-      img.src = admin.confetti || admin.avatar;
-      if (img.complete && img.naturalWidth > 0) {
-        entry.loaded = true;
-      }
-      return entry;
-    });
-
-    let bakedAccents = [];
-
-    function bakeChibiSprite(img, scaleDpr) {
-      const aspect = img.naturalWidth / img.naturalHeight;
-      const cssH = BASE_CHIBI_CSS_H;
-      const cssW = cssH * aspect;
-      const offW = Math.max(1, Math.round(cssW * scaleDpr));
-      const offH = Math.max(1, Math.round(cssH * scaleDpr));
-
-      const off = document.createElement('canvas');
-      off.width = offW;
-      off.height = offH;
-      const offCtx = off.getContext('2d');
-      if (offCtx) {
-        offCtx.drawImage(img, 0, 0, offW, offH);
-      }
-
-      return {
-        canvas: off,
-        cssW,
-        cssH,
-        halfW: offW * 0.5,
-        halfH: offH * 0.5,
-        halfDiag: Math.hypot(cssW, cssH) * 0.5
-      };
-    }
-
-    function bakeAccentSprites(scaleDpr) {
-      const out = [];
-      const pxSize = Math.max(8, Math.round(BASE_ACCENT_CSS * scaleDpr));
-      const cx = pxSize * 0.5;
-      const cy = pxSize * 0.5;
-
-      accentColors.forEach((color) => {
-        // Sparkle sprite
-        const sp = document.createElement('canvas');
-        sp.width = pxSize;
-        sp.height = pxSize;
-        const sCtx = sp.getContext('2d');
-        if (sCtx) {
-          const r = 5.4 * scaleDpr;
-          const inner = 1.7 * scaleDpr;
-          sCtx.beginPath();
-          sCtx.moveTo(cx, cy - r);
-          sCtx.lineTo(cx + inner, cy - inner);
-          sCtx.lineTo(cx + r, cy);
-          sCtx.lineTo(cx + inner, cy + inner);
-          sCtx.lineTo(cx, cy + r);
-          sCtx.lineTo(cx - inner, cy + inner);
-          sCtx.lineTo(cx - r, cy);
-          sCtx.lineTo(cx - inner, cy - inner);
-          sCtx.closePath();
-          sCtx.fillStyle = color;
-          sCtx.fill();
-          sCtx.lineWidth = Math.max(1, 1.1 * scaleDpr);
-          sCtx.strokeStyle = '#121826';
-          sCtx.stroke();
-        }
-        out.push({
-          isRibbon: false,
-          canvas: sp,
-          cssW: BASE_ACCENT_CSS,
-          cssH: BASE_ACCENT_CSS,
-          halfW: cx,
-          halfH: cy,
-          halfDiag: 10
-        });
-
-        // Ribbon sprite
-        const rb = document.createElement('canvas');
-        rb.width = pxSize;
-        rb.height = pxSize;
-        const rCtx = rb.getContext('2d');
-        if (rCtx) {
-          const rw = 10.5 * scaleDpr;
-          const rh = 5.2 * scaleDpr;
-          const skew = 1.6 * scaleDpr;
-          rCtx.beginPath();
-          rCtx.moveTo(cx - rw * 0.5 + skew, cy - rh * 0.5);
-          rCtx.lineTo(cx + rw * 0.5, cy - rh * 0.5);
-          rCtx.lineTo(cx + rw * 0.5 - skew, cy + rh * 0.5);
-          rCtx.lineTo(cx - rw * 0.5, cy + rh * 0.5);
-          rCtx.closePath();
-          rCtx.fillStyle = color;
-          rCtx.fill();
-          rCtx.lineWidth = Math.max(1, 1.1 * scaleDpr);
-          rCtx.strokeStyle = '#121826';
-          rCtx.stroke();
-        }
-        out.push({
-          isRibbon: true,
-          canvas: rb,
-          cssW: BASE_ACCENT_CSS,
-          cssH: BASE_ACCENT_CSS,
-          halfW: cx,
-          halfH: cy,
-          halfDiag: 9
-        });
-      });
-
-      return out;
-    }
-
-    function rebuildBakedSprites() {
-      bakedDpr = dpr;
-      rawImages.forEach((entry) => {
-        if (entry.loaded && entry.img.naturalWidth > 0) {
-          entry.sprite = bakeChibiSprite(entry.img, dpr);
-        }
-      });
-      bakedAccents = bakeAccentSprites(dpr);
-    }
 
     function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       viewW = window.innerWidth;
       viewH = window.innerHeight;
-      dpr = viewW <= 720 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(viewW * dpr);
       canvas.height = Math.round(viewH * dpr);
-      dirtyRect.valid = false;
-      if (dpr !== bakedDpr) {
-        rebuildBakedSprites();
-      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
+    const sprites = officialAdmins.map((admin) => {
+      const img = new Image();
+      const entry = { id: admin.id, img, ready: false };
+      img.onload = () => {
+        entry.ready = img.naturalWidth > 0;
+      };
+      img.src = admin.avatar;
+      if (img.complete && img.naturalWidth > 0) {
+        entry.ready = true;
+      }
+      return entry;
+    });
+
+    const accentColors = ['#00A8EC', '#FFCE1F', '#FF4757'];
     const particles = [];
     let rafId = null;
     let lastTime = 0;
 
-    function pickChibiSprite(preferredId) {
-      const ready = [];
-      for (let i = 0; i < rawImages.length; i++) {
-        if (rawImages[i].sprite) ready.push(rawImages[i]);
-      }
-      if (ready.length === 0) return null;
+    function pickSprite(preferredId) {
+      const readyList = sprites.filter((s) => s.ready && s.img.complete && s.img.naturalWidth > 0);
+      if (readyList.length === 0) return null;
       if (preferredId && Math.random() < 0.52) {
-        for (let i = 0; i < ready.length; i++) {
-          if (ready[i].id === preferredId) return ready[i].sprite;
-        }
+        const preferred = readyList.find((s) => s.id === preferredId);
+        if (preferred) return preferred;
       }
-      return ready[Math.floor(Math.random() * ready.length)].sprite;
+      return readyList[Math.floor(Math.random() * readyList.length)];
     }
 
     function spawnChibiBurst(originX, originY, preferredId) {
       if (reducedMotionQuery.matches) return;
 
       const maxParticles = 150;
-      const chibiCount = 10;
-      const accentCount = 7;
-      const batchSize = chibiCount + accentCount;
-
+      const batchSize = 17;
       if (particles.length + batchSize > maxParticles) {
         particles.splice(0, particles.length + batchSize - maxParticles);
       }
 
-      // 10 tiny chibis popping up like confetti (original v1 physics)
-      for (let i = 0; i < chibiCount; i++) {
-        const sprite = pickChibiSprite(preferredId);
+      // 10 tiny chibis popping up like confetti
+      for (let i = 0; i < 10; i++) {
+        const sprite = pickSprite(preferredId);
         if (!sprite) continue;
         const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.65;
         const speed = 6.5 + Math.random() * 6.0;
-        const targetCssH = 26 + Math.random() * 14;
+        const sizeH = 26 + Math.random() * 14;
+        const aspect = sprite.img.naturalWidth / sprite.img.naturalHeight;
 
         particles.push({
-          sprite,
+          type: 'chibi',
+          img: sprite.img,
+          w: sizeH * aspect,
+          h: sizeH,
           x: originX + (Math.random() - 0.5) * 16,
           y: originY + (Math.random() - 0.5) * 8,
           vx: Math.cos(angle) * speed,
@@ -1119,22 +975,19 @@
           flutterAmp: 0.35 + Math.random() * 0.7,
           flutterSpeed: 0.08 + Math.random() * 0.08,
           phase: Math.random() * Math.PI * 2,
-          baseScale: targetCssH / BASE_CHIBI_CSS_H,
           age: 0,
           maxAge: 95 + Math.random() * 45
         });
       }
 
-      // 7 crisp anime sparkles & ribbon accents (original v1 physics)
-      for (let i = 0; i < accentCount; i++) {
-        if (bakedAccents.length === 0) continue;
-        const accent = bakedAccents[Math.floor(Math.random() * bakedAccents.length)];
+      // 7 crisp anime sparkle & ribbon accents
+      for (let i = 0; i < 7; i++) {
         const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
         const speed = 6.0 + Math.random() * 7.5;
-        const targetSize = 6 + Math.random() * 4.5;
-
         particles.push({
-          sprite: accent,
+          type: Math.random() < 0.45 ? 'sparkle' : 'ribbon',
+          color: accentColors[Math.floor(Math.random() * accentColors.length)],
+          size: 6 + Math.random() * 4.5,
           x: originX + (Math.random() - 0.5) * 14,
           y: originY + (Math.random() - 0.5) * 8,
           vx: Math.cos(angle) * speed,
@@ -1144,50 +997,63 @@
           flutterAmp: 0.4 + Math.random() * 0.85,
           flutterSpeed: 0.1 + Math.random() * 0.09,
           phase: Math.random() * Math.PI * 2,
-          baseScale: (targetSize * 1.8) / BASE_ACCENT_CSS,
           age: 0,
           maxAge: 70 + Math.random() * 35
         });
       }
 
-      if (particles.length > 0 && !rafId) {
-        canvas.style.display = 'block';
+      if (!rafId) {
         lastTime = performance.now();
         rafId = requestAnimationFrame(tick);
       }
+    }
+
+    function drawSparkle(size, color) {
+      ctx.beginPath();
+      const inner = size * 0.3;
+      ctx.moveTo(0, -size);
+      ctx.lineTo(inner, -inner);
+      ctx.lineTo(size, 0);
+      ctx.lineTo(inner, inner);
+      ctx.lineTo(0, size);
+      ctx.lineTo(-inner, inner);
+      ctx.lineTo(-size, 0);
+      ctx.lineTo(-inner, -inner);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#121826';
+      ctx.stroke();
+    }
+
+    function drawRibbon(size, color) {
+      const w = size * 1.3;
+      const h = size * 0.58;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.5 + 2, -h * 0.5);
+      ctx.lineTo(w * 0.5, -h * 0.5);
+      ctx.lineTo(w * 0.5 - 2, h * 0.5);
+      ctx.lineTo(-w * 0.5, h * 0.5);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#121826';
+      ctx.stroke();
     }
 
     function tick(now) {
       const dt = Math.min((now - lastTime) / 16.6667, 2.5);
       lastTime = now;
 
-      // Clear only previous frame's dirty bounding rectangle
-      if (dirtyRect.valid) {
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.globalAlpha = 1;
-        const cx = Math.max(0, Math.floor(dirtyRect.minX * dpr) - 3);
-        const cy = Math.max(0, Math.floor(dirtyRect.minY * dpr) - 3);
-        const cw = Math.min(canvas.width - cx, Math.ceil((dirtyRect.maxX - dirtyRect.minX) * dpr) + 6);
-        const ch = Math.min(canvas.height - cy, Math.ceil((dirtyRect.maxY - dirtyRect.minY) * dpr) + 6);
-        if (cw > 0 && ch > 0) {
-          ctx.clearRect(cx, cy, cw, ch);
-        }
-      }
-
-      let nextMinX = viewW;
-      let nextMinY = viewH;
-      let nextMaxX = 0;
-      let nextMaxY = 0;
-      let hasVisible = false;
-      let lastAlpha = 1;
-
-      const airDrag = Math.pow(0.985, dt);
+      ctx.clearRect(0, 0, viewW, viewH);
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.age += dt;
         p.vy += 0.36 * dt;
-        p.vx *= airDrag;
+        p.vx *= Math.pow(0.985, dt);
         p.x += (p.vx + Math.sin(p.age * p.flutterSpeed + p.phase) * p.flutterAmp) * dt;
         p.y += p.vy * dt;
         p.rot += p.vr * dt;
@@ -1197,59 +1063,36 @@
           continue;
         }
 
-        let popScale = 1;
+        let scale = 1;
         if (p.age < 6) {
-          popScale = 0.35 + (p.age / 6) * 0.75;
+          scale = 0.35 + (p.age / 6) * 0.75;
         } else if (p.age < 10) {
-          popScale = 1.1 - ((p.age - 6) / 4) * 0.1;
+          scale = 1.1 - ((p.age - 6) / 4) * 0.1;
         }
 
         const remaining = p.maxAge - p.age;
         const alpha = remaining < 20 ? Math.max(0, remaining / 20) : 1;
-        if (alpha !== lastAlpha) {
-          ctx.globalAlpha = alpha;
-          lastAlpha = alpha;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.scale(scale, scale);
+
+        if (p.type === 'chibi') {
+          ctx.drawImage(p.img, -p.w / 2, -p.h / 2, p.w, p.h);
+        } else if (p.type === 'sparkle') {
+          drawSparkle(p.size, p.color);
+        } else {
+          drawRibbon(p.size, p.color);
         }
 
-        const scale = popScale * p.baseScale;
-        const cos = Math.cos(p.rot);
-        const sin = Math.sin(p.rot);
-
-        ctx.setTransform(
-          cos * scale,
-          sin * scale,
-          -sin * scale,
-          cos * scale,
-          p.x * dpr,
-          p.y * dpr
-        );
-        ctx.drawImage(p.sprite.canvas, -p.sprite.halfW, -p.sprite.halfH);
-
-        const pad = p.sprite.halfDiag * scale + 3;
-        if (p.x - pad < nextMinX) nextMinX = p.x - pad;
-        if (p.y - pad < nextMinY) nextMinY = p.y - pad;
-        if (p.x + pad > nextMaxX) nextMaxX = p.x + pad;
-        if (p.y + pad > nextMaxY) nextMaxY = p.y + pad;
-        hasVisible = true;
-      }
-
-      if (hasVisible) {
-        dirtyRect.minX = nextMinX;
-        dirtyRect.minY = nextMinY;
-        dirtyRect.maxX = nextMaxX;
-        dirtyRect.maxY = nextMaxY;
-        dirtyRect.valid = true;
-      } else {
-        dirtyRect.valid = false;
+        ctx.restore();
       }
 
       if (particles.length > 0) {
         rafId = requestAnimationFrame(tick);
       } else {
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.globalAlpha = 1;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        canvas.style.display = 'none';
         rafId = null;
       }
     }
