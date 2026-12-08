@@ -1,0 +1,898 @@
+(function () {
+  'use strict';
+
+  const data = window.ACA_DATA;
+  if (!data) return;
+
+  const { site, officialAdmins, categories, groups, updateLogs } = data;
+
+  // ===== State =====
+  const state = {
+    category: 'all',
+    platform: 'all',
+    sort: 'random',
+    query: '',
+    randomOrder: new Map(),
+    activeGroupId: null,
+    activeAdminId: officialAdmins[0].id,
+    posterView: false,
+    lastFocusedEl: null
+  };
+
+  // ===== DOM References =====
+  const els = {
+    topUpdateTag: document.getElementById('topUpdateTag'),
+    topSubmitLink: document.getElementById('topSubmitLink'),
+    bannerSubmitLink: document.getElementById('bannerSubmitLink'),
+    heroStats: document.getElementById('heroStats'),
+    officialAdminStrip: document.getElementById('officialAdminStrip'),
+    openPosterBtn: document.getElementById('openPosterBtn'),
+
+    searchInput: document.getElementById('searchInput'),
+    searchClear: document.getElementById('searchClear'),
+    platformControl: document.getElementById('platformControl'),
+    sortControl: document.getElementById('sortControl'),
+    sortRandomBtn: document.getElementById('sortRandomBtn'),
+    categoryChips: document.getElementById('categoryChips'),
+    resultReadout: document.getElementById('resultReadout'),
+
+    cardGrid: document.getElementById('cardGrid'),
+    emptyState: document.getElementById('emptyState'),
+    resetFiltersBtn: document.getElementById('resetFiltersBtn'),
+    emptyOfficialBtn: document.getElementById('emptyOfficialBtn'),
+
+    detailOverlay: document.getElementById('detailOverlay'),
+    detailClose: document.getElementById('detailClose'),
+    detailCoverWrap: document.getElementById('detailCoverWrap'),
+    detailBadges: document.getElementById('detailBadges'),
+    detailTitle: document.getElementById('detailTitle'),
+    detailTags: document.getElementById('detailTags'),
+    detailDesc: document.getElementById('detailDesc'),
+    detailMeta: document.getElementById('detailMeta'),
+    detailQrImg: document.getElementById('detailQrImg'),
+    detailQrTip: document.getElementById('detailQrTip'),
+    detailDownloadBtn: document.getElementById('detailDownloadBtn'),
+    detailCopyBtn: document.getElementById('detailCopyBtn'),
+
+    officialOverlay: document.getElementById('officialOverlay'),
+    officialClose: document.getElementById('officialClose'),
+    officialTabs: document.getElementById('officialTabs'),
+    officialQrBox: document.getElementById('officialQrBox'),
+    officialQrImg: document.getElementById('officialQrImg'),
+    officialAdminHandle: document.getElementById('officialAdminHandle'),
+    officialDownloadBtn: document.getElementById('officialDownloadBtn'),
+    officialPosterToggle: document.getElementById('officialPosterToggle'),
+    officialPosterToggleLabel: document.getElementById('officialPosterToggleLabel'),
+
+    updateLogTrigger: document.getElementById('updateLogTrigger'),
+    footerUpdateTrigger: document.getElementById('footerUpdateTrigger'),
+    updateLogOverlay: document.getElementById('updateLogOverlay'),
+    updateLogClose: document.getElementById('updateLogClose'),
+    updateLogList: document.getElementById('updateLogList'),
+
+    toast: document.getElementById('toast')
+  };
+
+  // ===== Inline SVG Helpers =====
+  function createSvg(paths, viewBox = '0 0 24 24', fill = 'none') {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', viewBox);
+    svg.setAttribute('aria-hidden', 'true');
+    if (fill === 'currentColor') {
+      svg.setAttribute('fill', 'currentColor');
+    } else {
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2.2');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+    }
+    svg.innerHTML = paths;
+    return svg;
+  }
+
+  function platformIcon(platform) {
+    if (platform === 'QQ群') {
+      return createSvg(
+        '<path d="M12 2.5c-3.4 0-5.6 2.5-5.6 6.2 0 .6.1 1.2.2 1.8-.9 1.1-1.6 2.5-1.6 3.7 0 .7.4 1.1.9.9.4-.2.8-.7 1.1-1.3.4.9 1.1 1.6 1.9 2.1-.8.4-1.4.9-1.4 1.5 0 .8 1.2 1.3 2.7 1.3.8 0 1.4-.1 1.8-.4.4.3 1 .4 1.8.4 1.5 0 2.7-.5 2.7-1.3 0-.6-.6-1.1-1.4-1.5.8-.5 1.5-1.2 1.9-2.1.3.6.7 1.1 1.1 1.3.5.2.9-.2.9-.9 0-1.2-.7-2.6-1.6-3.7.1-.6.2-1.2.2-1.8 0-3.7-2.2-6.2-5.6-6.2Z"/>',
+        '0 0 24 24',
+        'currentColor'
+      );
+    }
+    return createSvg(
+      '<path d="M9.5 4C5.4 4 2 6.8 2 10.3c0 2 1.1 3.8 2.9 5l-.7 2.2 2.4-1.2c.9.3 1.9.4 2.9.4.3 0 .6 0 .9-.1-.2-.6-.3-1.2-.3-1.8 0-3.2 3-5.8 6.8-5.8.4 0 .8 0 1.2.1C17.4 6.2 13.8 4 9.5 4Zm7 6.4c-3.1 0-5.6 2.1-5.6 4.7s2.5 4.7 5.6 4.7c.7 0 1.4-.1 2-.3l1.9 1-.5-1.8c1.3-.9 2.1-2.2 2.1-3.6 0-2.6-2.5-4.7-5.5-4.7Z"/>',
+      '0 0 24 24',
+      'currentColor'
+    );
+  }
+
+  function qrSvgIcon() {
+    return createSvg(
+      '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M18 14h3v3"/><path d="M14 21h7v-2"/>'
+    );
+  }
+
+  // ===== Utilities =====
+  function shuffleGroups() {
+    const ids = groups.map((g) => g.id);
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    state.randomOrder.clear();
+    ids.forEach((id, index) => state.randomOrder.set(id, index));
+  }
+
+  function buildZineCover(group) {
+    const wrap = document.createElement('div');
+    wrap.className = 'card-cover-zine';
+
+    const code = document.createElement('span');
+    code.className = 'zine-code';
+    code.setAttribute('aria-hidden', 'true');
+    code.textContent = `${group.fallbackCode || 'ACG'} // ${group.no}`;
+
+    const sub = document.createElement('span');
+    sub.className = 'zine-sub';
+    sub.textContent = `${group.fallbackSub || 'CIRCLE'} // NO.${group.no}`;
+
+    const title = document.createElement('span');
+    title.className = 'zine-title';
+    title.textContent = group.name;
+
+    wrap.appendChild(code);
+    wrap.appendChild(sub);
+    wrap.appendChild(title);
+    return wrap;
+  }
+
+  let toastTimer = null;
+  function showToast(message) {
+    els.toast.textContent = message;
+    els.toast.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      els.toast.classList.remove('visible');
+    }, 2400);
+  }
+
+  function downloadImage(src, baseName) {
+    const cleanSrc = src.split('?')[0];
+    const ext = cleanSrc.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
+    const filename = `${baseName}.${ext}`;
+
+    showToast('正在准备二维码图片...');
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function () {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const mime = ext === 'png' ? 'image/png' : 'image/jpeg';
+        canvas.toBlob(
+          function (blob) {
+            if (!blob) {
+              triggerDirectDownload(src, filename);
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            triggerDirectDownload(url, filename, () => URL.revokeObjectURL(url));
+          },
+          mime,
+          0.95
+        );
+      } catch (_) {
+        triggerDirectDownload(src, filename);
+      }
+    };
+    img.onerror = function () {
+      triggerDirectDownload(src, filename);
+    };
+    img.src = src;
+  }
+
+  function triggerDirectDownload(href, filename, cleanup) {
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    if (cleanup) {
+      setTimeout(cleanup, 1000);
+    }
+  }
+
+  function copyShareLink(groupId) {
+    const baseUrl = window.location.href.split('#')[0];
+    const shareUrl = `${baseUrl}#group=${encodeURIComponent(groupId)}`;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard
+        .writeText(shareUrl)
+        .then(() => showToast('已复制该群直达链接！'))
+        .catch(() => fallbackCopy(shareUrl));
+    } else {
+      fallbackCopy(shareUrl);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const input = document.createElement('input');
+    input.value = text;
+    input.style.position = 'fixed';
+    input.style.opacity = '0';
+    document.body.appendChild(input);
+    input.select();
+    try {
+      document.execCommand('copy');
+      showToast('已复制该群直达链接！');
+    } catch (_) {
+      showToast('复制失败，请手动复制地址栏链接');
+    }
+    document.body.removeChild(input);
+  }
+
+  // ===== Render Hero Stats & Break-Out Chibi Stage =====
+  function renderHeroAndSiteInfo() {
+    els.topUpdateTag.textContent = site.lastUpdatedShort;
+    els.topSubmitLink.href = site.submitUrl;
+    els.bannerSubmitLink.href = site.submitUrl;
+
+    const wechatCount = groups.filter((g) => g.platform === '微信群').length;
+    const qqCount = groups.filter((g) => g.platform === 'QQ群').length;
+
+    els.heroStats.innerHTML = `
+      <span class="stat-chip"><span class="unskew"><strong>${groups.length}</strong> CIRCLES</span></span>
+      <span class="stat-chip"><span class="unskew">微信 <strong>${wechatCount}</strong> / QQ <strong>${qqCount}</strong></span></span>
+      <span class="stat-chip stat-chip-coral"><span class="unskew">UPDATED <strong>${site.lastUpdatedLabel}</strong></span></span>
+    `;
+  }
+
+  function renderOfficialStrip() {
+    const frag = document.createDocumentFragment();
+    officialAdmins.forEach((admin) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chibi-slot';
+      btn.setAttribute('data-admin-id', admin.id);
+      btn.setAttribute('aria-label', `点击获取群管 ${admin.name} 的微信二维码`);
+
+      const img = document.createElement('img');
+      img.className = 'chibi-sticker';
+      img.src = admin.avatar;
+      img.alt = `${admin.name} Q版看板娘`;
+      img.loading = 'eager';
+
+      const plate = document.createElement('span');
+      plate.className = 'chibi-plate';
+
+      const plateInner = document.createElement('span');
+      plateInner.className = 'unskew';
+      plateInner.textContent = admin.name;
+
+      const arrow = document.createElement('span');
+      arrow.className = 'chibi-plate-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '▸';
+      plateInner.appendChild(arrow);
+
+      plate.appendChild(plateInner);
+      btn.appendChild(img);
+      btn.appendChild(plate);
+
+      btn.addEventListener('click', () => openOfficialModal(admin.id, false, btn));
+      frag.appendChild(btn);
+    });
+    els.officialAdminStrip.appendChild(frag);
+  }
+
+  function renderCategoryChips() {
+    const frag = document.createDocumentFragment();
+    categories.forEach((cat) => {
+      const count =
+        cat.id === 'all'
+          ? groups.length
+          : groups.filter((g) => g.categories.includes(cat.id)).length;
+
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = `cat-tab${state.category === cat.id ? ' active' : ''}`;
+      chip.setAttribute('role', 'tab');
+      chip.setAttribute('aria-selected', state.category === cat.id ? 'true' : 'false');
+      chip.dataset.category = cat.id;
+
+      const inner = document.createElement('span');
+      inner.className = 'unskew';
+
+      const label = document.createElement('span');
+      label.textContent = cat.label;
+
+      const badge = document.createElement('span');
+      badge.className = 'cat-count';
+      badge.textContent = String(count);
+
+      inner.appendChild(label);
+      inner.appendChild(badge);
+      chip.appendChild(inner);
+      frag.appendChild(chip);
+    });
+    els.categoryChips.innerHTML = '';
+    els.categoryChips.appendChild(frag);
+  }
+
+  function renderUpdateLogs() {
+    const frag = document.createDocumentFragment();
+    updateLogs.forEach((item) => {
+      const li = document.createElement('li');
+      li.className = 'update-item';
+
+      const time = document.createElement('time');
+      time.className = 'update-time';
+      time.dateTime = item.iso;
+      time.textContent = item.time;
+
+      const text = document.createElement('span');
+      text.className = 'update-text';
+      text.textContent = item.text;
+
+      li.appendChild(time);
+      li.appendChild(text);
+      frag.appendChild(li);
+    });
+    els.updateLogList.appendChild(frag);
+  }
+
+  // ===== Filtering & Directory Grid =====
+  function getFilteredGroups() {
+    const rawQuery = state.query.trim().toLowerCase();
+    const tokens = rawQuery ? rawQuery.split(/\s+/) : [];
+
+    const filtered = groups.filter((g) => {
+      if (state.category !== 'all' && !g.categories.includes(state.category)) {
+        return false;
+      }
+      if (state.platform !== 'all' && g.platform !== state.platform) {
+        return false;
+      }
+      if (tokens.length > 0) {
+        const haystack = [g.name, g.admin, g.platform, g.desc, g.tags.join(' '), g.keywords || '']
+          .join(' ')
+          .toLowerCase();
+        return tokens.every((tk) => haystack.includes(tk));
+      }
+      return true;
+    });
+
+    if (state.sort === 'newest') {
+      const originalIndex = new Map(groups.map((g, idx) => [g.id, idx]));
+      filtered.sort((a, b) => {
+        if (a.addedAt !== b.addedAt) {
+          return a.addedAt < b.addedAt ? 1 : -1;
+        }
+        return originalIndex.get(b.id) - originalIndex.get(a.id);
+      });
+    } else {
+      filtered.sort((a, b) => state.randomOrder.get(a.id) - state.randomOrder.get(b.id));
+    }
+
+    return filtered;
+  }
+
+  function renderDirectory() {
+    const list = getFilteredGroups();
+    els.resultReadout.textContent = `显示 ${list.length} / ${groups.length} 个群`;
+
+    if (list.length === 0) {
+      els.cardGrid.innerHTML = '';
+      els.cardGrid.hidden = true;
+      els.emptyState.hidden = false;
+      return;
+    }
+
+    els.emptyState.hidden = true;
+    els.cardGrid.hidden = false;
+
+    const frag = document.createDocumentFragment();
+    list.forEach((group, idx) => {
+      const card = document.createElement('article');
+      card.className = `intel-card${group.isNew ? ' is-new' : ''}`;
+      card.dataset.groupId = group.id;
+      card.style.animationDelay = `${Math.min(idx * 25, 220)}ms`;
+
+      // Top Catalog Obi Strip
+      const obi = document.createElement('div');
+      obi.className = 'card-obi';
+
+      const platformTag = document.createElement('span');
+      platformTag.className = `obi-platform ${group.platform === 'QQ群' ? 'qq' : 'wechat'}`;
+      platformTag.appendChild(platformIcon(group.platform));
+      const pLabel = document.createElement('span');
+      pLabel.textContent = group.platform;
+      platformTag.appendChild(pLabel);
+
+      const obiRight = document.createElement('div');
+      obiRight.className = 'obi-right';
+
+      if (group.isNew) {
+        const newStamp = document.createElement('span');
+        newStamp.className = 'obi-new';
+        newStamp.textContent = 'NEW!';
+        obiRight.appendChild(newStamp);
+      }
+
+      const noSpan = document.createElement('span');
+      noSpan.className = 'obi-no';
+      noSpan.textContent = `NO.${group.no}`;
+      obiRight.appendChild(noSpan);
+
+      obi.appendChild(platformTag);
+      obi.appendChild(obiRight);
+
+      // Unobstructed 16:9 Artwork Cover
+      const cover = document.createElement('div');
+      cover.className = 'card-cover';
+
+      if (group.banner) {
+        const img = document.createElement('img');
+        img.src = group.banner;
+        img.alt = `${group.name} 封面`;
+        img.loading = idx < 6 ? 'eager' : 'lazy';
+        if (group.bannerPos) {
+          img.style.objectPosition = group.bannerPos;
+        }
+        img.addEventListener('error', () => {
+          img.remove();
+          cover.appendChild(buildZineCover(group));
+        });
+        cover.appendChild(img);
+      } else {
+        cover.appendChild(buildZineCover(group));
+      }
+
+      // Body
+      const body = document.createElement('div');
+      body.className = 'card-body';
+
+      const title = document.createElement('h3');
+      title.className = 'card-title';
+      title.textContent = group.name;
+
+      const tagsWrap = document.createElement('div');
+      tagsWrap.className = 'card-tags';
+      const visibleTags = group.tags.slice(0, 3);
+      visibleTags.forEach((tagText) => {
+        const tag = document.createElement('span');
+        tag.className = 'card-tag';
+        const inner = document.createElement('span');
+        inner.className = 'unskew';
+        inner.textContent = `#${tagText}`;
+        tag.appendChild(inner);
+        tagsWrap.appendChild(tag);
+      });
+      if (group.tags.length > 3) {
+        const more = document.createElement('span');
+        more.className = 'card-tag card-tag-more';
+        const inner = document.createElement('span');
+        inner.className = 'unskew';
+        inner.textContent = `+${group.tags.length - 3}`;
+        more.appendChild(inner);
+        tagsWrap.appendChild(more);
+      }
+
+      const desc = document.createElement('p');
+      desc.className = 'card-desc';
+      desc.textContent = group.desc.replace(/\n+/g, ' ');
+
+      body.appendChild(title);
+      body.appendChild(tagsWrap);
+      body.appendChild(desc);
+
+      // Footer
+      const footer = document.createElement('div');
+      footer.className = 'card-footer';
+
+      const adminWrap = document.createElement('div');
+      adminWrap.className = 'card-admin';
+      const adminLabel = document.createElement('span');
+      adminLabel.className = 'card-admin-label';
+      adminLabel.textContent = 'ADMIN';
+      const adminName = document.createElement('span');
+      adminName.className = 'card-admin-name';
+      adminName.textContent = group.admin;
+      adminWrap.appendChild(adminLabel);
+      adminWrap.appendChild(adminName);
+
+      const cta = document.createElement('button');
+      cta.type = 'button';
+      cta.className = 'card-cta';
+      cta.setAttribute('aria-label', `查看「${group.name}」详情并扫码进群`);
+
+      const ctaInner = document.createElement('span');
+      ctaInner.className = 'unskew';
+      ctaInner.appendChild(qrSvgIcon());
+      const ctaSpan = document.createElement('span');
+      ctaSpan.textContent = '扫码进群';
+      ctaInner.appendChild(ctaSpan);
+      cta.appendChild(ctaInner);
+
+      cta.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openDetailModal(group.id, true, cta);
+      });
+
+      card.addEventListener('click', () => {
+        openDetailModal(group.id, true, cta);
+      });
+
+      footer.appendChild(adminWrap);
+      footer.appendChild(cta);
+
+      card.appendChild(obi);
+      card.appendChild(cover);
+      card.appendChild(body);
+      card.appendChild(footer);
+      frag.appendChild(card);
+    });
+
+    els.cardGrid.innerHTML = '';
+    els.cardGrid.appendChild(frag);
+  }
+
+  // ===== Modal Helpers =====
+  function anyModalOpen() {
+    return (
+      !els.detailOverlay.hidden ||
+      !els.officialOverlay.hidden ||
+      !els.updateLogOverlay.hidden
+    );
+  }
+
+  function syncScrollLock() {
+    document.body.style.overflow = anyModalOpen() ? 'hidden' : '';
+  }
+
+  function closeAllModals(restoreFocus = true) {
+    const hadDetail = !els.detailOverlay.hidden;
+    els.detailOverlay.hidden = true;
+    els.officialOverlay.hidden = true;
+    els.updateLogOverlay.hidden = true;
+    state.activeGroupId = null;
+
+    if (hadDetail && window.location.hash.startsWith('#group=')) {
+      try {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      } catch (_) {
+        window.location.hash = '';
+      }
+    }
+
+    syncScrollLock();
+
+    if (restoreFocus && state.lastFocusedEl && typeof state.lastFocusedEl.focus === 'function') {
+      state.lastFocusedEl.focus();
+      state.lastFocusedEl = null;
+    }
+  }
+
+  // ===== Group Detail + QR Modal =====
+  function openDetailModal(groupId, updateUrlHash, triggerEl) {
+    const group = groups.find((g) => g.id === groupId);
+    if (!group) return;
+
+    closeAllModals(false);
+    state.lastFocusedEl = triggerEl || document.activeElement;
+    state.activeGroupId = group.id;
+
+    // Cover
+    els.detailCoverWrap.innerHTML = '';
+    if (group.banner) {
+      const img = document.createElement('img');
+      img.src = group.banner;
+      img.alt = `${group.name} 头图`;
+      img.addEventListener('error', () => {
+        img.remove();
+        els.detailCoverWrap.appendChild(buildZineCover(group));
+      });
+      els.detailCoverWrap.appendChild(img);
+    } else {
+      els.detailCoverWrap.appendChild(buildZineCover(group));
+    }
+
+    // Badges
+    els.detailBadges.innerHTML = '';
+    const pPill = document.createElement('span');
+    pPill.className = `detail-platform-pill ${group.platform === 'QQ群' ? 'qq' : 'wechat'}`;
+    const pInner = document.createElement('span');
+    pInner.className = 'unskew';
+    pInner.appendChild(platformIcon(group.platform));
+    const pText = document.createElement('span');
+    pText.textContent = group.platform;
+    pInner.appendChild(pText);
+    pPill.appendChild(pInner);
+    els.detailBadges.appendChild(pPill);
+
+    const noPill = document.createElement('span');
+    noPill.className = 'detail-no-pill';
+    noPill.textContent = `NO.${group.no}`;
+    els.detailBadges.appendChild(noPill);
+
+    if (group.isNew) {
+      const newPill = document.createElement('span');
+      newPill.className = 'detail-new-pill';
+      newPill.textContent = 'NEW!';
+      els.detailBadges.appendChild(newPill);
+    }
+
+    // Title & Tags
+    els.detailTitle.textContent = group.name;
+    els.detailTags.innerHTML = '';
+    group.tags.forEach((t) => {
+      const tag = document.createElement('span');
+      tag.className = 'card-tag';
+      const inner = document.createElement('span');
+      inner.className = 'unskew';
+      inner.textContent = `#${t}`;
+      tag.appendChild(inner);
+      els.detailTags.appendChild(tag);
+    });
+
+    // Full Description & Meta
+    els.detailDesc.textContent = group.desc;
+    els.detailMeta.innerHTML = '';
+    const adminMeta = document.createElement('span');
+    adminMeta.innerHTML = '群主：';
+    const adminStrong = document.createElement('strong');
+    adminStrong.textContent = group.admin;
+    adminMeta.appendChild(adminStrong);
+
+    const dateMeta = document.createElement('span');
+    dateMeta.textContent = `收录日期：${group.addedAt}`;
+
+    els.detailMeta.appendChild(adminMeta);
+    els.detailMeta.appendChild(dateMeta);
+
+    // QR Image & Actions
+    els.detailQrImg.src = group.qr;
+    els.detailQrImg.alt = `${group.name} 入群二维码`;
+    els.detailQrTip.textContent =
+      group.platform === 'QQ群'
+        ? '使用手机 QQ 扫一扫上方二维码入群（移动端可保存图片后扫码）'
+        : '微信扫一扫上方二维码加入（手机端可直接长按识别）';
+
+    els.detailDownloadBtn.onclick = () => downloadImage(group.qr, `${group.name}_QR`);
+    els.detailCopyBtn.onclick = () => copyShareLink(group.id);
+
+    els.detailOverlay.hidden = false;
+    syncScrollLock();
+
+    if (updateUrlHash) {
+      const nextHash = `#group=${encodeURIComponent(group.id)}`;
+      if (window.location.hash !== nextHash) {
+        try {
+          history.replaceState(null, '', nextHash);
+        } catch (_) {
+          window.location.hash = nextHash;
+        }
+      }
+    }
+
+    els.detailClose.focus();
+  }
+
+  // ===== Official Admin Modal =====
+  function renderOfficialTabs() {
+    els.officialTabs.innerHTML = '';
+    officialAdmins.forEach((admin) => {
+      const isActive = !state.posterView && state.activeAdminId === admin.id;
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = `official-tab${isActive ? ' active' : ''}`;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+
+      const img = document.createElement('img');
+      img.src = admin.avatar;
+      img.alt = '';
+      img.width = 30;
+      img.height = 30;
+
+      const span = document.createElement('span');
+      span.textContent = admin.name;
+
+      tab.appendChild(img);
+      tab.appendChild(span);
+
+      tab.addEventListener('click', () => {
+        state.activeAdminId = admin.id;
+        state.posterView = false;
+        syncOfficialModalContent();
+      });
+
+      els.officialTabs.appendChild(tab);
+    });
+  }
+
+  function syncOfficialModalContent() {
+    renderOfficialTabs();
+    const admin = officialAdmins.find((a) => a.id === state.activeAdminId) || officialAdmins[0];
+
+    if (state.posterView) {
+      els.officialQrBox.classList.add('poster-view');
+      els.officialQrImg.src = site.posterThumb;
+      els.officialQrImg.alt = 'ACAHKU 微信总群招新完整海报';
+      els.officialAdminHandle.innerHTML = '完整招新海报 · 如在手机端长按不便，可点上方切回<strong>单人二维码</strong>';
+      els.officialPosterToggleLabel.textContent = '切回单人二维码';
+      els.officialDownloadBtn.onclick = () => downloadImage(site.posterFull, 'ACAHKU_微信群招新海报');
+    } else {
+      els.officialQrBox.classList.remove('poster-view');
+      els.officialQrImg.src = admin.qr;
+      els.officialQrImg.alt = `群管 ${admin.name} 的微信二维码`;
+      els.officialAdminHandle.innerHTML = '';
+      const prefix = document.createTextNode(`群管 ${admin.name} · 微信名：`);
+      const handleStrong = document.createElement('strong');
+      handleStrong.textContent = admin.handle;
+      els.officialAdminHandle.appendChild(prefix);
+      els.officialAdminHandle.appendChild(handleStrong);
+      els.officialPosterToggleLabel.textContent = '查看原版海报';
+      els.officialDownloadBtn.onclick = () => downloadImage(admin.qr, `ACAHKU_${admin.name}_QR`);
+    }
+  }
+
+  function openOfficialModal(adminId, showPoster, triggerEl) {
+    closeAllModals(false);
+    state.lastFocusedEl = triggerEl || document.activeElement;
+    state.activeAdminId = adminId || officialAdmins[0].id;
+    state.posterView = Boolean(showPoster);
+
+    syncOfficialModalContent();
+    els.officialOverlay.hidden = false;
+    syncScrollLock();
+    els.officialClose.focus();
+  }
+
+  // ===== Update Log Modal =====
+  function openUpdateLogModal(triggerEl) {
+    closeAllModals(false);
+    state.lastFocusedEl = triggerEl || document.activeElement;
+    els.updateLogOverlay.hidden = false;
+    syncScrollLock();
+    els.updateLogClose.focus();
+  }
+
+  // ===== Event Bindings =====
+  function bindEvents() {
+    els.searchInput.addEventListener('input', () => {
+      state.query = els.searchInput.value;
+      els.searchClear.hidden = state.query.length === 0;
+      renderDirectory();
+    });
+
+    els.searchClear.addEventListener('click', () => {
+      state.query = '';
+      els.searchInput.value = '';
+      els.searchClear.hidden = true;
+      renderDirectory();
+      els.searchInput.focus();
+    });
+
+    els.platformControl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.hud-btn');
+      if (!btn) return;
+      state.platform = btn.dataset.platform;
+      els.platformControl.querySelectorAll('.hud-btn').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      renderDirectory();
+    });
+
+    els.sortControl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.hud-btn');
+      if (!btn) return;
+      const nextSort = btn.dataset.sort;
+      if (nextSort === 'random') {
+        shuffleGroups();
+        els.sortRandomBtn.classList.remove('is-shuffling');
+        void els.sortRandomBtn.offsetWidth;
+        els.sortRandomBtn.classList.add('is-shuffling');
+      }
+      state.sort = nextSort;
+      els.sortControl.querySelectorAll('.hud-btn').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      renderDirectory();
+    });
+
+    els.categoryChips.addEventListener('click', (e) => {
+      const chip = e.target.closest('.cat-tab');
+      if (!chip) return;
+      state.category = chip.dataset.category;
+      els.categoryChips.querySelectorAll('.cat-tab').forEach((c) => {
+        const active = c === chip;
+        c.classList.toggle('active', active);
+        c.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      renderDirectory();
+    });
+
+    els.resetFiltersBtn.addEventListener('click', () => {
+      state.category = 'all';
+      state.platform = 'all';
+      state.query = '';
+      els.searchInput.value = '';
+      els.searchClear.hidden = true;
+      els.platformControl.querySelectorAll('.hud-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.platform === 'all');
+      });
+      renderCategoryChips();
+      renderDirectory();
+    });
+
+    els.emptyOfficialBtn.addEventListener('click', () => {
+      openOfficialModal(officialAdmins[0].id, false, els.emptyOfficialBtn);
+    });
+
+    els.openPosterBtn.addEventListener('click', () => {
+      openOfficialModal(officialAdmins[0].id, true, els.openPosterBtn);
+    });
+
+    els.officialPosterToggle.addEventListener('click', () => {
+      state.posterView = !state.posterView;
+      syncOfficialModalContent();
+    });
+
+    els.updateLogTrigger.addEventListener('click', () => openUpdateLogModal(els.updateLogTrigger));
+    els.footerUpdateTrigger.addEventListener('click', () => openUpdateLogModal(els.footerUpdateTrigger));
+
+    els.detailClose.addEventListener('click', () => closeAllModals(true));
+    els.officialClose.addEventListener('click', () => closeAllModals(true));
+    els.updateLogClose.addEventListener('click', () => closeAllModals(true));
+
+    [els.detailOverlay, els.officialOverlay, els.updateLogOverlay].forEach((overlay) => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          closeAllModals(true);
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && anyModalOpen()) {
+        closeAllModals(true);
+      }
+    });
+
+    window.addEventListener('hashchange', handleHashDeepLink);
+  }
+
+  function handleHashDeepLink() {
+    const hash = window.location.hash;
+    if (hash && hash.startsWith('#group=')) {
+      const id = decodeURIComponent(hash.slice(7));
+      if (groups.some((g) => g.id === id)) {
+        openDetailModal(id, false);
+      }
+    } else if (!els.detailOverlay.hidden) {
+      closeAllModals(false);
+    }
+  }
+
+  // ===== Init =====
+  function init() {
+    shuffleGroups();
+    renderHeroAndSiteInfo();
+    renderOfficialStrip();
+    renderCategoryChips();
+    renderUpdateLogs();
+    renderDirectory();
+    bindEvents();
+    handleHashDeepLink();
+  }
+
+  init();
+})();

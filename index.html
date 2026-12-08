@@ -3,1591 +3,297 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>群聊推广 · 香港大学动漫联盟 ACAHKU</title>
-<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
-<style>
-/* ===== CSS Variables ===== */
-:root {
-  --sakura: #F2A7B3;
-  --sakura-light: #FDE8EC;
-  --sky: #7EC8E3;
-  --sky-light: #E4F4FA;
-  --cream: #FFFAF5;
-  --white: #FFFFFF;
-  --text: #4A3F3C;
-  --text-light: #8B7D79;
-  --card-shadow: 0 4px 20px rgba(180, 150, 140, 0.12);
-  --card-shadow-hover: 0 12px 36px rgba(180, 150, 140, 0.22);
-  --qq-color: #5BA0F5;
-  --wechat-color: #57C682;
-  --radius: 18px;
-  --radius-sm: 10px;
-}
-
-/* ===== Reset & Base ===== */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-html { scroll-behavior: smooth; }
-
-body {
-  font-family: 'Noto Sans SC', sans-serif;
-  background-color: var(--cream);
-  color: var(--text);
-  line-height: 1.7;
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-/* ===== Floating Characters ===== */
-.petals-container {
-  position: fixed;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.petal {
-  position: absolute;
-  top: -80px;
-  opacity: 0;
-  animation: petalFall linear infinite;
-}
-
-.petal img {
-  width: var(--size, 50px);
-  height: auto;
-  display: block;
-}
-
-@keyframes petalFall {
-  0%   { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0; }
-  5%   { opacity: 0.7; }
-  80%  { opacity: 0.5; }
-  100% { transform: translateY(105vh) rotate(var(--rot, 360deg)) translateX(var(--drift, 80px)); opacity: 0; }
-}
-
-/* ===== Header ===== */
-.header {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  padding: 64px 24px 52px;
-  background: linear-gradient(175deg, var(--sky-light) 0%, var(--sakura-light) 50%, var(--cream) 100%);
-  overflow: hidden;
-}
-
-.header::after {
-  content: '';
-  position: absolute;
-  bottom: -2px; left: 0;
-  width: 100%; height: 60px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cpath d='M0,30 C150,50 300,5 450,35 C600,60 750,10 900,30 C1050,50 1150,20 1200,30 L1200,60 L0,60 Z' fill='%23FFFAF5'/%3E%3C/svg%3E") no-repeat bottom center;
-  background-size: 100% 100%;
-}
-
-.header-decoration {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-.header-star { font-size: 22px; animation: twinkle 2s ease-in-out infinite; }
-.header-star:nth-child(2) { animation-delay: 0.4s; font-size: 18px; }
-.header-star:nth-child(3) { animation-delay: 0.8s; font-size: 26px; }
-.header-star:nth-child(4) { animation-delay: 1.2s; font-size: 18px; }
-.header-star:nth-child(5) { animation-delay: 1.6s; font-size: 22px; }
-
-@keyframes twinkle {
-  0%, 100% { transform: scale(1) rotate(0deg); }
-  50% { transform: scale(1.25) rotate(10deg); }
-}
-
-/* ===== Header Logos ===== */
-.header-logos {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  margin-bottom: 16px;
-}
-
-.header-logos img {
-  height: 60px;
-  width: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 6px rgba(180, 150, 140, 0.18));
-  transition: transform 0.3s ease;
-}
-
-.header-logos img:last-child {
-  height: 140px;
-}
-
-.header-logos img:hover {
-  transform: scale(1.08);
-}
-
-.header-org {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-light);
-  letter-spacing: 3px;
-  margin-bottom: 12px;
-}
-
-.header h1 {
-  font-family: 'ZCOOL KuaiLe', cursive;
-  font-size: clamp(36px, 6vw, 54px);
-  color: var(--text);
-  letter-spacing: 4px;
-}
-
-.header .subtitle {
-  margin-top: 10px;
-  font-size: 16px;
-  color: var(--text-light);
-  font-weight: 300;
-  letter-spacing: 2px;
-}
-
-.header-line {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 18px;
-}
-
-.header-line span {
-  display: block;
-  width: 28px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--sakura);
-}
-
-.header-line span:nth-child(even) { background: var(--sky); width: 14px; }
-
-/* ===== Filter Bar ===== */
-.filter-bar {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  padding: 24px 16px 8px;
-  flex-wrap: wrap;
-}
-
-.filter-btn {
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  padding: 10px 24px;
-  border: 2px solid #E8DDD8;
-  border-radius: 30px;
-  background: var(--white);
-  color: var(--text-light);
-  cursor: pointer;
-  transition: all 0.3s ease;
-  letter-spacing: 1px;
-}
-
-.filter-btn:hover {
-  border-color: var(--sakura);
-  color: var(--sakura);
-  transform: translateY(-2px);
-}
-
-.filter-btn.active {
-  background: var(--sakura);
-  border-color: var(--sakura);
-  color: var(--white);
-  box-shadow: 0 4px 14px rgba(242, 167, 179, 0.35);
-}
-
-/* ===== Card Grid ===== */
-.card-grid {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 28px;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 28px 24px 60px;
-}
-
-/* ===== Card ===== */
-.card {
-  background: var(--white);
-  border-radius: var(--radius);
-  box-shadow: var(--card-shadow);
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  border: 1.5px solid transparent;
-  animation: cardReveal 0.6s ease forwards;
-  opacity: 0;
-  overflow: hidden;
-}
-
-.card:hover {
-  transform: translateY(-8px);
-  box-shadow: var(--card-shadow-hover);
-  border-color: var(--sakura-light);
-}
-
-/* Staggered reveal delays */
-.card:nth-child(1) { animation-delay: 0.03s; }
-.card:nth-child(2) { animation-delay: 0.06s; }
-.card:nth-child(3) { animation-delay: 0.09s; }
-.card:nth-child(4) { animation-delay: 0.12s; }
-.card:nth-child(5) { animation-delay: 0.15s; }
-.card:nth-child(6) { animation-delay: 0.18s; }
-.card:nth-child(7) { animation-delay: 0.21s; }
-.card:nth-child(8) { animation-delay: 0.24s; }
-.card:nth-child(9) { animation-delay: 0.27s; }
-.card:nth-child(10) { animation-delay: 0.30s; }
-
-@keyframes cardReveal {
-  from { opacity: 0; transform: translateY(30px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* ===== Card Banner (头图) ===== */
-.card-banner {
-  width: 100%;
-  height: 170px;
-  overflow: hidden;
-  background: linear-gradient(135deg, #FDE8EC 0%, #E4F4FA 30%, #FDE8EC 60%, #E4F4FA 100%);
-  position: relative;
-  flex-shrink: 0;
-}
-
-.card-banner img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.5s ease;
-}
-
-.card:hover .card-banner img {
-  transform: scale(1.05);
-}
-
-.card-banner.no-banner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.card-banner.no-banner img {
-  display: none;
-}
-
-.card-banner.no-banner::after {
-  content: '🌸';
-  font-size: 42px;
-  opacity: 0.5;
-  animation: bannerPulse 3s ease-in-out infinite;
-}
-
-@keyframes bannerPulse {
-  0%, 100% { transform: scale(1); opacity: 0.4; }
-  50% { transform: scale(1.15); opacity: 0.7; }
-}
-
-/* Card body padding wrapper */
-.card-body {
-  padding: 20px 24px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  flex-grow: 1;
-}
-
-/* ===== Card Header ===== */
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.card-type-badge {
-  flex-shrink: 0;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 5px 14px;
-  border-radius: 20px;
-  letter-spacing: 1px;
-}
-
-.card-type-badge.qq {
-  background: #EBF3FE;
-  color: var(--qq-color);
-}
-
-.card-type-badge.wechat {
-  background: #E8F8EF;
-  color: var(--wechat-color);
-}
-
-/* ===== Card Category Tags ===== */
-.card-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.card-tag {
-  font-size: 12px;
-  padding: 4px 10px;
-  background: var(--sky-light);
-  color: #5A9BB5;
-  border-radius: var(--radius-sm);
-  font-weight: 400;
-  letter-spacing: 0.5px;
-}
-
-/* ===== Card Body ===== */
-.card-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.4;
-}
-
-.card-desc {
-  font-size: 14px;
-  color: var(--text-light);
-  line-height: 1.8;
-  flex-grow: 1;
-}
-
-.card-note {
-  font-size: 12px;
-  color: var(--sakura);
-  background: var(--sakura-light);
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  line-height: 1.5;
-}
-
-/* ===== Card Footer ===== */
-.card-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 24px 18px;
-  border-top: 1px dashed #EDE4DF;
-  font-size: 13px;
-}
-
-.card-admin {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-light);
-}
-
-.card-admin-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px; height: 28px;
-  border-radius: 50%;
-  background: var(--sakura-light);
-  font-size: 13px;
-}
-
-.card-admin-name {
-  font-weight: 500;
-  color: var(--text);
-}
-
-.card-qr-btn {
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  padding: 7px 16px;
-  border: 1.5px solid #E0D5CF;
-  border-radius: 20px;
-  background: var(--white);
-  color: var(--text-light);
-  cursor: pointer;
-  transition: all 0.3s ease;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-}
-
-.card-qr-btn:hover {
-  border-color: var(--sky);
-  color: var(--sky);
-  background: var(--sky-light);
-}
-
-.card-qr-btn.no-qr {
-  opacity: 0.5;
-  cursor: default;
-  pointer-events: none;
-}
-
-/* ===== QR Modal ===== */
-.qr-modal-overlay {
-  position: fixed;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  background: rgba(74, 63, 60, 0.55);
-  backdrop-filter: blur(4px);
-  z-index: 1000;
-  display: flex;
-  overflow-y: auto;
-  padding: 32px 16px;
-  animation: fadeIn 0.25s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-.qr-modal {
-  background: var(--white);
-  border-radius: var(--radius);
-  padding: 32px 28px 24px;
-  max-width: 360px;
-  width: 90%;
-  margin: auto;
-  text-align: center;
-  box-shadow: 0 20px 60px rgba(74, 63, 60, 0.3);
-  animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  position: relative;
-}
-
-@keyframes modalPop {
-  from { transform: scale(0.85); opacity: 0; }
-  to   { transform: scale(1); opacity: 1; }
-}
-
-.qr-modal-close {
-  position: absolute;
-  top: 12px; right: 16px;
-  width: 32px; height: 32px;
-  border: none;
-  background: none;
-  font-size: 22px;
-  color: var(--text-light);
-  cursor: pointer;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
-}
-
-.qr-modal-close:hover {
-  background: #F5F0ED;
-  color: var(--text);
-}
-
-.qr-modal-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 6px;
-}
-
-.qr-modal-subtitle {
-  font-size: 13px;
-  color: var(--text-light);
-  margin-bottom: 20px;
-}
-
-.qr-modal img {
-  width: 100%;
-  max-width: 260px;
-  border-radius: var(--radius-sm);
-  border: 2px solid #F0EAE6;
-  display: block;
-  margin: 0 auto;
-}
-
-.qr-modal-qrs {
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.qr-modal-qrs img {
-  max-width: 220px;
-}
-
-.qr-modal-download {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 18px;
-  padding: 8px 20px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  border: 1.5px solid var(--sky);
-  border-radius: 20px;
-  background: var(--sky-light);
-  color: #5A9BB5;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.qr-modal-download:hover {
-  background: var(--sky);
-  color: #fff;
-}
-
-/* ===== Update Log ===== */
-.update-log-trigger-wrap {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  justify-content: center;
-  margin: 6px auto 0;
-}
-
-.update-log-trigger {
-  padding: 10px 22px;
-  border: 1.5px solid var(--sakura);
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.9);
-  color: #B76E79;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  cursor: pointer;
-  box-shadow: 0 4px 16px rgba(242, 167, 179, 0.18);
-  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
-}
-
-.update-log-trigger:hover {
-  transform: translateY(-2px);
-  background: var(--sakura);
-  color: #fff;
-}
-
-.update-log-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1002;
-  display: flex;
-  padding: 32px 16px;
-  overflow-y: auto;
-  background: rgba(74, 63, 60, 0.55);
-  backdrop-filter: blur(4px);
-  animation: fadeIn 0.25s ease;
-}
-
-.update-log-modal {
-  position: relative;
-  width: min(760px, 92vw);
-  max-height: min(720px, 86vh);
-  margin: auto;
-  padding: 28px 30px;
-  overflow-y: auto;
-  background: var(--white);
-  border: 1px solid rgba(242, 167, 179, 0.3);
-  border-radius: var(--radius);
-  box-shadow: 0 20px 60px rgba(74, 63, 60, 0.3);
-  animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.update-log-close {
-  position: absolute;
-  top: 12px;
-  right: 14px;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  color: var(--text-light);
-  font-size: 22px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.update-log-close:hover {
-  background: #F5F0ED;
-  color: var(--text);
-}
-
-.update-log-title {
-  margin: 0 0 18px;
-  font-size: 20px;
-  color: var(--text);
-  text-align: center;
-  letter-spacing: 2px;
-}
-
-.update-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.update-item {
-  display: grid;
-  grid-template-columns: 132px 1fr;
-  gap: 18px;
-  padding: 11px 0;
-  border-bottom: 1px dashed rgba(139, 199, 223, 0.35);
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-.update-item:last-child {
-  border-bottom: none;
-}
-
-.update-time {
-  color: #70AFC8;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.update-text {
-  color: var(--text-light);
-}
-
-/* ===== Footer ===== */
-.page-footer {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  padding: 36px 24px 32px;
-  font-size: 13px;
-  color: var(--text-light);
-  letter-spacing: 1px;
-}
-
-.footer-disclaimer {
-  max-width: 720px;
-  margin: 12px auto 0;
-  font-size: 12px;
-  line-height: 1.8;
-  color: #B3A7A3;
-  letter-spacing: 0.5px;
-}
-
-/* ===== Promo Bubble ===== */
-.promo-bubble-wrap {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.promo-bubble-label {
-  background: var(--white);
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 500;
-  padding: 10px 16px;
-  border-radius: 20px;
-  box-shadow: 0 4px 16px rgba(180, 150, 140, 0.2);
-  white-space: nowrap;
-  animation: labelFade 3s ease-in-out infinite;
-  letter-spacing: 0.5px;
-}
-
-@keyframes labelFade {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
-}
-
-.promo-bubble {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--sakura);
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  flex-shrink: 0;
-  box-shadow: 0 4px 16px rgba(242, 167, 179, 0.4);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  animation: bubblePulse 2.5s ease-in-out infinite;
-}
-
-.promo-bubble:hover {
-  transform: scale(1.12);
-  box-shadow: 0 6px 24px rgba(242, 167, 179, 0.55);
-}
-
-@keyframes bubblePulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.08); }
-}
-
-/* ===== Promo Poster Modal ===== */
-.promo-overlay {
-  position: fixed;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  background: rgba(74, 63, 60, 0.55);
-  backdrop-filter: blur(4px);
-  z-index: 1001;
-  display: flex;
-  overflow-y: auto;
-  padding: 32px 16px;
-  animation: fadeIn 0.25s ease;
-}
-
-.promo-modal {
-  background: var(--white);
-  border-radius: var(--radius);
-  padding: 28px 24px 20px;
-  max-width: 420px;
-  width: 90%;
-  margin: auto;
-  text-align: center;
-  box-shadow: 0 20px 60px rgba(74, 63, 60, 0.3);
-  animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  position: relative;
-}
-
-.promo-modal-close {
-  position: absolute;
-  top: 10px; right: 14px;
-  width: 32px; height: 32px;
-  border: none;
-  background: none;
-  font-size: 22px;
-  color: var(--text-light);
-  cursor: pointer;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
-}
-
-.promo-modal-close:hover {
-  background: #F5F0ED;
-  color: var(--text);
-}
-
-.promo-modal img {
-  width: 100%;
-  border-radius: var(--radius-sm);
-  margin-bottom: 16px;
-}
-
-.promo-modal-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 6px;
-}
-
-.promo-modal-text {
-  font-size: 14px;
-  color: var(--text-light);
-  line-height: 1.7;
-}
-
-/* ===== Responsive ===== */
-@media (max-width: 1024px) {
-  .card-grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (max-width: 680px) {
-  .card-grid { grid-template-columns: 1fr; padding: 20px 16px 48px; }
-  .header { padding: 44px 16px 40px; }
-  .header h1 { font-size: 30px; }
-  .card-body { padding: 16px 16px 12px; }
-  .card-footer { padding: 12px 16px 16px; }
-  .card-banner { height: 140px; }
-  .header-logos img { height: 44px; }
-  .header-logos img:last-child { height: 100px; }
-  .header-org { font-size: 12px; letter-spacing: 2px; }
-  .promo-bubble-label { display: none; }
-  .update-log-modal { padding: 26px 20px 22px; }
-  .update-item { grid-template-columns: 1fr; gap: 2px; }
-}
-</style>
+<title>港大 ACG 同好群指南 · 香港大学动漫联盟 ACAHKU</title>
+<meta name="description" content="香港大学动漫联盟（ACAHKU）官方同好群目录：按兴趣圈层与关键词快速发现港大校内二游、番剧、轻小说、音游、偶像、板绘、COS 与跑团社群，支持扫码直达与官方总群引导。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<!-- Floating Sakura Petals -->
-<div class="petals-container" id="petals"></div>
+<!-- Zone 1: Dynamic Sky Stage Hero -->
+<header class="stage-hero">
+  <div class="stage-bg" aria-hidden="true">
+    <div class="stage-slash"></div>
+    <div class="stage-halftone"></div>
+    <div class="stage-watermark">ACAHKU</div>
+    <svg class="stage-sparkle stage-sparkle-1" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z"/>
+    </svg>
+    <svg class="stage-sparkle stage-sparkle-2" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z"/>
+    </svg>
+    <svg class="stage-sparkle stage-sparkle-3" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z"/>
+    </svg>
+  </div>
 
-<!-- Header -->
-<header class="header">
-  <div class="header-logos">
-    <a href="https://www.acabox.studsoc.hku.hk/" target="_blank" rel="noopener">
-      <img src="素材/Soc Logo.png" alt="ACAHKU 社团 Logo" loading="eager">
-    </a>
-    <a href="https://www.acabox.studsoc.hku.hk/" target="_blank" rel="noopener">
-      <img src="素材/JongLogo V2.PNG?v=2" alt="ACAHKU 庄 Logo" loading="eager">
-    </a>
-  </div>
-  <p class="header-org">香港大学动漫联盟 · ACAHKU</p>
-  <div class="header-decoration">
-    <span class="header-star">⭐</span>
-    <span class="header-star">🌸</span>
-    <span class="header-star">✨</span>
-    <span class="header-star">🌸</span>
-    <span class="header-star">⭐</span>
-  </div>
-  <h1>群 聊 推 广</h1>
-  <p class="subtitle">发现你的同好圈子，一起畅聊 ACG 世界</p>
-  <div class="header-line">
-    <span></span><span></span><span></span><span></span><span></span>
+  <div class="stage-container">
+    <!-- Integrated Floating Top Bar -->
+    <div class="stage-topbar">
+      <a href="https://www.acabox.studsoc.hku.hk/" target="_blank" rel="noopener" class="brand-lockup" aria-label="前往 ACAHKU 官网">
+        <div class="brand-logos">
+          <img src="assets/thumbs/soc-logo.webp" alt="ACAHKU 社团 Logo" class="brand-logo-soc" width="38" height="38" loading="eager">
+          <span class="brand-slash" aria-hidden="true">/</span>
+          <img src="assets/thumbs/jong-logo.webp" alt="ACAHKU 燦 Kirameki Logo" class="brand-logo-jong" width="44" height="44" loading="eager">
+        </div>
+        <div class="brand-text">
+          <span class="brand-name"><span class="brand-name-full">香港大学动漫联盟 · </span>ACAHKU</span>
+          <span class="brand-sub">HKU ACG COMMUNITY</span>
+        </div>
+      </a>
+
+      <div class="stage-actions">
+        <button type="button" class="skew-btn skew-btn-white" id="updateLogTrigger" aria-haspopup="dialog" aria-controls="updateLogOverlay">
+          <span class="unskew">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>更新<span class="topbar-btn-label-full">日志</span></span>
+            <span class="skew-tag" id="topUpdateTag">09/29</span>
+          </span>
+        </button>
+        <a href="https://forms.gle/VQiFwsMTEMakTfrw9" target="_blank" rel="noopener" class="skew-btn skew-btn-yellow" id="topSubmitLink">
+          <span class="unskew">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>投稿宣群</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Hero Title + Break-Out Chibi Stage -->
+    <div class="stage-main">
+      <div class="stage-title-block">
+        <div class="eyebrow-ribbon">
+          <span class="eyebrow-accent" aria-hidden="true"></span>
+          <span class="eyebrow-text">ACAHKU // HKU 校园同好目录 2026</span>
+        </div>
+        <h1 class="stage-title" id="heroHeading">港大 ACG <span class="title-mark">同好群指南</span></h1>
+        <p class="stage-subtitle">按圈层筛选或搜索关键词，一秒直达你的校内同好小圈子。点开任意情报卡即可查看完整群宣并扫码加群。</p>
+        <div class="stage-stats" id="heroStats"></div>
+      </div>
+
+      <aside class="chibi-stage" aria-labelledby="officialHubTitle">
+        <div class="chibi-stage-top">
+          <div class="speech-bubble">
+            <div class="speech-eyebrow">OFFICIAL HUB · 欢迎新生</div>
+            <h2 class="speech-title" id="officialHubTitle">加入 ACAHKU 官方总群</h2>
+            <p class="speech-sub">点下面任意一位群管领单人二维码，发学生证 / Offer 截图验证即可入群！</p>
+          </div>
+          <button type="button" class="skew-btn skew-btn-mini" id="openPosterBtn">
+            <span class="unskew">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              <span>完整海报</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="chibi-deck">
+          <div class="chibi-platform" aria-hidden="true"></div>
+          <div class="chibi-trio" id="officialAdminStrip"></div>
+        </div>
+      </aside>
+    </div>
   </div>
 </header>
 
-<!-- Filter Bar -->
-<div class="filter-bar">
-  <button class="filter-btn active" data-filter="all">全 部</button>
-  <button class="filter-btn" data-filter="QQ群">🐧 QQ 群</button>
-  <button class="filter-btn" data-filter="微信群">💬 微 信 群</button>
-</div>
-
-<!-- Card Grid -->
-<section class="card-grid" id="cardGrid">
-
-  <!-- Card 1: Rei — QQ群 · 百合/文化研究 -->
-  <div class="card" data-type="QQ群" data-category="百合,文化研究,动漫,亚文化">
-    <div class="card-banner">
-      <img src="宣群资料/头图Rei.jpg" alt="百合文化研究群头图" loading="lazy"
-           onerror="this.style.display='none';this.parentElement.classList.add('no-banner')">
+<!-- Zone 2: Sticky Anime HUD Discovery Strip -->
+<nav class="hud-nav" aria-label="群聊搜索与筛选">
+  <div class="hud-inner">
+    <div class="hud-cat-row">
+      <div class="hud-cat-scroll" id="categoryChips" role="tablist" aria-label="兴趣圈层"></div>
+      <div class="result-readout" id="resultReadout" aria-live="polite"></div>
     </div>
-    <div class="card-body">
-      <div class="card-header">
-        <div class="card-tags">
-          <span class="card-tag">动漫/番剧</span>
-          <span class="card-tag">轻小说/漫画</span>
-          <span class="card-tag">百合向</span>
-          <span class="card-tag">综合闲聊</span>
-        </div>
-        <span class="card-type-badge qq">QQ群</span>
+
+    <div class="hud-controls-row">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" class="search-input" id="searchInput" placeholder="搜索群名、作品、标签或群主（如 方舟 / 邦邦 / 音游 / COC）" aria-label="搜索群聊">
+        <button type="button" class="search-clear" id="searchClear" aria-label="清空搜索" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
-      <div class="card-title">坑U百合文化研究小组</div>
-      <div class="card-desc">欢迎对百合和亚文化研究感兴趣的朋友加入我群！聊天内容和形式非常自由，群友都很友善的www</div>
-    </div>
-    <div class="card-footer">
-      <div class="card-admin"><span class="card-admin-icon">🐱</span><span class="card-admin-name">Rei</span></div>
-      <button class="card-qr-btn" data-qr="宣群资料/QRRei.jpg" data-title="坑U百合文化研究小组" data-admin="Rei">📱 扫码加入</button>
-    </div>
-  </div>
 
-  <!-- Card 2: kotomi — 微信群 · 二次元板绘 -->
-  <div class="card" data-type="微信群" data-category="板绘,绘画,二次元,同人">
-    <div class="card-banner no-banner">
-      <img src="" alt="" onerror="this.parentElement.classList.add('no-banner')">
-    </div>
-    <div class="card-body">
-      <div class="card-header">
-        <div class="card-tags">
-          <span class="card-tag">COS/摄影</span>
-          <span class="card-tag">同人创作</span>
-          <span class="card-tag">板绘</span>
+      <div class="hud-controls-right">
+        <div class="hud-switch" id="platformControl" role="group" aria-label="平台筛选">
+          <button type="button" class="hud-btn active" data-platform="all"><span class="unskew">ALL</span></button>
+          <button type="button" class="hud-btn" data-platform="微信群"><span class="unskew">微信</span></button>
+          <button type="button" class="hud-btn" data-platform="QQ群"><span class="unskew">QQ</span></button>
         </div>
-        <span class="card-type-badge wechat">微信群</span>
-      </div>
-      <div class="card-title">HKU小画手聚集地</div>
-      <div class="card-desc">二次元板绘群，欢迎所有画手入群</div>
-    </div>
-    <div class="card-footer">
-      <div class="card-admin"><span class="card-admin-icon">🎨</span><span class="card-admin-name">kotomi</span></div>
-      <button class="card-qr-btn" data-qr="宣群资料/QRkotomi.jpg" data-title="HKU小画手聚集地" data-admin="kotomi">📱 扫码加入</button>
-    </div>
-  </div>
 
-  <!-- Card 3: 小孙 — QQ群 · 音游 -->
-  <div class="card" data-type="QQ群" data-category="音游,街机,移动端">
-    <div class="card-banner">
-      <img src="宣群资料/头图小孙.png" alt="音游群头图" loading="lazy"
-           onerror="this.style.display='none';this.parentElement.classList.add('no-banner')">
-    </div>
-    <div class="card-body">
-      <div class="card-header">
-        <div class="card-tags">
-          <span class="card-tag">音乐游戏</span>
-          <span class="card-tag">街机音游</span>
-          <span class="card-tag">移动端音游</span>
+        <div class="hud-sort" id="sortControl" role="group" aria-label="排序方式">
+          <button type="button" class="hud-btn active" data-sort="random" id="sortRandomBtn" title="点击可重新随机排序">
+            <span class="unskew">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+              <span>随机洗牌</span>
+            </span>
+          </button>
+          <button type="button" class="hud-btn" data-sort="newest" id="sortNewestBtn">
+            <span class="unskew">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>最新收录</span>
+            </span>
+          </button>
         </div>
-        <span class="card-type-badge qq">QQ群</span>
       </div>
-      <div class="card-title">HKU BMUG</div>
-      <div class="card-desc">b27建立的hku音游小群，街机端移动端都有各路大神在此，欢迎各位进群一起出勤一起打音游，祝各位早日皆传（</div>
-    </div>
-    <div class="card-footer">
-      <div class="card-admin"><span class="card-admin-icon">🎮</span><span class="card-admin-name">小孙</span></div>
-      <button class="card-qr-btn" data-qr="宣群资料/QR小孙.jpg" data-title="HKU BMUG" data-admin="小孙">📱 扫码加入</button>
     </div>
   </div>
+</nav>
 
-  <!-- Card 4: 王浩711 — 微信群 · 跑团TRPG -->
-  <div class="card" data-type="微信群" data-category="跑团,TRPG,COC,DND">
-    <div class="card-banner">
-      <img src="宣群资料/头图王浩711.jpg" alt="跑团群头图" loading="lazy"
-           onerror="this.style.display='none';this.parentElement.classList.add('no-banner')">
+<!-- Zone 3 & 4: Intel Card Grid, Empty State & Submission Banner -->
+<main class="main-content">
+  <section class="card-grid" id="cardGrid" aria-label="群聊情报列表"></section>
+
+  <!-- Empty State with Break-Out Dora -->
+  <section class="empty-state" id="emptyState" hidden>
+    <img src="assets/thumbs/mascot-dora.webp" alt="疑惑中的 Dora 看板娘" class="empty-mascot" width="144" height="167">
+    <h2 class="empty-title">咦？没找到匹配的同好群…</h2>
+    <p class="empty-desc">换个简称或作品名再搜一次，或者直接进官方总群问问看，也欢迎自己建群来这里宣群！</p>
+    <div class="empty-actions">
+      <button type="button" class="skew-btn skew-btn-cobalt" id="resetFiltersBtn"><span class="unskew">重置全部筛选</span></button>
+      <button type="button" class="skew-btn skew-btn-white" id="emptyOfficialBtn"><span class="unskew">进入官方总群</span></button>
+      <a href="https://forms.gle/VQiFwsMTEMakTfrw9" target="_blank" rel="noopener" class="skew-btn skew-btn-yellow"><span class="unskew">去投稿新群</span></a>
     </div>
-    <div class="card-body">
-      <div class="card-header">
-        <div class="card-tags">
-          <span class="card-tag">跑团/TRPG</span>
-          <span class="card-tag">COC</span>
-          <span class="card-tag">DND</span>
-          <span class="card-tag">黑暗世界</span>
-        </div>
-        <span class="card-type-badge wechat">微信群</span>
+  </section>
+
+  <!-- Gakuen-sai Submission Stage Banner -->
+  <section class="submit-stage" aria-label="群主投稿推广">
+    <div class="submit-stage-left">
+      <div class="submit-chibis" aria-hidden="true">
+        <img src="assets/thumbs/mascot-johanna.webp" alt="" width="88" height="95" loading="lazy">
+        <img src="assets/thumbs/mascot-weber.webp" alt="" width="88" height="100" loading="lazy">
       </div>
-      <div class="card-title">港大跑团</div>
-      <div class="card-desc">　　如果你曾经看到过跑团Replay却不知道如何入坑，或者想要在社交的同时享受游戏乐趣，那么跑团群就会是你最佳的选择嘞。本群不仅有多位资深KP，而且已经带过多名纯萌新小白入坑<br>　　此外，暑假网团也在绝赞进行中！教主再也不用担心我找不到团搭子啦<br>　　（主营COC，也有DND及其他规则哟～）</div>
-    </div>
-    <div class="card-footer">
-      <div class="card-admin"><span class="card-admin-icon">🎲</span><span class="card-admin-name">王浩711</span></div>
-      <button class="card-qr-btn" data-qr="宣群资料/QR王浩711.jpg?v=2" data-title="港大跑团" data-admin="王浩711">📱 扫码加入</button>
-    </div>
-  </div>
-
-  <!-- Card 5: Aoi_ — 微信群 · 学园偶像×乐队 -->
-  <div class="card" data-type="微信群" data-category="LoveLive,BangDream,学园偶像,乐队">
-    <div class="card-banner">
-      <img src="宣群资料/头图Aoi_.jpg" alt="HKU拉邦结派社头图" loading="lazy"
-           onerror="this.style.display='none';this.parentElement.classList.add('no-banner')">
-    </div>
-    <div class="card-body">
-      <div class="card-header">
-        <div class="card-tags">
-          <span class="card-tag">动漫/番剧</span>
-          <span class="card-tag">LoveLive!</span>
-          <span class="card-tag">BanG Dream!</span>
-        </div>
-        <span class="card-type-badge wechat">微信群</span>
+      <div class="submit-text">
+        <span class="submit-kicker">RECRUITING CIRCLES // 欢迎港大各同好群主</span>
+        <h2>想让你的同好群出现在这里？</h2>
+        <p>提交群名、头图与二维码，审核后即可上架本指南，长期稳定吸纳校内同好！</p>
       </div>
-      <div class="card-title">HKU拉邦结派社</div>
-      <div class="card-desc">你看邦邦吗？你看拉拉吗？想不想成为学园偶像？想不想看女人组乐队？请来我们拉邦结派部！我们在这里为各位提供队员交流平台～一起跟随 7 月新番的脚步讨论梦限大吧！</div>
     </div>
-    <div class="card-footer">
-      <div class="card-admin"><span class="card-admin-icon">🎸</span><span class="card-admin-name">Aoi_</span></div>
-      <button class="card-qr-btn" data-qr="宣群资料/QRAoi_.jpg?v=2" data-title="HKU拉邦结派社" data-admin="Aoi_">📱 扫码加入</button>
+    <div class="submit-actions">
+      <a href="https://forms.gle/VQiFwsMTEMakTfrw9" target="_blank" rel="noopener" class="skew-btn skew-btn-yellow" id="bannerSubmitLink">
+        <span class="unskew">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span>填写宣群收集表</span>
+        </span>
+      </a>
     </div>
-  </div>
-
-  <!-- Card 6: 🔨 — QQ群 · 绘画接龙 -->
-  <div class="card" data-type="QQ群" data-category="绘画,接龙,二次元,闲聊">
-    <div class="card-banner">
-      <img src="宣群资料/头图🔨.jpg" alt="绘画接龙群头图" loading="lazy"
-           onerror="this.style.display='none';this.parentElement.classList.add('no-banner')">
-    </div>
-    <div class="card-body">
-      <div class="card-header">
-        <div class="card-tags">
-          <span class="card-tag">板绘</span>
-          <span class="card-tag">绘画接龙</span>
-          <span class="card-tag">茶绘</span>
-          <span class="card-tag">综合闲聊</span>
-        </div>
-        <span class="card-type-badge qq">QQ群</span>
-      </div>
-      <div class="card-title">困困的太平洋</div>
-      <div class="card-desc">🌊 困困的太平洋 · 群宣<br><br>进群可以：<br>🎨 色块接龙 · 上色接龙 · 模版合绘<br>☕ 不定时茶绘 · 随时掉落小活动<br>💬 闲聊交友 · 扩列贴贴 · oc日常分享<br><br>无绘画门槛，欢迎摸鱼，欢迎潜水～<br>一起来困困海里漂一漂吧 🐠</div>
-    </div>
-    <div class="card-footer">
-      <div class="card-admin"><span class="card-admin-icon">🔨</span><span class="card-admin-name">🔨</span></div>
-      <button class="card-qr-btn" data-qr="宣群资料/QR🔨.jpg" data-title="困困的太平洋" data-admin="🔨">📱 扫码加入</button>
-    </div>
-  </div>
-
-  <!-- Card 7: 手不释卷真君 — 微信群 · 原神/米游 -->
-  <div class="card" data-type="微信群" data-category="原神,米游,二游,同人">
-    <div class="card-banner">
-      <img src="宣群资料/头图手不释卷真君.png" alt="原神群头图" loading="lazy"
-           onerror="this.style.display='none';this.parentElement.classList.add('no-banner')">
-    </div>
-    <div class="card-body">
-      <div class="card-header">
-        <div class="card-tags">
-          <span class="card-tag">二游交流</span>
-          <span class="card-tag">原神</span>
-          <span class="card-tag">COS/同人</span>
-          <span class="card-tag">综合闲聊</span>
-        </div>
-        <span class="card-type-badge wechat">微信群</span>
-      </div>
-      <div class="card-title">港区OP指挥部</div>
-      <div class="card-desc">宣下群，米游原神玩家都可以来，氛围很好福利多多，有代肝/同人游戏作品/同人文/cos交流等等，暑假群里非常热闹！</div>
-    </div>
-    <div class="card-footer">
-      <div class="card-admin"><span class="card-admin-icon">📖</span><span class="card-admin-name">手不释卷真君</span></div>
-      <button class="card-qr-btn" data-qr="宣群资料/QR手不释卷真君.jpg" data-title="港区OP指挥部" data-admin="手不释卷真君">📱 扫码加入</button>
-    </div>
-  </div>
-
-  <!-- Card 8: Vivo Walker — 微信群 · 二偶交流 (imas) -->
-  <div class="card" data-type="微信群" data-category="imas,二偶,偶像">
-    <div class="card-banner">
-      <img src="宣群资料/头图imas.png" alt="imas二偶群头图" loading="lazy"
-           onerror="this.style.display='none';this.parentElement.classList.add('no-banner')">
-    </div>
-    <div class="card-body">
-      <div class="card-header">
-        <div class="card-tags">
-          <span class="card-tag">二偶交流</span>
-          <span class="card-tag">iM@S</span>
-          <span class="card-tag">偶像大师</span>
-        </div>
-        <span class="card-type-badge wechat">微信群</span>
-      </div>
-      <div class="card-title">im@s @ HKU</div>
-      <div class="card-desc">Bing~Bong~Bang~Bong~🎵<br>🙂有一则重要通知☝️要告诉大家🙂<br>🤧现在，HKU im@s群🍟的自我肯定感🤧<br>‼️‼️正严重低🪫于标准值‼️‼️<br>😤因此，从现在起😤<br>❤️除了 "プロデューサー🥰" 和 "アイドルマスター😍" 以外的词语❤️<br>🚫通🚫通🚫禁🚫止🚫</div>
-    </div>
-    <div class="card-footer">
-      <div class="card-admin"><span class="card-admin-icon">🎤</span><span class="card-admin-name">Vivo Walker</span></div>
-      <button class="card-qr-btn" data-qr="宣群资料/QRim@s.jpg?v=2" data-title="im@s @ HKU" data-admin="Vivo Walker">📱 扫码加入</button>
-    </div>
-  </div>
-
-  <!-- Card 9: Vivo Walker — 微信群 · 音游 -->
-  <div class="card" data-type="微信群" data-category="音游,音乐游戏">
-    <div class="card-banner">
-      <img src="宣群资料/头图音游群.jpg" alt="音游群头图" loading="lazy"
-           onerror="this.style.display='none';this.parentElement.classList.add('no-banner')">
-    </div>
-    <div class="card-body">
-      <div class="card-header">
-        <div class="card-tags">
-          <span class="card-tag">音乐游戏</span>
-          <span class="card-tag">音游</span>
-        </div>
-        <span class="card-type-badge wechat">微信群</span>
-      </div>
-      <div class="card-title">这是音游群</div>
-      <div class="card-desc">🎵【音游玩家集合！】🎵<br><br>不管你是移动端还是街机端，这里都欢迎！<br>Phigros、Project SEKAI、Arcaea、Holodori……以及击中萌、sdvx等街机音游都可以聊！欢迎音游大佬们来群里麦若</div>
-    </div>
-    <div class="card-footer">
-      <div class="card-admin"><span class="card-admin-icon">🎵</span><span class="card-admin-name">Vivo Walker</span></div>
-      <button class="card-qr-btn" data-qr="宣群资料/QR音游群.jpg?v=2" data-title="这是音游群" data-admin="Vivo Walker">📱 扫码加入</button>
-    </div>
-  </div>
-
-  <!-- Card 10: ken — 微信群 · 明日方舟/鹰角 -->
-  <div class="card" data-type="微信群" data-category="二游交流,COS,同人,综合闲聊">
-    <div class="card-banner">
-      <img src="宣群资料/头图ken.jpg" alt="龙门大学巴别塔分部头图" loading="lazy"
-           onerror="this.style.display='none';this.parentElement.classList.add('no-banner')">
-    </div>
-    <div class="card-body">
-      <div class="card-header">
-        <div class="card-tags">
-          <span class="card-tag">二游交流</span>
-          <span class="card-tag">COS/同人</span>
-          <span class="card-tag">综合闲聊</span>
-        </div>
-        <span class="card-type-badge wechat">微信群</span>
-      </div>
-      <div class="card-title">龙门大学巴别塔分部</div>
-      <div class="card-desc">鹰角网络相关游戏二创、日常抽象内容、番剧、galgame、日常大学生活聚餐等活动。重铸未来，方舟启航。</div>
-    </div>
-    <div class="card-footer">
-      <div class="card-admin"><span class="card-admin-icon">🦅</span><span class="card-admin-name">ken</span></div>
-      <button class="card-qr-btn" data-qr="宣群资料/QRken.jpg?v=2" data-title="龙门大学巴别塔分部" data-admin="ken">📱 扫码加入</button>
-    </div>
-  </div>
-
-  <!-- Card 11: Nigori — 微信群 · 轻小说/漫画 -->
-  <div class="card" data-type="微信群" data-category="轻小说,漫画,文学作品,综合闲聊">
-    <div class="card-banner">
-      <img src="宣群资料/头图Nigori.jpg" alt="星语文学部头图" loading="lazy"
-           onerror="this.style.display='none';this.parentElement.classList.add('no-banner')">
-    </div>
-    <div class="card-body">
-      <div class="card-header">
-        <div class="card-tags">
-          <span class="card-tag">轻小说/漫画</span>
-          <span class="card-tag">文学作品</span>
-          <span class="card-tag">综合闲聊</span>
-        </div>
-        <span class="card-type-badge wechat">微信群</span>
-      </div>
-      <div class="card-title">星语文学部</div>
-      <div class="card-desc">“我不期盼这现实世界以及我自身能以这种暂时性的人际关系为我带来心动。然而，我有时会思考，如果我也有那样的青春，如果我面前有位梨花带雨的女主角，如果我是轻小说的主人公，届时，我将作何感想。”<br><br>名义上以轻文学的交流、分享和讨论为主，其实聊什么都可以 desu～</div>
-    </div>
-    <div class="card-footer">
-      <div class="card-admin"><span class="card-admin-icon">📚</span><span class="card-admin-name">Nigori</span></div>
-      <button class="card-qr-btn" data-qr="宣群资料/QRNigori.jpg" data-title="星语文学部" data-admin="Nigori">📱 扫码加入</button>
-    </div>
-  </div>
-
-  <!-- Card 12: 🦒🦒🦒 — 微信群 · 动画/漫画 -->
-  <div class="card" data-type="微信群" data-category="动漫,番剧,漫画,新番,老番">
-    <div class="card-banner">
-      <img src="宣群资料/头图🦒🦒🦒.jpg" alt="某hku的动画目录头图" loading="lazy"
-           onerror="this.style.display='none';this.parentElement.classList.add('no-banner')">
-    </div>
-    <div class="card-body">
-      <div class="card-header">
-        <div class="card-tags">
-          <span class="card-tag">动漫/番剧</span>
-          <span class="card-tag">漫画</span>
-          <span class="card-tag">新番/老番</span>
-        </div>
-        <span class="card-type-badge wechat">微信群</span>
-      </div>
-      <div class="card-title">某hku的动画目录</div>
-      <div class="card-desc">啊——是我！我已经成功建立了 hku 动画群机关。我们会集中力量对抗外来机关的攻击，守护最爱的动画交流平台，让大家尽情分享看动画的感动，最后抵达 Steins;Gate 世界线。一切都是命运石之门的选择！El Psy Kongroo！<br><br>咳咳，想聊动画漫画的都可以来，新番旧番都欢迎～</div>
-    </div>
-    <div class="card-footer">
-      <div class="card-admin"><span class="card-admin-icon">🦒</span><span class="card-admin-name">🦒🦒🦒</span></div>
-      <button class="card-qr-btn" data-qr="宣群资料/QR🦒🦒🦒.jpg" data-title="某hku的动画目录" data-admin="🦒🦒🦒">📱 扫码加入</button>
-    </div>
-  </div>
-
-  <!-- Card 13: 🔨 — 微信群 · COS/摄影 -->
-  <div class="card" data-type="微信群" data-category="COS,摄影,同人创作,扩列,互勉,团建">
-    <div class="card-banner">
-      <img src="宣群资料/头图COS群.jpg" alt="更衣人偶坠入港大头图" loading="lazy"
-           onerror="this.style.display='none';this.parentElement.classList.add('no-banner')">
-    </div>
-    <div class="card-body">
-      <div class="card-header">
-        <div class="card-tags">
-          <span class="card-tag">COS/摄影</span>
-          <span class="card-tag">同人创作</span>
-          <span class="card-tag">扩列/互勉</span>
-          <span class="card-tag">团建</span>
-        </div>
-        <span class="card-type-badge wechat">微信群</span>
-      </div>
-      <div class="card-title">更衣人偶坠入港大</div>
-      <div class="card-desc">港大 Cosplay 同好群，欢迎扩列、拍照、互勉和团建。感兴趣的朋友可以扫码加入！</div>
-    </div>
-    <div class="card-footer">
-      <div class="card-admin"><span class="card-admin-icon">🎭</span><span class="card-admin-name">🔨</span></div>
-      <button class="card-qr-btn" data-qr="宣群资料/QRCOS群.jpg" data-title="更衣人偶坠入港大" data-admin="🔨">📱 扫码加入</button>
-    </div>
-  </div>
-
-  <!-- Card 14: |ω・） — 微信群 · 明日方舟/卫戍协议 -->
-  <div class="card" data-type="微信群" data-category="明日方舟,卫戍协议,二游交流">
-    <div class="card-banner">
-      <img src="宣群资料/头图重振卫戍协议荣光.jpg" alt="重振卫戍协议荣光头图" loading="lazy"
-           onerror="this.style.display='none';this.parentElement.classList.add('no-banner')">
-    </div>
-    <div class="card-body">
-      <div class="card-header">
-        <div class="card-tags">
-          <span class="card-tag">明日方舟</span>
-          <span class="card-tag">卫戍协议</span>
-          <span class="card-tag">二游交流</span>
-        </div>
-        <span class="card-type-badge wechat">微信群</span>
-      </div>
-      <div class="card-title">重振卫戍协议荣光</div>
-      <div class="card-desc">明日方舟「卫戍协议」同好交流群，欢迎同好加入，一起交流相关内容～</div>
-    </div>
-    <div class="card-footer">
-      <div class="card-admin"><span class="card-admin-icon">🛡️</span><span class="card-admin-name">|ω・）</span></div>
-      <button class="card-qr-btn" data-qr="宣群资料/QR重振卫戍协议荣光.jpg" data-title="重振卫戍协议荣光" data-admin="|ω・）">📱 扫码加入</button>
-    </div>
-  </div>
-
-  <!-- Card 15: 乔 — 微信群 · 鸣潮/二游交流 -->
-  <div class="card" data-type="微信群" data-category="鸣潮,二游交流,同好交流">
-    <div class="card-banner">
-      <img src="宣群资料/头图乔.jpg" alt="WUWA1001 1A 头图" loading="lazy"
-           onerror="this.style.display='none';this.parentElement.classList.add('no-banner')">
-    </div>
-    <div class="card-body">
-      <div class="card-header">
-        <div class="card-tags">
-          <span class="card-tag">鸣潮</span>
-          <span class="card-tag">二游交流</span>
-          <span class="card-tag">同好交流</span>
-        </div>
-        <span class="card-type-badge wechat">微信群</span>
-      </div>
-      <div class="card-title">WUWA1001 1A</div>
-      <div class="card-desc">二游《鸣潮》同好交流群。潮批来潮批，从四面八方来！</div>
-    </div>
-    <div class="card-footer">
-      <div class="card-admin"><span class="card-admin-icon">🌊</span><span class="card-admin-name">乔</span></div>
-      <button class="card-qr-btn" data-qr="宣群资料/QR乔.jpg" data-title="WUWA1001 1A" data-admin="乔">📱 扫码加入</button>
-    </div>
-  </div>
-
-  <!-- Card 16: 星星的猹 — 微信群 · J-Pop/Anisong/K聚 -->
-  <div class="card" data-type="微信群" data-category="J-Pop,Anisong,K聚,综合闲聊">
-    <div class="card-banner">
-      <img src="宣群资料/头图星星的猹.jpg" alt="HKU K聚社头图" loading="lazy"
-           onerror="this.style.display='none';this.parentElement.classList.add('no-banner')">
-    </div>
-    <div class="card-body">
-      <div class="card-header">
-        <div class="card-tags">
-          <span class="card-tag">J-Pop</span>
-          <span class="card-tag">Anisong</span>
-          <span class="card-tag">K聚</span>
-          <span class="card-tag">综合闲聊</span>
-        </div>
-        <span class="card-type-badge wechat">微信群</span>
-      </div>
-      <div class="card-title">HKU K聚社</div>
-      <div class="card-desc">自我唱功爆上↑↑🎤的同学们注意了⚠️！加入我们，摆脱 solo K 无人分担房费的烦恼。我们会不定期举办各种 J-Pop、Anisong K 聚，如ヨルシカ only、BanG Dream! only 等，也欢迎群友自行组局唱喜欢的歌。<br><br>因为 K 聚绝大多数是日语歌，有五十音基础体验会更佳哦！</div>
-    </div>
-    <div class="card-footer">
-      <div class="card-admin"><span class="card-admin-icon">🎤</span><span class="card-admin-name">星星的猹</span></div>
-      <button class="card-qr-btn" data-qr="宣群资料/QR星星的猹.png" data-title="HKU K聚社" data-admin="星星的猹">📱 扫码加入</button>
-    </div>
-  </div>
-
-</section>
-
-<!-- QR Code Modal -->
-<div class="qr-modal-overlay" id="qrOverlay" style="display:none;">
-  <div class="qr-modal" id="qrModal">
-    <button class="qr-modal-close" id="qrClose">✕</button>
-    <div class="qr-modal-title" id="qrModalTitle"></div>
-    <div class="qr-modal-subtitle" id="qrModalSubtitle"></div>
-    <div id="qrModalImages"></div>
-    <button class="qr-modal-download" id="qrDownload" style="display:none;">💾 保存到本地</button>
-  </div>
-</div>
-
-<!-- Promo Bubble -->
-<div class="promo-bubble-wrap" id="promoBubbleWrap" style="display:none;">
-  <span class="promo-bubble-label">欢迎加入我们ACAHKU的微信群</span>
-  <button class="promo-bubble" id="promoBubble" type="button" title="加入ACA群聊社区" aria-haspopup="dialog" aria-controls="promoOverlay">💬</button>
-</div>
-
-<!-- Promo Poster Modal -->
-<div class="promo-overlay" id="promoOverlay" role="dialog" aria-modal="true" aria-labelledby="promoModalTitle">
-  <div class="promo-modal">
-    <button class="promo-modal-close" id="promoClose" type="button" aria-label="关闭 ACA 群聊二维码">✕</button>
-    <img src="素材/Wechat promotion poster.jpg" alt="ACAHKU 微信群二维码" loading="eager">
-    <div class="promo-modal-title" id="promoModalTitle">✨ 加入 ACA 群聊社区 ✨</div>
-    <div class="promo-modal-text">扫一扫上方二维码，或浏览下方群聊卡片找到你感兴趣的圈子。ACG 同好都在这里等你来玩～</div>
-  </div>
-</div>
-
-<!-- Update Log -->
-<div class="update-log-trigger-wrap">
-  <button class="update-log-trigger" id="updateLogTrigger" type="button" aria-haspopup="dialog" aria-controls="updateLogOverlay">📖 查看更新日志</button>
-</div>
-<div class="update-log-overlay" id="updateLogOverlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="updateLogTitle">
-  <div class="update-log-modal">
-    <button class="update-log-close" id="updateLogClose" type="button" aria-label="关闭更新日志">✕</button>
-    <h2 class="update-log-title" id="updateLogTitle">🌸 更新日志 🌸</h2>
-    <ol class="update-list">
-      <li class="update-item">
-        <time class="update-time" datetime="2026-09-29T22:39:00+08:00">2026-09-29 22:39</time>
-        <span class="update-text">新增 J-Pop / Anisong「HKU K聚社」微信群。</span>
-      </li>
-      <li class="update-item">
-        <time class="update-time" datetime="2026-09-09T16:49:00+08:00">2026-09-09 16:49</time>
-        <span class="update-text">新增鸣潮「WUWA1001 1A」微信群。</span>
-      </li>
-      <li class="update-item">
-        <time class="update-time" datetime="2026-09-07T16:37:00+08:00">2026-09-07 16:37</time>
-        <span class="update-text">新增明日方舟「重振卫戍协议荣光」微信群。</span>
-      </li>
-      <li class="update-item">
-        <time class="update-time" datetime="2026-09-07T16:07:00+08:00">2026-09-07 16:07</time>
-        <span class="update-text">将 🔨 的 COS 微信群名称更新为「更衣人偶坠入港大」。</span>
-      </li>
-      <li class="update-item">
-        <time class="update-time" datetime="2026-09-07T15:52:00+08:00">2026-09-07 15:52</time>
-        <span class="update-text">ACA 群聊二维码改为打开网页时自动弹出，关闭后显示于页面右下角。</span>
-      </li>
-      <li class="update-item">
-        <time class="update-time" datetime="2026-09-07T15:42:00+08:00">2026-09-07 15:42</time>
-        <span class="update-text">将更新日志改为按钮触发的弹出窗口。</span>
-      </li>
-      <li class="update-item">
-        <time class="update-time" datetime="2026-09-07T15:40:00+08:00">2026-09-07 15:40</time>
-        <span class="update-text">新增页面更新日志，方便查看每次更新的时间与内容。</span>
-      </li>
-      <li class="update-item">
-        <time class="update-time" datetime="2026-09-07T13:59:00+08:00">2026-09-07 13:59</time>
-        <span class="update-text">新增「星语文学部」「某hku的动画目录」「更衣人偶坠入港大」三个群聊。</span>
-      </li>
-      <li class="update-item">
-        <time class="update-time" datetime="2026-08-18T13:33:00+08:00">2026-08-18 13:33</time>
-        <span class="update-text">更新「港区OP指挥部」头图。</span>
-      </li>
-      <li class="update-item">
-        <time class="update-time" datetime="2026-08-17T11:28:00+08:00">2026-08-17 11:28</time>
-        <span class="update-text">为「龙门大学巴别塔分部」补充头图。</span>
-      </li>
-      <li class="update-item">
-        <time class="update-time" datetime="2026-08-16T23:32:00+08:00">2026-08-16 23:32</time>
-        <span class="update-text">补充并更新「龙门大学巴别塔分部」群名与二维码。</span>
-      </li>
-      <li class="update-item">
-        <time class="update-time" datetime="2026-08-16T16:57:00+08:00">2026-08-16 16:57</time>
-        <span class="update-text">更新多个群聊二维码、新增群聊，并改善手机端二维码弹窗。</span>
-      </li>
-      <li class="update-item">
-        <time class="update-time" datetime="2026-08-16T11:57:00+08:00">2026-08-16 11:57</time>
-        <span class="update-text">为「HKU BMUG」补充二维码与头图，并增加免责声明。</span>
-      </li>
-      <li class="update-item">
-        <time class="update-time" datetime="2026-08-12T21:01:00+08:00">2026-08-12 21:01</time>
-        <span class="update-text">完善社团标识、群聊二维码、头图与宣传海报。</span>
-      </li>
-      <li class="update-item">
-        <time class="update-time" datetime="2026-08-05T20:58:00+08:00">2026-08-05 20:58</time>
-        <span class="update-text">群聊推广页面首次上线。</span>
-      </li>
-    </ol>
-  </div>
-</div>
+  </section>
+</main>
 
 <!-- Footer -->
 <footer class="page-footer">
-  <p>🌸 香港大学动漫联盟 · ACAHKU 🌸</p>
-  <p class="footer-disclaimer">免责声明：本页面所列群聊由各群主自发提供并独立运营，与本社团无关。加入群聊后如产生任何损失（包括但不限于财产、信息或人身安全方面），本社团及本站均不承担任何责任。</p>
+  <div class="footer-inner">
+    <p class="footer-brand">香港大学动漫联盟 · ACAHKU</p>
+    <div class="footer-links">
+      <a href="https://www.acabox.studsoc.hku.hk/" target="_blank" rel="noopener">ACAHKU 官网</a>
+      <span aria-hidden="true">/</span>
+      <button type="button" class="footer-link-btn" id="footerUpdateTrigger">更新日志</button>
+      <span aria-hidden="true">/</span>
+      <a href="https://forms.gle/VQiFwsMTEMakTfrw9" target="_blank" rel="noopener">群聊投稿入口</a>
+    </div>
+    <p class="footer-disclaimer">免责声明：本页面所列群聊由各群主自发提供并独立运营，与本社团无关。加入群聊后如产生任何损失（包括但不限于财产、信息或人身安全方面），本社团及本站均不承担任何责任。</p>
+  </div>
 </footer>
 
-<script>
-// ===== Randomize Card Order =====
-(function() {
-  const grid = document.getElementById('cardGrid');
-  const cards = Array.from(grid.children);
-  // Fisher-Yates shuffle
-  for (let i = cards.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [cards[i], cards[j]] = [cards[j], cards[i]];
-  }
-  cards.forEach(card => grid.appendChild(card));
-})();
+<!-- Unified Group Detail + QR Modal -->
+<div class="modal-overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
+  <div class="modal-panel detail-modal" id="detailModal">
+    <button type="button" class="modal-close" id="detailClose" aria-label="关闭群聊详情">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
 
-// ===== Promo Bubble & Poster =====
-(function() {
-  const bubble = document.getElementById('promoBubble');
-  const bubbleWrap = document.getElementById('promoBubbleWrap');
-  const overlay = document.getElementById('promoOverlay');
-  const closeBtn = document.getElementById('promoClose');
+    <div class="detail-cover-wrap" id="detailCoverWrap"></div>
 
-  function openPromo() {
-    overlay.style.display = 'flex';
-    bubbleWrap.style.display = 'none';
-    document.body.style.overflow = 'hidden';
-    closeBtn.focus();
-  }
+    <div class="detail-head">
+      <div class="detail-badges" id="detailBadges"></div>
+      <h2 class="detail-title" id="detailTitle"></h2>
+      <div class="detail-tags" id="detailTags"></div>
+    </div>
 
-  function closePromo() {
-    overlay.style.display = 'none';
-    bubbleWrap.style.display = 'flex';
-    document.body.style.overflow = '';
-    bubble.focus();
-  }
+    <div class="detail-desc-wrap">
+      <p class="detail-desc" id="detailDesc"></p>
+      <div class="detail-meta" id="detailMeta"></div>
+    </div>
 
-  // Show the QR poster as soon as the page opens.
-  openPromo();
-  bubble.addEventListener('click', openPromo);
-  closeBtn.addEventListener('click', closePromo);
-  overlay.addEventListener('click', function(e) {
-    if (e.target === overlay) closePromo();
-  });
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' && overlay.style.display === 'flex') {
-      closePromo();
-    }
-  });
-})();
+    <div class="detail-qr-panel">
+      <div class="qr-frame">
+        <img id="detailQrImg" src="" alt="群二维码">
+      </div>
+      <p class="qr-scan-tip" id="detailQrTip"></p>
+      <div class="qr-action-stack">
+        <button type="button" class="skew-btn skew-btn-cobalt" id="detailDownloadBtn">
+          <span class="unskew">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>保存二维码图片</span>
+          </span>
+        </button>
+        <button type="button" class="skew-btn skew-btn-white" id="detailCopyBtn">
+          <span class="unskew">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>复制直达链接</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 
-// ===== Update Log Modal =====
-(function() {
-  const trigger = document.getElementById('updateLogTrigger');
-  const overlay = document.getElementById('updateLogOverlay');
-  const closeBtn = document.getElementById('updateLogClose');
+<!-- Official Admin QR Modal -->
+<div class="modal-overlay" id="officialOverlay" role="dialog" aria-modal="true" aria-labelledby="officialModalTitle" hidden>
+  <div class="modal-panel official-modal" id="officialModal">
+    <button type="button" class="modal-close" id="officialClose" aria-label="关闭官方总群弹窗">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
 
-  function openUpdateLog() {
-    overlay.style.display = 'flex';
-    document.body.style.overflow = 'hidden';
-    closeBtn.focus();
-  }
+    <div class="official-modal-head">
+      <span class="official-modal-kicker">OFFICIAL VERIFICATION // ACAHKU</span>
+      <h2 id="officialModalTitle">加入 ACAHKU 官方微信总群</h2>
+    </div>
 
-  function closeUpdateLog() {
-    overlay.style.display = 'none';
-    document.body.style.overflow = '';
-    trigger.focus();
-  }
+    <div class="official-tabs" id="officialTabs" role="tablist" aria-label="选择群管"></div>
 
-  trigger.addEventListener('click', openUpdateLog);
-  closeBtn.addEventListener('click', closeUpdateLog);
-  overlay.addEventListener('click', function(e) {
-    if (e.target === overlay) closeUpdateLog();
-  });
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' && overlay.style.display === 'flex') {
-      closeUpdateLog();
-    }
-  });
-})();
+    <div class="official-qr-box" id="officialQrBox">
+      <div class="qr-frame">
+        <img id="officialQrImg" src="" alt="群管微信二维码">
+      </div>
+      <p class="official-admin-handle" id="officialAdminHandle"></p>
+    </div>
 
-// ===== Floating Characters =====
-(function() {
-  const container = document.getElementById('petals');
-  const characters = ['素材/Dora小.png', '素材/Johanna小.png', '素材/Weber小.png'];
-  for (let i = 0; i < 12; i++) {
-    const petal = document.createElement('div');
-    petal.className = 'petal';
-    petal.style.left = Math.random() * 100 + '%';
-    petal.style.setProperty('--size', (40 + Math.random() * 35) + 'px');
-    petal.style.setProperty('--rot', (180 + Math.random() * 360) + 'deg');
-    petal.style.setProperty('--drift', (-80 + Math.random() * 160) + 'px');
-    petal.style.animationDuration = (10 + Math.random() * 16) + 's';
-    petal.style.animationDelay = Math.random() * 12 + 's';
-    const img = document.createElement('img');
-    img.src = characters[Math.floor(Math.random() * characters.length)];
-    img.alt = '';
-    petal.appendChild(img);
-    container.appendChild(petal);
-  }
-})();
+    <ol class="official-checklist">
+      <li><span class="step-num">01</span><span>微信扫一扫或长按识别上方二维码，添加群管好友</span></li>
+      <li><span class="step-num">02</span><span>发送港大学生证照片或 Offer 截图进行身份验证</span></li>
+      <li><span class="step-num">03</span><span>群管确认后就会拉你进入 ACAHKU 官方总群</span></li>
+    </ol>
 
-// ===== Filter Buttons =====
-(function() {
-  const buttons = document.querySelectorAll('.filter-btn');
-  const cards = document.querySelectorAll('.card');
+    <div class="official-modal-foot">
+      <button type="button" class="skew-btn skew-btn-cobalt" id="officialDownloadBtn">
+        <span class="unskew">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>保存二维码</span>
+        </span>
+      </button>
+      <button type="button" class="skew-btn skew-btn-white" id="officialPosterToggle">
+        <span class="unskew" id="officialPosterToggleLabel">查看原版海报</span>
+      </button>
+    </div>
+  </div>
+</div>
 
-  buttons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      buttons.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+<!-- Update Log Modal -->
+<div class="modal-overlay" id="updateLogOverlay" role="dialog" aria-modal="true" aria-labelledby="updateLogTitle" hidden>
+  <div class="modal-panel log-modal" id="updateLogModal">
+    <button type="button" class="modal-close" id="updateLogClose" aria-label="关闭更新日志">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <h2 class="log-modal-title" id="updateLogTitle">页面更新日志</h2>
+    <ol class="update-list" id="updateLogList"></ol>
+  </div>
+</div>
 
-      const filter = btn.dataset.filter;
-      let visibleIndex = 0;
+<!-- Toast Feedback -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-      cards.forEach(card => {
-        if (filter === 'all' || card.dataset.type === filter) {
-          card.style.display = '';
-          card.style.animation = 'none';
-          card.offsetHeight;
-          card.style.animation = 'cardReveal 0.5s ease forwards';
-          card.style.animationDelay = (visibleIndex * 0.04) + 's';
-          visibleIndex++;
-        } else {
-          card.style.display = 'none';
-        }
-      });
-    });
-  });
-})();
-
-// ===== QR Code Modal =====
-(function() {
-  const overlay = document.getElementById('qrOverlay');
-  const modalTitle = document.getElementById('qrModalTitle');
-  const modalSubtitle = document.getElementById('qrModalSubtitle');
-  const modalImages = document.getElementById('qrModalImages');
-  const closeBtn = document.getElementById('qrClose');
-
-  // Open modal on QR button click
-  const downloadBtn = document.getElementById('qrDownload');
-
-  document.querySelectorAll('.card-qr-btn:not(.no-qr)').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const qrSrc = btn.dataset.qr;
-      const qr2Src = btn.dataset.qr2;
-      const title = btn.dataset.title || '';
-      const admin = btn.dataset.admin || '';
-
-      modalTitle.textContent = title;
-      modalSubtitle.textContent = admin ? '群主：' + admin + '  ·  扫码即可加入' : '扫码即可加入';
-
-      // Build images
-      let imgsHTML = '';
-      if (qr2Src) {
-        imgsHTML = '<div class="qr-modal-qrs">'
-          + '<div><img src="' + qrSrc + '" alt="QR码 1" id="qrImg1" loading="lazy"><p style="font-size:12px;color:#8B7D79;margin-top:6px;">QR码 ①</p></div>'
-          + '<div><img src="' + qr2Src + '" alt="QR码 2" id="qrImg2" loading="lazy"><p style="font-size:12px;color:#8B7D79;margin-top:6px;">QR码 ②</p></div>'
-          + '</div>';
-        // Download: save first QR
-        downloadBtn.style.display = 'inline-flex';
-        downloadBtn.onclick = function() { downloadImage(qrSrc, title + '_QR1.jpg'); };
-      } else {
-        imgsHTML = '<img src="' + qrSrc + '" alt="QR码" id="qrImg1" loading="lazy">';
-        downloadBtn.style.display = 'inline-flex';
-        downloadBtn.onclick = function() { downloadImage(qrSrc, title + '_QR.jpg'); };
-      }
-      modalImages.innerHTML = imgsHTML;
-      overlay.style.display = 'flex';
-      document.body.style.overflow = 'hidden';
-    });
-  });
-
-  // Download image via canvas (bypasses cross-origin / local-file restrictions)
-  function downloadImage(src, filename) {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = function() {
-      const canvas = document.createElement('canvas');
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-      canvas.toBlob(function(blob) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }, 'image/jpeg', 0.95);
-    };
-    img.onerror = function() {
-      // Fallback: try direct link
-      const a = document.createElement('a');
-      a.href = src;
-      a.download = filename;
-      a.target = '_blank';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    };
-    img.src = src;
-  }
-
-  // Close modal
-  function closeModal() {
-    overlay.style.display = 'none';
-    document.body.style.overflow = '';
-  }
-
-  closeBtn.addEventListener('click', closeModal);
-  overlay.addEventListener('click', function(e) {
-    if (e.target === overlay) closeModal();
-  });
-
-  // Close on Escape key
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' && overlay.style.display === 'flex') {
-      closeModal();
-    }
-  });
-})();
-</script>
-
+<script src="groups.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
