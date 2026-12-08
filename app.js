@@ -1091,68 +1091,62 @@
     function spawnChibiBurst(originX, originY, preferredId) {
       if (reducedMotionQuery.matches) return;
 
-      const isMobile = viewW <= 720;
-      const maxParticles = isMobile ? 110 : 180;
-      const chibiCount = 12;
-      const accentCount = 10;
+      const maxParticles = 150;
+      const chibiCount = 10;
+      const accentCount = 7;
       const batchSize = chibiCount + accentCount;
 
       if (particles.length + batchSize > maxParticles) {
         particles.splice(0, particles.length + batchSize - maxParticles);
       }
 
-      // 12 tiny chibis popping up and drifting gently down
+      // 10 tiny chibis popping up like confetti (original v1 physics)
       for (let i = 0; i < chibiCount; i++) {
         const sprite = pickChibiSprite(preferredId);
         if (!sprite) continue;
-        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.75;
-        const speed = (isMobile ? 7.8 : 8.5) + Math.random() * 6.5;
-        const targetCssH = 26 + Math.random() * 12;
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.65;
+        const speed = 6.5 + Math.random() * 6.0;
+        const targetCssH = 26 + Math.random() * 14;
 
         particles.push({
           sprite,
-          isRibbon: false,
           x: originX + (Math.random() - 0.5) * 16,
           y: originY + (Math.random() - 0.5) * 8,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          rot: (Math.random() - 0.5) * 0.45,
-          vr: (Math.random() - 0.5) * 0.11,
-          swayAmp: 0.75 + Math.random() * 1.15,
-          swayFreq: 0.065 + Math.random() * 0.055,
+          rot: (Math.random() - 0.5) * 0.5,
+          vr: (Math.random() - 0.5) * 0.14,
+          flutterAmp: 0.35 + Math.random() * 0.7,
+          flutterSpeed: 0.08 + Math.random() * 0.08,
           phase: Math.random() * Math.PI * 2,
-          flipFreq: 0,
-          flipPhase: 0,
           baseScale: targetCssH / BASE_CHIBI_CSS_H,
           age: 0,
-          maxAge: 150 + Math.random() * 70
+          maxAge: 95 + Math.random() * 45
         });
       }
 
-      // 10 crisp anime sparkles & fluttering ribbons
+      // 7 crisp anime sparkles & ribbon accents (original v1 physics)
       for (let i = 0; i < accentCount; i++) {
         if (bakedAccents.length === 0) continue;
         const accent = bakedAccents[Math.floor(Math.random() * bakedAccents.length)];
-        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.95;
-        const speed = (isMobile ? 8.2 : 9.0) + Math.random() * 6.8;
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+        const speed = 6.0 + Math.random() * 7.5;
+        const targetSize = 6 + Math.random() * 4.5;
 
         particles.push({
-          sprite: accent.canvas ? accent : null,
-          isRibbon: accent.isRibbon,
+          sprite: accent,
           x: originX + (Math.random() - 0.5) * 14,
           y: originY + (Math.random() - 0.5) * 8,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           rot: Math.random() * Math.PI * 2,
-          vr: (Math.random() - 0.5) * 0.16,
-          swayAmp: 0.9 + Math.random() * 1.35,
-          swayFreq: 0.08 + Math.random() * 0.07,
+          vr: (Math.random() - 0.5) * 0.22,
+          flutterAmp: 0.4 + Math.random() * 0.85,
+          flutterSpeed: 0.1 + Math.random() * 0.09,
           phase: Math.random() * Math.PI * 2,
-          flipFreq: accent.isRibbon ? 0.14 + Math.random() * 0.12 : 0,
-          flipPhase: Math.random() * Math.PI * 2,
-          baseScale: 0.8 + Math.random() * 0.4,
+          baseScale: (targetSize * 1.8) / BASE_ACCENT_CSS,
           age: 0,
-          maxAge: 135 + Math.random() * 65
+          maxAge: 70 + Math.random() * 35
         });
       }
 
@@ -1187,38 +1181,31 @@
       let hasVisible = false;
       let lastAlpha = 1;
 
-      const airDrag = Math.pow(0.955, dt);
-      const termDamp = Math.pow(0.92, dt);
+      const airDrag = Math.pow(0.985, dt);
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.age += dt;
+        p.vy += 0.36 * dt;
         p.vx *= airDrag;
-        p.vy += 0.34 * dt;
-        if (p.vy > 2.2) {
-          p.vy = 2.2 + (p.vy - 2.2) * termDamp;
-        }
-
-        const driftFactor = Math.min(1, Math.max(0, (p.vy + 2) / 5));
-        const sway = Math.sin(p.age * p.swayFreq + p.phase) * p.swayAmp * driftFactor;
-        p.x += (p.vx + sway) * dt;
+        p.x += (p.vx + Math.sin(p.age * p.flutterSpeed + p.phase) * p.flutterAmp) * dt;
         p.y += p.vy * dt;
         p.rot += p.vr * dt;
 
-        if (p.age >= p.maxAge || p.y > viewH + 50 || p.x < -60 || p.x > viewW + 60) {
+        if (p.age >= p.maxAge || p.y > viewH + 60) {
           particles.splice(i, 1);
           continue;
         }
 
         let popScale = 1;
         if (p.age < 6) {
-          popScale = 0.4 + (p.age / 6) * 0.68;
+          popScale = 0.35 + (p.age / 6) * 0.75;
         } else if (p.age < 10) {
-          popScale = 1.08 - ((p.age - 6) / 4) * 0.08;
+          popScale = 1.1 - ((p.age - 6) / 4) * 0.1;
         }
 
         const remaining = p.maxAge - p.age;
-        const alpha = remaining < 24 ? Math.max(0, remaining / 24) : 1;
+        const alpha = remaining < 20 ? Math.max(0, remaining / 20) : 1;
         if (alpha !== lastAlpha) {
           ctx.globalAlpha = alpha;
           lastAlpha = alpha;
@@ -1227,13 +1214,12 @@
         const scale = popScale * p.baseScale;
         const cos = Math.cos(p.rot);
         const sin = Math.sin(p.rot);
-        const flipY = p.isRibbon ? Math.cos(p.age * p.flipFreq + p.flipPhase) : 1;
 
         ctx.setTransform(
           cos * scale,
           sin * scale,
-          -sin * scale * flipY,
-          cos * scale * flipY,
+          -sin * scale,
+          cos * scale,
           p.x * dpr,
           p.y * dpr
         );
