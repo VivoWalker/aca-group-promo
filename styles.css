@@ -1437,6 +1437,8 @@ a {
 .modal-overlay {
   position: fixed;
   inset: 0;
+  height: 100vh;
+  height: 100dvh;
   z-index: 1000;
   background: rgba(18, 24, 38, 0.64);
   backdrop-filter: blur(4px);
@@ -1444,7 +1446,7 @@ a {
   align-items: center;
   justify-content: center;
   padding: 24px 16px;
-  overflow-y: auto;
+  overflow: hidden;
   animation: overlayFade 0.18s ease;
 }
 
@@ -1455,12 +1457,15 @@ a {
 
 .modal-panel {
   position: relative;
+  display: flex;
+  flex-direction: column;
   background: var(--surface);
   border: 2px solid var(--ink);
   border-radius: 3px;
   box-shadow: var(--shadow-modal);
-  max-height: 90vh;
-  overflow-y: auto;
+  max-height: 88vh;
+  max-height: min(88dvh, 100%);
+  overflow: hidden;
   animation: modalPopIn 0.22s var(--ease-snap);
 }
 
@@ -1475,20 +1480,32 @@ a {
   }
 }
 
+.modal-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--surface-tint);
+  border-bottom: 2px solid var(--ink);
+}
+
 .modal-close {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 5;
-  width: 34px;
-  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 11px;
   border: 2px solid var(--ink);
   border-radius: 2px;
   background: var(--surface);
   color: var(--ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
   box-shadow: 2px 2px 0 var(--ink);
   transition: background-color 0.15s ease, transform 0.15s ease;
 }
@@ -1499,15 +1516,27 @@ a {
 }
 
 .modal-close svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.modal-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 /* Detail + QR Modal */
 .detail-modal {
   width: min(880px, 100%);
-  padding: 24px;
   border-top: 5px solid var(--cyan);
+}
+
+.detail-scroll {
+  padding: 22px 24px 24px;
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
   grid-template-rows: auto auto 1fr;
@@ -1549,7 +1578,7 @@ a {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
+  min-width: 0;
 }
 
 .detail-platform-pill {
@@ -1698,13 +1727,11 @@ a {
 /* Official Admin QR Modal */
 .official-modal {
   width: min(470px, 100%);
-  padding: 24px 22px 22px;
   border-top: 5px solid var(--yellow);
 }
 
-.official-modal-head {
-  padding-right: 38px;
-  margin-bottom: 14px;
+.official-scroll {
+  padding: 18px 22px 22px;
 }
 
 .official-modal-kicker {
@@ -1712,17 +1739,17 @@ a {
   font-family: var(--font-cond);
   font-style: italic;
   font-weight: 800;
-  font-size: 12.5px;
+  font-size: 13px;
   letter-spacing: 0.08em;
   color: var(--cobalt);
   text-transform: uppercase;
 }
 
-.official-modal-head h2 {
+.official-scroll-title {
   font-size: 20px;
   font-weight: 900;
   color: var(--ink);
-  margin-top: 2px;
+  margin-bottom: 14px;
 }
 
 .official-tabs {
@@ -1840,16 +1867,17 @@ a {
 /* Update Log Modal */
 .log-modal {
   width: min(640px, 100%);
-  padding: 24px 24px 20px;
   border-top: 5px solid var(--cobalt);
 }
 
+.log-scroll {
+  padding: 14px 22px 22px;
+}
+
 .log-modal-title {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 900;
   color: var(--ink);
-  margin-bottom: 14px;
-  padding-right: 36px;
 }
 
 .update-list {
@@ -2031,43 +2059,43 @@ a {
     width: 100%;
   }
 
-  /* Mobile Bottom Sheet with Title + QR FIRST */
+  /* Mobile Modal Safe Chrome Clearance + Pinned Close Bar */
   .modal-overlay {
-    align-items: flex-end;
-    padding: 0;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(56px, 9dvh, 80px) 12px clamp(28px, 8dvh, 72px);
+    padding-top: max(clamp(56px, 9dvh, 80px), calc(env(safe-area-inset-top) + 48px));
+    padding-bottom: max(clamp(28px, 8dvh, 72px), calc(env(safe-area-inset-bottom) + 24px));
   }
 
   .modal-panel {
     width: 100%;
-    max-height: 92vh;
-    border-radius: 12px 12px 0 0;
-    border-bottom: none;
-    box-shadow: 0 -6px 0 var(--ink);
-    animation: sheetRise 0.24s var(--ease-snap);
+    max-height: 100%;
+    border-radius: 4px;
+    border-bottom: 2px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--ink);
   }
 
-  @keyframes sheetRise {
-    from {
-      opacity: 0;
-      transform: translateY(28px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  .modal-bar {
+    padding: 10px 14px;
   }
 
-  .detail-modal {
+  .modal-close {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+
+  .detail-scroll {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
-    padding: 20px 16px 26px;
-    gap: 16px;
+    padding: 16px 16px 22px;
+    gap: 14px;
   }
 
   .detail-head {
     grid-column: 1;
     grid-row: 1;
-    padding-right: 38px;
   }
 
   .detail-title {
@@ -2077,7 +2105,7 @@ a {
   .detail-qr-panel {
     grid-column: 1;
     grid-row: 2;
-    padding: 15px;
+    padding: 14px;
   }
 
   .detail-desc-wrap {
@@ -2090,12 +2118,21 @@ a {
     grid-row: 4;
   }
 
-  .official-modal {
-    padding: 20px 16px 24px;
+  .official-scroll {
+    padding: 14px 16px 20px;
   }
 
-  .log-modal {
-    padding: 20px 16px 24px;
+  .official-scroll-title {
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+
+  .log-scroll {
+    padding: 12px 16px 20px;
+  }
+
+  .log-modal-title {
+    font-size: 17px;
   }
 
   .update-item {

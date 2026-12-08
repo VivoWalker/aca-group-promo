@@ -669,6 +669,8 @@
     els.detailCopyBtn.onclick = () => copyShareLink(group.id);
 
     els.detailOverlay.hidden = false;
+    const detailScroll = els.detailOverlay.querySelector('.modal-scroll');
+    if (detailScroll) detailScroll.scrollTop = 0;
     syncScrollLock();
 
     if (updateUrlHash) {
@@ -753,6 +755,8 @@
 
     syncOfficialModalContent();
     els.officialOverlay.hidden = false;
+    const officialScroll = els.officialOverlay.querySelector('.modal-scroll');
+    if (officialScroll) officialScroll.scrollTop = 0;
     syncScrollLock();
     els.officialClose.focus();
   }
@@ -762,6 +766,8 @@
     closeAllModals(false);
     state.lastFocusedEl = triggerEl || document.activeElement;
     els.updateLogOverlay.hidden = false;
+    const logScroll = els.updateLogOverlay.querySelector('.modal-scroll');
+    if (logScroll) logScroll.scrollTop = 0;
     syncScrollLock();
     els.updateLogClose.focus();
   }

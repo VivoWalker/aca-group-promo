@@ -198,41 +198,46 @@
 <!-- Unified Group Detail + QR Modal -->
 <div class="modal-overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
   <div class="modal-panel detail-modal" id="detailModal">
-    <button type="button" class="modal-close" id="detailClose" aria-label="关闭群聊详情">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
-
-    <div class="detail-cover-wrap" id="detailCoverWrap"></div>
-
-    <div class="detail-head">
+    <div class="modal-bar">
       <div class="detail-badges" id="detailBadges"></div>
-      <h2 class="detail-title" id="detailTitle"></h2>
-      <div class="detail-tags" id="detailTags"></div>
+      <button type="button" class="modal-close" id="detailClose" aria-label="关闭群聊详情">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span>关闭</span>
+      </button>
     </div>
 
-    <div class="detail-desc-wrap">
-      <p class="detail-desc" id="detailDesc"></p>
-      <div class="detail-meta" id="detailMeta"></div>
-    </div>
+    <div class="modal-scroll detail-scroll">
+      <div class="detail-cover-wrap" id="detailCoverWrap"></div>
 
-    <div class="detail-qr-panel">
-      <div class="qr-frame">
-        <img id="detailQrImg" src="" alt="群二维码">
+      <div class="detail-head">
+        <h2 class="detail-title" id="detailTitle"></h2>
+        <div class="detail-tags" id="detailTags"></div>
       </div>
-      <p class="qr-scan-tip" id="detailQrTip"></p>
-      <div class="qr-action-stack">
-        <button type="button" class="skew-btn skew-btn-cobalt" id="detailDownloadBtn">
-          <span class="unskew">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>保存二维码图片</span>
-          </span>
-        </button>
-        <button type="button" class="skew-btn skew-btn-white" id="detailCopyBtn">
-          <span class="unskew">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            <span>复制直达链接</span>
-          </span>
-        </button>
+
+      <div class="detail-desc-wrap">
+        <p class="detail-desc" id="detailDesc"></p>
+        <div class="detail-meta" id="detailMeta"></div>
+      </div>
+
+      <div class="detail-qr-panel">
+        <div class="qr-frame">
+          <img id="detailQrImg" src="" alt="群二维码">
+        </div>
+        <p class="qr-scan-tip" id="detailQrTip"></p>
+        <div class="qr-action-stack">
+          <button type="button" class="skew-btn skew-btn-cobalt" id="detailDownloadBtn">
+            <span class="unskew">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>保存二维码图片</span>
+            </span>
+          </button>
+          <button type="button" class="skew-btn skew-btn-white" id="detailCopyBtn">
+            <span class="unskew">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <span>复制直达链接</span>
+            </span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -241,40 +246,43 @@
 <!-- Official Admin QR Modal -->
 <div class="modal-overlay" id="officialOverlay" role="dialog" aria-modal="true" aria-labelledby="officialModalTitle" hidden>
   <div class="modal-panel official-modal" id="officialModal">
-    <button type="button" class="modal-close" id="officialClose" aria-label="关闭官方总群弹窗">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
-
-    <div class="official-modal-head">
-      <span class="official-modal-kicker">OFFICIAL VERIFICATION // ACAHKU</span>
-      <h2 id="officialModalTitle">加入 ACAHKU 官方微信总群</h2>
+    <div class="modal-bar">
+      <span class="official-modal-kicker">OFFICIAL HUB // 官方总群</span>
+      <button type="button" class="modal-close" id="officialClose" aria-label="关闭官方总群弹窗">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span>关闭</span>
+      </button>
     </div>
 
-    <div class="official-tabs" id="officialTabs" role="tablist" aria-label="选择群管"></div>
+    <div class="modal-scroll official-scroll">
+      <h2 class="official-scroll-title" id="officialModalTitle">加入 ACAHKU 官方微信总群</h2>
 
-    <div class="official-qr-box" id="officialQrBox">
-      <div class="qr-frame">
-        <img id="officialQrImg" src="" alt="群管微信二维码">
+      <div class="official-tabs" id="officialTabs" role="tablist" aria-label="选择群管"></div>
+
+      <div class="official-qr-box" id="officialQrBox">
+        <div class="qr-frame">
+          <img id="officialQrImg" src="" alt="群管微信二维码">
+        </div>
+        <p class="official-admin-handle" id="officialAdminHandle"></p>
       </div>
-      <p class="official-admin-handle" id="officialAdminHandle"></p>
-    </div>
 
-    <ol class="official-checklist">
-      <li><span class="step-num">01</span><span>微信扫一扫或长按识别上方二维码，添加群管好友</span></li>
-      <li><span class="step-num">02</span><span>发送港大学生证照片或 Offer 截图进行身份验证</span></li>
-      <li><span class="step-num">03</span><span>群管确认后就会拉你进入 ACAHKU 官方总群</span></li>
-    </ol>
+      <ol class="official-checklist">
+        <li><span class="step-num">01</span><span>微信扫一扫或长按识别上方二维码，添加群管好友</span></li>
+        <li><span class="step-num">02</span><span>发送港大学生证照片或 Offer 截图进行身份验证</span></li>
+        <li><span class="step-num">03</span><span>群管确认后就会拉你进入 ACAHKU 官方总群</span></li>
+      </ol>
 
-    <div class="official-modal-foot">
-      <button type="button" class="skew-btn skew-btn-cobalt" id="officialDownloadBtn">
-        <span class="unskew">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>保存二维码</span>
-        </span>
-      </button>
-      <button type="button" class="skew-btn skew-btn-white" id="officialPosterToggle">
-        <span class="unskew" id="officialPosterToggleLabel">查看原版海报</span>
-      </button>
+      <div class="official-modal-foot">
+        <button type="button" class="skew-btn skew-btn-cobalt" id="officialDownloadBtn">
+          <span class="unskew">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>保存二维码</span>
+          </span>
+        </button>
+        <button type="button" class="skew-btn skew-btn-white" id="officialPosterToggle">
+          <span class="unskew" id="officialPosterToggleLabel">查看原版海报</span>
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -282,11 +290,17 @@
 <!-- Update Log Modal -->
 <div class="modal-overlay" id="updateLogOverlay" role="dialog" aria-modal="true" aria-labelledby="updateLogTitle" hidden>
   <div class="modal-panel log-modal" id="updateLogModal">
-    <button type="button" class="modal-close" id="updateLogClose" aria-label="关闭更新日志">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
-    <h2 class="log-modal-title" id="updateLogTitle">页面更新日志</h2>
-    <ol class="update-list" id="updateLogList"></ol>
+    <div class="modal-bar">
+      <h2 class="log-modal-title" id="updateLogTitle">页面更新日志</h2>
+      <button type="button" class="modal-close" id="updateLogClose" aria-label="关闭更新日志">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span>关闭</span>
+      </button>
+    </div>
+
+    <div class="modal-scroll log-scroll">
+      <ol class="update-list" id="updateLogList"></ol>
+    </div>
   </div>
 </div>
 
