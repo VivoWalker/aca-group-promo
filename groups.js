@@ -15,6 +15,7 @@ window.ACA_DATA = {
       name: 'Weber',
       handle: 'Vivo Walker',
       avatar: 'assets/thumbs/mascot-weber.webp',
+      confetti: 'assets/thumbs/confetti-weber.webp',
       qr: '素材/QR_Weber.jpg'
     },
     {
@@ -22,6 +23,7 @@ window.ACA_DATA = {
       name: 'Johanna',
       handle: '🦒🦒🦒',
       avatar: 'assets/thumbs/mascot-johanna.webp',
+      confetti: 'assets/thumbs/confetti-johanna.webp',
       qr: '素材/QR_Johanna.jpg'
     },
     {
@@ -29,6 +31,7 @@ window.ACA_DATA = {
       name: 'Dora',
       handle: 'meryl',
       avatar: 'assets/thumbs/mascot-dora.webp',
+      confetti: 'assets/thumbs/confetti-dora.webp',
       qr: '素材/QR_Dora.jpg'
     }
   ],
@@ -291,6 +294,11 @@ window.ACA_DATA = {
   ],
 
   updateLogs: [
+    {
+      time: '2026-12-09 01:34',
+      iso: '2026-12-09T01:34:00+08:00',
+      text: '优化点击 Q 版小人彩带掉落特效为 GPU 合成层驱动，大幅提升点击与滑动流畅度。'
+    },
     {
       time: '2026-12-09 00:28',
       iso: '2026-12-09T00:28:00+08:00',

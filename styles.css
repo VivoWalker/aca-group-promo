@@ -948,7 +948,7 @@ a {
   overflow: hidden;
   cursor: pointer;
   transition: transform 0.22s var(--ease-snap), box-shadow 0.22s var(--ease-snap);
-  animation: cardSlashIn 0.34s var(--ease-snap) both;
+  animation: cardSlashIn 0.22s var(--ease-snap) both;
 }
 
 .intel-card:hover {
@@ -1440,8 +1440,7 @@ a {
   height: 100vh;
   height: 100dvh;
   z-index: 1000;
-  background: rgba(18, 24, 38, 0.64);
-  backdrop-filter: blur(4px);
+  background: rgba(18, 24, 38, 0.72);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1996,6 +1995,12 @@ a {
     margin-bottom: 10px;
   }
 
+  .hud-nav {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.98);
+  }
+
   .chibi-trio {
     gap: 6px;
     padding: 0 4px;
@@ -2003,6 +2008,7 @@ a {
 
   .chibi-sticker {
     height: 86px;
+    filter: drop-shadow(0 3px 0 rgba(18, 24, 38, 0.22));
   }
 
   .chibi-platform {
@@ -2174,16 +2180,50 @@ a {
     scroll-behavior: auto !important;
   }
 
-  .chibi-confetti-canvas {
+  .chibi-confetti-layer {
     display: none;
   }
 }
 
-.chibi-confetti-canvas {
+.chibi-confetti-layer {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
   pointer-events: none;
   z-index: 2000;
+  overflow: hidden;
+  contain: strict;
+}
+
+.confetti-node {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  visibility: hidden;
+  contain: layout style paint;
+  will-change: transform, opacity;
+}
+
+.confetti-chibi {
+  width: auto;
+  height: 32px;
+  margin-left: -14px;
+  margin-top: -16px;
+  object-fit: contain;
+}
+
+.confetti-sparkle {
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  margin-top: -5px;
+  clip-path: polygon(50% 0%, 66% 34%, 100% 50%, 66% 66%, 50% 100%, 34% 66%, 0% 50%, 34% 34%);
+}
+
+.confetti-ribbon {
+  width: 11px;
+  height: 6px;
+  margin-left: -5px;
+  margin-top: -3px;
+  border: 1px solid var(--ink);
 }

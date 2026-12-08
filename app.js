@@ -403,7 +403,7 @@
       const card = document.createElement('article');
       card.className = `intel-card${group.isNew ? ' is-new' : ''}`;
       card.dataset.groupId = group.id;
-      card.style.animationDelay = `${Math.min(idx * 25, 220)}ms`;
+      card.style.animationDelay = idx < 6 ? `${idx * 18}ms` : '0ms';
 
       // Top Catalog Obi Strip
       const obi = document.createElement('div');
@@ -889,211 +889,204 @@
     }
   }
 
-  // ===== Chibi Confetti Click Burst =====
+  // ===== Chibi Confetti Click Burst (Pooled GPU WAAPI) =====
   function initChibiConfetti() {
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const canvas = document.createElement('canvas');
-    canvas.className = 'chibi-confetti-canvas';
-    canvas.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(canvas);
+    if (typeof Element.prototype.animate !== 'function') return;
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const layer = document.createElement('div');
+    layer.className = 'chibi-confetti-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(layer);
 
-    let viewW = window.innerWidth;
-    let viewH = window.innerHeight;
+    const adminIds = officialAdmins.map((a) => a.id);
+    const chibiPools = {};
+    const poolCursors = {};
+    const POOL_PER_ADMIN = 8;
 
-    function resizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      viewW = window.innerWidth;
-      viewH = window.innerHeight;
-      canvas.width = Math.round(viewW * dpr);
-      canvas.height = Math.round(viewH * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
+    const poolFrag = document.createDocumentFragment();
 
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+    officialAdmins.forEach((admin) => {
+      chibiPools[admin.id] = [];
+      poolCursors[admin.id] = 0;
+      const spriteSrc = admin.confetti || admin.avatar;
 
-    const sprites = officialAdmins.map((admin) => {
-      const img = new Image();
-      const entry = { id: admin.id, img, ready: false };
-      img.onload = () => {
-        entry.ready = img.naturalWidth > 0;
-      };
-      img.src = admin.avatar;
-      if (img.complete && img.naturalWidth > 0) {
-        entry.ready = true;
+      for (let i = 0; i < POOL_PER_ADMIN; i++) {
+        const img = document.createElement('img');
+        img.className = 'confetti-node confetti-chibi';
+        img.src = spriteSrc;
+        img.alt = '';
+        img.decoding = 'async';
+        img.draggable = false;
+        poolFrag.appendChild(img);
+        chibiPools[admin.id].push({ el: img, anim: null, token: 0 });
       }
-      return entry;
     });
 
     const accentColors = ['#00A8EC', '#FFCE1F', '#FF4757'];
-    const particles = [];
-    let rafId = null;
-    let lastTime = 0;
+    const accentPool = [];
+    let accentCursor = 0;
+    const ACCENT_POOL_SIZE = 16;
 
-    function pickSprite(preferredId) {
-      const readyList = sprites.filter((s) => s.ready && s.img.complete && s.img.naturalWidth > 0);
-      if (readyList.length === 0) return null;
-      if (preferredId && Math.random() < 0.52) {
-        const preferred = readyList.find((s) => s.id === preferredId);
-        if (preferred) return preferred;
-      }
-      return readyList[Math.floor(Math.random() * readyList.length)];
+    for (let i = 0; i < ACCENT_POOL_SIZE; i++) {
+      const span = document.createElement('span');
+      const isSparkle = i % 2 === 0;
+      span.className = `confetti-node ${isSparkle ? 'confetti-sparkle' : 'confetti-ribbon'}`;
+      span.style.backgroundColor = accentColors[i % accentColors.length];
+      poolFrag.appendChild(span);
+      accentPool.push({ el: span, anim: null, token: 0 });
     }
+
+    layer.appendChild(poolFrag);
+
+    function nextChibiNode(preferredId) {
+      let chosenId;
+      if (preferredId && chibiPools[preferredId] && Math.random() < 0.52) {
+        chosenId = preferredId;
+      } else {
+        chosenId = adminIds[Math.floor(Math.random() * adminIds.length)];
+      }
+      const pool = chibiPools[chosenId];
+      const idx = poolCursors[chosenId];
+      poolCursors[chosenId] = (idx + 1) % pool.length;
+      return pool[idx];
+    }
+
+    function nextAccentNode() {
+      const item = accentPool[accentCursor];
+      accentCursor = (accentCursor + 1) % accentPool.length;
+      return item;
+    }
+
+    function buildParabolaKeyframes(originX, originY, vx, vy0, gravity, rot0, rotDelta, flutterAmp, flutterFreq, phase, baseScale, durationMs) {
+      const steps = 7;
+      const totalSec = durationMs / 1000;
+      const frames = [];
+
+      for (let k = 0; k <= steps; k++) {
+        const u = k / steps;
+        const sec = u * totalSec;
+        const x = originX + vx * sec + Math.sin(sec * flutterFreq + phase) * flutterAmp;
+        const y = originY + vy0 * sec + 0.5 * gravity * sec * sec;
+        const deg = rot0 + rotDelta * u;
+
+        let s = baseScale;
+        if (k === 0) {
+          s = baseScale * 0.35;
+        } else if (k === 1) {
+          s = baseScale * 1.12;
+        }
+
+        let opacity = 1;
+        if (k === steps - 1) {
+          opacity = 0.6;
+        } else if (k === steps) {
+          opacity = 0;
+        }
+
+        frames.push({
+          transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${deg.toFixed(1)}deg) scale(${s.toFixed(2)})`,
+          opacity
+        });
+      }
+
+      return frames;
+    }
+
+    function launchNode(item, keyframes, duration) {
+      item.token += 1;
+      const myToken = item.token;
+      if (item.anim) {
+        item.anim.cancel();
+      }
+      item.el.style.visibility = 'visible';
+      const anim = item.el.animate(keyframes, {
+        duration,
+        easing: 'linear',
+        fill: 'none'
+      });
+      item.anim = anim;
+      const hideIfCurrent = () => {
+        if (item.token === myToken) {
+          item.el.style.visibility = 'hidden';
+          item.anim = null;
+        }
+      };
+      anim.onfinish = hideIfCurrent;
+      anim.oncancel = hideIfCurrent;
+    }
+
+    let lastBurstAt = 0;
 
     function spawnChibiBurst(originX, originY, preferredId) {
       if (reducedMotionQuery.matches) return;
 
-      const maxParticles = 150;
-      const batchSize = 17;
-      if (particles.length + batchSize > maxParticles) {
-        particles.splice(0, particles.length + batchSize - maxParticles);
+      const isMobile = window.innerWidth <= 720;
+      const chibiCount = isMobile ? 6 : 7;
+      const accentCount = isMobile ? 4 : 5;
+
+      for (let i = 0; i < chibiCount; i++) {
+        const item = nextChibiNode(preferredId);
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.55;
+        const speed = 340 + Math.random() * 240;
+        const vx = Math.cos(angle) * speed;
+        const vy0 = Math.sin(angle) * speed;
+        const gravity = 1180 + Math.random() * 260;
+        const rot0 = (Math.random() - 0.5) * 28;
+        const rotDelta = (Math.random() - 0.5) * 260;
+        const flutterAmp = 10 + Math.random() * 18;
+        const flutterFreq = 5 + Math.random() * 4;
+        const phase = Math.random() * Math.PI * 2;
+        const baseScale = 0.85 + Math.random() * 0.35;
+        const duration = 900 + Math.random() * 320;
+
+        const keyframes = buildParabolaKeyframes(
+          originX + (Math.random() - 0.5) * 14,
+          originY + (Math.random() - 0.5) * 8,
+          vx,
+          vy0,
+          gravity,
+          rot0,
+          rotDelta,
+          flutterAmp,
+          flutterFreq,
+          phase,
+          baseScale,
+          duration
+        );
+        launchNode(item, keyframes, duration);
       }
 
-      // 10 tiny chibis popping up like confetti
-      for (let i = 0; i < 10; i++) {
-        const sprite = pickSprite(preferredId);
-        if (!sprite) continue;
-        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.65;
-        const speed = 6.5 + Math.random() * 6.0;
-        const sizeH = 26 + Math.random() * 14;
-        const aspect = sprite.img.naturalWidth / sprite.img.naturalHeight;
+      for (let i = 0; i < accentCount; i++) {
+        const item = nextAccentNode();
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.85;
+        const speed = 360 + Math.random() * 260;
+        const vx = Math.cos(angle) * speed;
+        const vy0 = Math.sin(angle) * speed;
+        const gravity = 1220 + Math.random() * 260;
+        const rot0 = Math.random() * 180;
+        const rotDelta = (Math.random() - 0.5) * 380;
+        const flutterAmp = 12 + Math.random() * 20;
+        const flutterFreq = 6 + Math.random() * 4;
+        const phase = Math.random() * Math.PI * 2;
+        const baseScale = 0.8 + Math.random() * 0.45;
+        const duration = 760 + Math.random() * 280;
 
-        particles.push({
-          type: 'chibi',
-          img: sprite.img,
-          w: sizeH * aspect,
-          h: sizeH,
-          x: originX + (Math.random() - 0.5) * 16,
-          y: originY + (Math.random() - 0.5) * 8,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          rot: (Math.random() - 0.5) * 0.5,
-          vr: (Math.random() - 0.5) * 0.14,
-          flutterAmp: 0.35 + Math.random() * 0.7,
-          flutterSpeed: 0.08 + Math.random() * 0.08,
-          phase: Math.random() * Math.PI * 2,
-          age: 0,
-          maxAge: 95 + Math.random() * 45
-        });
-      }
-
-      // 7 crisp anime sparkle & ribbon accents
-      for (let i = 0; i < 7; i++) {
-        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
-        const speed = 6.0 + Math.random() * 7.5;
-        particles.push({
-          type: Math.random() < 0.45 ? 'sparkle' : 'ribbon',
-          color: accentColors[Math.floor(Math.random() * accentColors.length)],
-          size: 6 + Math.random() * 4.5,
-          x: originX + (Math.random() - 0.5) * 14,
-          y: originY + (Math.random() - 0.5) * 8,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          rot: Math.random() * Math.PI * 2,
-          vr: (Math.random() - 0.5) * 0.22,
-          flutterAmp: 0.4 + Math.random() * 0.85,
-          flutterSpeed: 0.1 + Math.random() * 0.09,
-          phase: Math.random() * Math.PI * 2,
-          age: 0,
-          maxAge: 70 + Math.random() * 35
-        });
-      }
-
-      if (!rafId) {
-        lastTime = performance.now();
-        rafId = requestAnimationFrame(tick);
-      }
-    }
-
-    function drawSparkle(size, color) {
-      ctx.beginPath();
-      const inner = size * 0.3;
-      ctx.moveTo(0, -size);
-      ctx.lineTo(inner, -inner);
-      ctx.lineTo(size, 0);
-      ctx.lineTo(inner, inner);
-      ctx.lineTo(0, size);
-      ctx.lineTo(-inner, inner);
-      ctx.lineTo(-size, 0);
-      ctx.lineTo(-inner, -inner);
-      ctx.closePath();
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = '#121826';
-      ctx.stroke();
-    }
-
-    function drawRibbon(size, color) {
-      const w = size * 1.3;
-      const h = size * 0.58;
-      ctx.beginPath();
-      ctx.moveTo(-w * 0.5 + 2, -h * 0.5);
-      ctx.lineTo(w * 0.5, -h * 0.5);
-      ctx.lineTo(w * 0.5 - 2, h * 0.5);
-      ctx.lineTo(-w * 0.5, h * 0.5);
-      ctx.closePath();
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = '#121826';
-      ctx.stroke();
-    }
-
-    function tick(now) {
-      const dt = Math.min((now - lastTime) / 16.6667, 2.5);
-      lastTime = now;
-
-      ctx.clearRect(0, 0, viewW, viewH);
-
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.age += dt;
-        p.vy += 0.36 * dt;
-        p.vx *= Math.pow(0.985, dt);
-        p.x += (p.vx + Math.sin(p.age * p.flutterSpeed + p.phase) * p.flutterAmp) * dt;
-        p.y += p.vy * dt;
-        p.rot += p.vr * dt;
-
-        if (p.age >= p.maxAge || p.y > viewH + 60) {
-          particles.splice(i, 1);
-          continue;
-        }
-
-        let scale = 1;
-        if (p.age < 6) {
-          scale = 0.35 + (p.age / 6) * 0.75;
-        } else if (p.age < 10) {
-          scale = 1.1 - ((p.age - 6) / 4) * 0.1;
-        }
-
-        const remaining = p.maxAge - p.age;
-        const alpha = remaining < 20 ? Math.max(0, remaining / 20) : 1;
-
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.scale(scale, scale);
-
-        if (p.type === 'chibi') {
-          ctx.drawImage(p.img, -p.w / 2, -p.h / 2, p.w, p.h);
-        } else if (p.type === 'sparkle') {
-          drawSparkle(p.size, p.color);
-        } else {
-          drawRibbon(p.size, p.color);
-        }
-
-        ctx.restore();
-      }
-
-      if (particles.length > 0) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        rafId = null;
+        const keyframes = buildParabolaKeyframes(
+          originX + (Math.random() - 0.5) * 12,
+          originY + (Math.random() - 0.5) * 8,
+          vx,
+          vy0,
+          gravity,
+          rot0,
+          rotDelta,
+          flutterAmp,
+          flutterFreq,
+          phase,
+          baseScale,
+          duration
+        );
+        launchNode(item, keyframes, duration);
       }
     }
 
@@ -1101,6 +1094,10 @@
       const btn = e.target.closest('.skew-btn, .card-cta, .chibi-slot, .cat-tab, .hud-btn, .official-tab');
       if (!btn) return;
       if (btn.classList.contains('modal-close') || btn.id === 'searchClear' || btn.disabled) return;
+
+      const now = performance.now();
+      if (now - lastBurstAt < 45) return;
+      lastBurstAt = now;
 
       let originX = e.clientX;
       let originY = e.clientY;
@@ -1111,7 +1108,7 @@
       }
 
       const preferredId = btn.dataset.adminId || null;
-      spawnChibiBurst(originX, originY, preferredId);
+      requestAnimationFrame(() => spawnChibiBurst(originX, originY, preferredId));
     });
   }
 
