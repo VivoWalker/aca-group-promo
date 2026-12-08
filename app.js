@@ -693,6 +693,7 @@
       const tab = document.createElement('button');
       tab.type = 'button';
       tab.className = `official-tab${isActive ? ' active' : ''}`;
+      tab.dataset.adminId = admin.id;
       tab.setAttribute('role', 'tab');
       tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
 
@@ -882,6 +883,232 @@
     }
   }
 
+  // ===== Chibi Confetti Click Burst =====
+  function initChibiConfetti() {
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const canvas = document.createElement('canvas');
+    canvas.className = 'chibi-confetti-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(canvas);
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const sprites = officialAdmins.map((admin) => {
+      const img = new Image();
+      const entry = { id: admin.id, img, ready: false };
+      img.onload = () => {
+        entry.ready = img.naturalWidth > 0;
+      };
+      img.src = admin.avatar;
+      if (img.complete && img.naturalWidth > 0) {
+        entry.ready = true;
+      }
+      return entry;
+    });
+
+    const accentColors = ['#00A8EC', '#FFCE1F', '#FF4757'];
+    const particles = [];
+    let rafId = null;
+    let lastTime = 0;
+
+    function pickSprite(preferredId) {
+      const readyList = sprites.filter((s) => s.ready && s.img.complete && s.img.naturalWidth > 0);
+      if (readyList.length === 0) return null;
+      if (preferredId && Math.random() < 0.52) {
+        const preferred = readyList.find((s) => s.id === preferredId);
+        if (preferred) return preferred;
+      }
+      return readyList[Math.floor(Math.random() * readyList.length)];
+    }
+
+    function spawnChibiBurst(originX, originY, preferredId) {
+      if (reducedMotionQuery.matches) return;
+
+      const maxParticles = 150;
+      const batchSize = 17;
+      if (particles.length + batchSize > maxParticles) {
+        particles.splice(0, particles.length + batchSize - maxParticles);
+      }
+
+      // 10 tiny chibis popping up like confetti
+      for (let i = 0; i < 10; i++) {
+        const sprite = pickSprite(preferredId);
+        if (!sprite) continue;
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.65;
+        const speed = 6.5 + Math.random() * 6.0;
+        const sizeH = 26 + Math.random() * 14;
+        const aspect = sprite.img.naturalWidth / sprite.img.naturalHeight;
+
+        particles.push({
+          type: 'chibi',
+          img: sprite.img,
+          w: sizeH * aspect,
+          h: sizeH,
+          x: originX + (Math.random() - 0.5) * 16,
+          y: originY + (Math.random() - 0.5) * 8,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          rot: (Math.random() - 0.5) * 0.5,
+          vr: (Math.random() - 0.5) * 0.14,
+          flutterAmp: 0.35 + Math.random() * 0.7,
+          flutterSpeed: 0.08 + Math.random() * 0.08,
+          phase: Math.random() * Math.PI * 2,
+          age: 0,
+          maxAge: 95 + Math.random() * 45
+        });
+      }
+
+      // 7 crisp anime sparkle & ribbon accents
+      for (let i = 0; i < 7; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+        const speed = 6.0 + Math.random() * 7.5;
+        particles.push({
+          type: Math.random() < 0.45 ? 'sparkle' : 'ribbon',
+          color: accentColors[Math.floor(Math.random() * accentColors.length)],
+          size: 6 + Math.random() * 4.5,
+          x: originX + (Math.random() - 0.5) * 14,
+          y: originY + (Math.random() - 0.5) * 8,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.22,
+          flutterAmp: 0.4 + Math.random() * 0.85,
+          flutterSpeed: 0.1 + Math.random() * 0.09,
+          phase: Math.random() * Math.PI * 2,
+          age: 0,
+          maxAge: 70 + Math.random() * 35
+        });
+      }
+
+      if (!rafId) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function drawSparkle(size, color) {
+      ctx.beginPath();
+      const inner = size * 0.3;
+      ctx.moveTo(0, -size);
+      ctx.lineTo(inner, -inner);
+      ctx.lineTo(size, 0);
+      ctx.lineTo(inner, inner);
+      ctx.lineTo(0, size);
+      ctx.lineTo(-inner, inner);
+      ctx.lineTo(-size, 0);
+      ctx.lineTo(-inner, -inner);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#121826';
+      ctx.stroke();
+    }
+
+    function drawRibbon(size, color) {
+      const w = size * 1.3;
+      const h = size * 0.58;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.5 + 2, -h * 0.5);
+      ctx.lineTo(w * 0.5, -h * 0.5);
+      ctx.lineTo(w * 0.5 - 2, h * 0.5);
+      ctx.lineTo(-w * 0.5, h * 0.5);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#121826';
+      ctx.stroke();
+    }
+
+    function tick(now) {
+      const dt = Math.min((now - lastTime) / 16.6667, 2.5);
+      lastTime = now;
+
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.age += dt;
+        p.vy += 0.36 * dt;
+        p.vx *= Math.pow(0.985, dt);
+        p.x += (p.vx + Math.sin(p.age * p.flutterSpeed + p.phase) * p.flutterAmp) * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+
+        if (p.age >= p.maxAge || p.y > viewH + 60) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        let scale = 1;
+        if (p.age < 6) {
+          scale = 0.35 + (p.age / 6) * 0.75;
+        } else if (p.age < 10) {
+          scale = 1.1 - ((p.age - 6) / 4) * 0.1;
+        }
+
+        const remaining = p.maxAge - p.age;
+        const alpha = remaining < 20 ? Math.max(0, remaining / 20) : 1;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.scale(scale, scale);
+
+        if (p.type === 'chibi') {
+          ctx.drawImage(p.img, -p.w / 2, -p.h / 2, p.w, p.h);
+        } else if (p.type === 'sparkle') {
+          drawSparkle(p.size, p.color);
+        } else {
+          drawRibbon(p.size, p.color);
+        }
+
+        ctx.restore();
+      }
+
+      if (particles.length > 0) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.skew-btn, .card-cta, .chibi-slot, .cat-tab, .hud-btn, .official-tab');
+      if (!btn) return;
+      if (btn.classList.contains('modal-close') || btn.id === 'searchClear' || btn.disabled) return;
+
+      let originX = e.clientX;
+      let originY = e.clientY;
+      if (originX === 0 && originY === 0) {
+        const rect = btn.getBoundingClientRect();
+        originX = rect.left + rect.width / 2;
+        originY = rect.top + rect.height / 2;
+      }
+
+      const preferredId = btn.dataset.adminId || null;
+      spawnChibiBurst(originX, originY, preferredId);
+    });
+  }
+
   // ===== Init =====
   function init() {
     shuffleGroups();
@@ -891,6 +1118,7 @@
     renderUpdateLogs();
     renderDirectory();
     bindEvents();
+    initChibiConfetti();
     handleHashDeepLink();
   }
 

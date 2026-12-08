@@ -5,8 +5,8 @@ window.ACA_DATA = {
     submitUrl: 'https://forms.gle/VQiFwsMTEMakTfrw9',
     posterThumb: 'assets/thumbs/official-poster.webp',
     posterFull: '素材/Wechat promotion poster.jpg',
-    lastUpdatedLabel: '2026.09.29',
-    lastUpdatedShort: '09/29'
+    lastUpdatedLabel: '2026.12.09',
+    lastUpdatedShort: '12/09'
   },
 
   officialAdmins: [
@@ -291,6 +291,16 @@ window.ACA_DATA = {
   ],
 
   updateLogs: [
+    {
+      time: '2026-12-09 00:08',
+      iso: '2026-12-09T00:08:00+08:00',
+      text: '新增按钮点击特效，点击交互按钮时会像彩带一样蹦出迷你 Q 版小人与星芒粒子。'
+    },
+    {
+      time: '2026-12-08 23:56',
+      iso: '2026-12-08T23:56:00+08:00',
+      text: '全新改版为学园祭风格，新增圈层筛选、关键词搜索、随机洗牌/最新收录排序、单群直达链接分享、三位群管独立二维码入口，并优化全部头图加载速度。'
+    },
     {
       time: '2026-09-29 22:39',
       iso: '2026-09-29T22:39:00+08:00',
