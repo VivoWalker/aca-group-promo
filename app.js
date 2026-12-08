@@ -384,14 +384,159 @@
     return filtered;
   }
 
+  const cardCache = new Map();
+  let hasMountedCards = false;
+
+  function buildCardElement(group, idx) {
+    const card = document.createElement('article');
+    card.className = `intel-card${group.isNew ? ' is-new' : ''}`;
+    card.dataset.groupId = group.id;
+    card.style.animationDelay = idx < 6 ? `${idx * 18}ms` : '0ms';
+
+    // Top Catalog Obi Strip
+    const obi = document.createElement('div');
+    obi.className = 'card-obi';
+
+    const platformTag = document.createElement('span');
+    platformTag.className = `obi-platform ${group.platform === 'QQ群' ? 'qq' : 'wechat'}`;
+    platformTag.appendChild(platformIcon(group.platform));
+    const pLabel = document.createElement('span');
+    pLabel.textContent = group.platform;
+    platformTag.appendChild(pLabel);
+
+    const obiRight = document.createElement('div');
+    obiRight.className = 'obi-right';
+
+    if (group.isNew) {
+      const newStamp = document.createElement('span');
+      newStamp.className = 'obi-new';
+      newStamp.textContent = 'NEW!';
+      obiRight.appendChild(newStamp);
+    }
+
+    const noSpan = document.createElement('span');
+    noSpan.className = 'obi-no';
+    noSpan.textContent = `NO.${group.no}`;
+    obiRight.appendChild(noSpan);
+
+    obi.appendChild(platformTag);
+    obi.appendChild(obiRight);
+
+    // Unobstructed 16:9 Artwork Cover
+    const cover = document.createElement('div');
+    cover.className = 'card-cover';
+
+    if (group.banner) {
+      const img = document.createElement('img');
+      img.src = group.banner;
+      img.alt = `${group.name} 封面`;
+      img.loading = idx < 6 ? 'eager' : 'lazy';
+      if (group.bannerPos) {
+        img.style.objectPosition = group.bannerPos;
+      }
+      img.addEventListener('error', () => {
+        img.remove();
+        cover.appendChild(buildZineCover(group));
+      });
+      cover.appendChild(img);
+    } else {
+      cover.appendChild(buildZineCover(group));
+    }
+
+    // Body
+    const body = document.createElement('div');
+    body.className = 'card-body';
+
+    const title = document.createElement('h3');
+    title.className = 'card-title';
+    title.textContent = group.name;
+
+    const tagsWrap = document.createElement('div');
+    tagsWrap.className = 'card-tags';
+    const visibleTags = group.tags.slice(0, 3);
+    visibleTags.forEach((tagText) => {
+      const tag = document.createElement('span');
+      tag.className = 'card-tag';
+      const inner = document.createElement('span');
+      inner.className = 'unskew';
+      inner.textContent = `#${tagText}`;
+      tag.appendChild(inner);
+      tagsWrap.appendChild(tag);
+    });
+    if (group.tags.length > 3) {
+      const more = document.createElement('span');
+      more.className = 'card-tag card-tag-more';
+      const inner = document.createElement('span');
+      inner.className = 'unskew';
+      inner.textContent = `+${group.tags.length - 3}`;
+      more.appendChild(inner);
+      tagsWrap.appendChild(more);
+    }
+
+    const desc = document.createElement('p');
+    desc.className = 'card-desc';
+    desc.textContent = group.desc.replace(/\n+/g, ' ');
+
+    body.appendChild(title);
+    body.appendChild(tagsWrap);
+    body.appendChild(desc);
+
+    // Footer
+    const footer = document.createElement('div');
+    footer.className = 'card-footer';
+
+    const adminWrap = document.createElement('div');
+    adminWrap.className = 'card-admin';
+    const adminLabel = document.createElement('span');
+    adminLabel.className = 'card-admin-label';
+    adminLabel.textContent = 'ADMIN';
+    const adminName = document.createElement('span');
+    adminName.className = 'card-admin-name';
+    adminName.textContent = group.admin;
+    adminWrap.appendChild(adminLabel);
+    adminWrap.appendChild(adminName);
+
+    const cta = document.createElement('button');
+    cta.type = 'button';
+    cta.className = 'card-cta';
+    cta.setAttribute('aria-label', `查看「${group.name}」详情并扫码进群`);
+
+    const ctaInner = document.createElement('span');
+    ctaInner.className = 'unskew';
+    ctaInner.appendChild(qrSvgIcon());
+    const ctaSpan = document.createElement('span');
+    ctaSpan.textContent = '扫码进群';
+    ctaInner.appendChild(ctaSpan);
+    cta.appendChild(ctaInner);
+
+    cta.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openDetailModal(group.id, true, cta);
+    });
+
+    card.addEventListener('click', () => {
+      openDetailModal(group.id, true, cta);
+    });
+
+    footer.appendChild(adminWrap);
+    footer.appendChild(cta);
+
+    card.appendChild(obi);
+    card.appendChild(cover);
+    card.appendChild(body);
+    card.appendChild(footer);
+    return card;
+  }
+
   function renderDirectory() {
     const list = getFilteredGroups();
     els.resultReadout.textContent = `显示 ${list.length} / ${groups.length} 个群`;
 
     if (list.length === 0) {
-      els.cardGrid.innerHTML = '';
+      els.cardGrid.replaceChildren();
       els.cardGrid.hidden = true;
       els.emptyState.hidden = false;
+      hasMountedCards = true;
       return;
     }
 
@@ -400,148 +545,18 @@
 
     const frag = document.createDocumentFragment();
     list.forEach((group, idx) => {
-      const card = document.createElement('article');
-      card.className = `intel-card${group.isNew ? ' is-new' : ''}`;
-      card.dataset.groupId = group.id;
-      card.style.animationDelay = idx < 6 ? `${idx * 18}ms` : '0ms';
-
-      // Top Catalog Obi Strip
-      const obi = document.createElement('div');
-      obi.className = 'card-obi';
-
-      const platformTag = document.createElement('span');
-      platformTag.className = `obi-platform ${group.platform === 'QQ群' ? 'qq' : 'wechat'}`;
-      platformTag.appendChild(platformIcon(group.platform));
-      const pLabel = document.createElement('span');
-      pLabel.textContent = group.platform;
-      platformTag.appendChild(pLabel);
-
-      const obiRight = document.createElement('div');
-      obiRight.className = 'obi-right';
-
-      if (group.isNew) {
-        const newStamp = document.createElement('span');
-        newStamp.className = 'obi-new';
-        newStamp.textContent = 'NEW!';
-        obiRight.appendChild(newStamp);
+      let card = cardCache.get(group.id);
+      if (!card) {
+        card = buildCardElement(group, idx);
+        cardCache.set(group.id, card);
+      } else if (hasMountedCards) {
+        card.style.animation = 'none';
       }
-
-      const noSpan = document.createElement('span');
-      noSpan.className = 'obi-no';
-      noSpan.textContent = `NO.${group.no}`;
-      obiRight.appendChild(noSpan);
-
-      obi.appendChild(platformTag);
-      obi.appendChild(obiRight);
-
-      // Unobstructed 16:9 Artwork Cover
-      const cover = document.createElement('div');
-      cover.className = 'card-cover';
-
-      if (group.banner) {
-        const img = document.createElement('img');
-        img.src = group.banner;
-        img.alt = `${group.name} 封面`;
-        img.loading = idx < 6 ? 'eager' : 'lazy';
-        if (group.bannerPos) {
-          img.style.objectPosition = group.bannerPos;
-        }
-        img.addEventListener('error', () => {
-          img.remove();
-          cover.appendChild(buildZineCover(group));
-        });
-        cover.appendChild(img);
-      } else {
-        cover.appendChild(buildZineCover(group));
-      }
-
-      // Body
-      const body = document.createElement('div');
-      body.className = 'card-body';
-
-      const title = document.createElement('h3');
-      title.className = 'card-title';
-      title.textContent = group.name;
-
-      const tagsWrap = document.createElement('div');
-      tagsWrap.className = 'card-tags';
-      const visibleTags = group.tags.slice(0, 3);
-      visibleTags.forEach((tagText) => {
-        const tag = document.createElement('span');
-        tag.className = 'card-tag';
-        const inner = document.createElement('span');
-        inner.className = 'unskew';
-        inner.textContent = `#${tagText}`;
-        tag.appendChild(inner);
-        tagsWrap.appendChild(tag);
-      });
-      if (group.tags.length > 3) {
-        const more = document.createElement('span');
-        more.className = 'card-tag card-tag-more';
-        const inner = document.createElement('span');
-        inner.className = 'unskew';
-        inner.textContent = `+${group.tags.length - 3}`;
-        more.appendChild(inner);
-        tagsWrap.appendChild(more);
-      }
-
-      const desc = document.createElement('p');
-      desc.className = 'card-desc';
-      desc.textContent = group.desc.replace(/\n+/g, ' ');
-
-      body.appendChild(title);
-      body.appendChild(tagsWrap);
-      body.appendChild(desc);
-
-      // Footer
-      const footer = document.createElement('div');
-      footer.className = 'card-footer';
-
-      const adminWrap = document.createElement('div');
-      adminWrap.className = 'card-admin';
-      const adminLabel = document.createElement('span');
-      adminLabel.className = 'card-admin-label';
-      adminLabel.textContent = 'ADMIN';
-      const adminName = document.createElement('span');
-      adminName.className = 'card-admin-name';
-      adminName.textContent = group.admin;
-      adminWrap.appendChild(adminLabel);
-      adminWrap.appendChild(adminName);
-
-      const cta = document.createElement('button');
-      cta.type = 'button';
-      cta.className = 'card-cta';
-      cta.setAttribute('aria-label', `查看「${group.name}」详情并扫码进群`);
-
-      const ctaInner = document.createElement('span');
-      ctaInner.className = 'unskew';
-      ctaInner.appendChild(qrSvgIcon());
-      const ctaSpan = document.createElement('span');
-      ctaSpan.textContent = '扫码进群';
-      ctaInner.appendChild(ctaSpan);
-      cta.appendChild(ctaInner);
-
-      cta.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openDetailModal(group.id, true, cta);
-      });
-
-      card.addEventListener('click', () => {
-        openDetailModal(group.id, true, cta);
-      });
-
-      footer.appendChild(adminWrap);
-      footer.appendChild(cta);
-
-      card.appendChild(obi);
-      card.appendChild(cover);
-      card.appendChild(body);
-      card.appendChild(footer);
       frag.appendChild(card);
     });
 
-    els.cardGrid.innerHTML = '';
-    els.cardGrid.appendChild(frag);
+    els.cardGrid.replaceChildren(frag);
+    hasMountedCards = true;
   }
 
   // ===== Modal Helpers =====
@@ -889,204 +904,367 @@
     }
   }
 
-  // ===== Chibi Confetti Click Burst (Pooled GPU WAAPI) =====
+  // ===== Chibi Confetti Click Burst (Pre-Baked Sprite Canvas + Confetti Drift) =====
   function initChibiConfetti() {
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (typeof Element.prototype.animate !== 'function') return;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'chibi-confetti-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(canvas);
 
-    const layer = document.createElement('div');
-    layer.className = 'chibi-confetti-layer';
-    layer.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(layer);
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
 
-    const adminIds = officialAdmins.map((a) => a.id);
-    const chibiPools = {};
-    const poolCursors = {};
-    const POOL_PER_ADMIN = 8;
-
-    const poolFrag = document.createDocumentFragment();
-
-    officialAdmins.forEach((admin) => {
-      chibiPools[admin.id] = [];
-      poolCursors[admin.id] = 0;
-      const spriteSrc = admin.confetti || admin.avatar;
-
-      for (let i = 0; i < POOL_PER_ADMIN; i++) {
-        const img = document.createElement('img');
-        img.className = 'confetti-node confetti-chibi';
-        img.src = spriteSrc;
-        img.alt = '';
-        img.decoding = 'async';
-        img.draggable = false;
-        poolFrag.appendChild(img);
-        chibiPools[admin.id].push({ el: img, anim: null, token: 0 });
-      }
-    });
-
+    const BASE_CHIBI_CSS_H = 44;
+    const BASE_ACCENT_CSS = 16;
     const accentColors = ['#00A8EC', '#FFCE1F', '#FF4757'];
-    const accentPool = [];
-    let accentCursor = 0;
-    const ACCENT_POOL_SIZE = 16;
 
-    for (let i = 0; i < ACCENT_POOL_SIZE; i++) {
-      const span = document.createElement('span');
-      const isSparkle = i % 2 === 0;
-      span.className = `confetti-node ${isSparkle ? 'confetti-sparkle' : 'confetti-ribbon'}`;
-      span.style.backgroundColor = accentColors[i % accentColors.length];
-      poolFrag.appendChild(span);
-      accentPool.push({ el: span, anim: null, token: 0 });
-    }
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+    let dpr = viewW <= 720 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    let bakedDpr = 0;
 
-    layer.appendChild(poolFrag);
+    const dirtyRect = { minX: 0, minY: 0, maxX: 0, maxY: 0, valid: false };
 
-    function nextChibiNode(preferredId) {
-      let chosenId;
-      if (preferredId && chibiPools[preferredId] && Math.random() < 0.52) {
-        chosenId = preferredId;
-      } else {
-        chosenId = adminIds[Math.floor(Math.random() * adminIds.length)];
-      }
-      const pool = chibiPools[chosenId];
-      const idx = poolCursors[chosenId];
-      poolCursors[chosenId] = (idx + 1) % pool.length;
-      return pool[idx];
-    }
-
-    function nextAccentNode() {
-      const item = accentPool[accentCursor];
-      accentCursor = (accentCursor + 1) % accentPool.length;
-      return item;
-    }
-
-    function buildParabolaKeyframes(originX, originY, vx, vy0, gravity, rot0, rotDelta, flutterAmp, flutterFreq, phase, baseScale, durationMs) {
-      const steps = 7;
-      const totalSec = durationMs / 1000;
-      const frames = [];
-
-      for (let k = 0; k <= steps; k++) {
-        const u = k / steps;
-        const sec = u * totalSec;
-        const x = originX + vx * sec + Math.sin(sec * flutterFreq + phase) * flutterAmp;
-        const y = originY + vy0 * sec + 0.5 * gravity * sec * sec;
-        const deg = rot0 + rotDelta * u;
-
-        let s = baseScale;
-        if (k === 0) {
-          s = baseScale * 0.35;
-        } else if (k === 1) {
-          s = baseScale * 1.12;
-        }
-
-        let opacity = 1;
-        if (k === steps - 1) {
-          opacity = 0.6;
-        } else if (k === steps) {
-          opacity = 0;
-        }
-
-        frames.push({
-          transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${deg.toFixed(1)}deg) scale(${s.toFixed(2)})`,
-          opacity
-        });
-      }
-
-      return frames;
-    }
-
-    function launchNode(item, keyframes, duration) {
-      item.token += 1;
-      const myToken = item.token;
-      if (item.anim) {
-        item.anim.cancel();
-      }
-      item.el.style.visibility = 'visible';
-      const anim = item.el.animate(keyframes, {
-        duration,
-        easing: 'linear',
-        fill: 'none'
-      });
-      item.anim = anim;
-      const hideIfCurrent = () => {
-        if (item.token === myToken) {
-          item.el.style.visibility = 'hidden';
-          item.anim = null;
+    const rawImages = officialAdmins.map((admin) => {
+      const img = new Image();
+      const entry = { id: admin.id, img, loaded: false, sprite: null };
+      img.onload = () => {
+        entry.loaded = img.naturalWidth > 0;
+        if (entry.loaded) {
+          entry.sprite = bakeChibiSprite(img, dpr);
         }
       };
-      anim.onfinish = hideIfCurrent;
-      anim.oncancel = hideIfCurrent;
+      img.src = admin.confetti || admin.avatar;
+      if (img.complete && img.naturalWidth > 0) {
+        entry.loaded = true;
+      }
+      return entry;
+    });
+
+    let bakedAccents = [];
+
+    function bakeChibiSprite(img, scaleDpr) {
+      const aspect = img.naturalWidth / img.naturalHeight;
+      const cssH = BASE_CHIBI_CSS_H;
+      const cssW = cssH * aspect;
+      const offW = Math.max(1, Math.round(cssW * scaleDpr));
+      const offH = Math.max(1, Math.round(cssH * scaleDpr));
+
+      const off = document.createElement('canvas');
+      off.width = offW;
+      off.height = offH;
+      const offCtx = off.getContext('2d');
+      if (offCtx) {
+        offCtx.drawImage(img, 0, 0, offW, offH);
+      }
+
+      return {
+        canvas: off,
+        cssW,
+        cssH,
+        halfW: offW * 0.5,
+        halfH: offH * 0.5,
+        halfDiag: Math.hypot(cssW, cssH) * 0.5
+      };
     }
 
-    let lastBurstAt = 0;
+    function bakeAccentSprites(scaleDpr) {
+      const out = [];
+      const pxSize = Math.max(8, Math.round(BASE_ACCENT_CSS * scaleDpr));
+      const cx = pxSize * 0.5;
+      const cy = pxSize * 0.5;
+
+      accentColors.forEach((color) => {
+        // Sparkle sprite
+        const sp = document.createElement('canvas');
+        sp.width = pxSize;
+        sp.height = pxSize;
+        const sCtx = sp.getContext('2d');
+        if (sCtx) {
+          const r = 5.4 * scaleDpr;
+          const inner = 1.7 * scaleDpr;
+          sCtx.beginPath();
+          sCtx.moveTo(cx, cy - r);
+          sCtx.lineTo(cx + inner, cy - inner);
+          sCtx.lineTo(cx + r, cy);
+          sCtx.lineTo(cx + inner, cy + inner);
+          sCtx.lineTo(cx, cy + r);
+          sCtx.lineTo(cx - inner, cy + inner);
+          sCtx.lineTo(cx - r, cy);
+          sCtx.lineTo(cx - inner, cy - inner);
+          sCtx.closePath();
+          sCtx.fillStyle = color;
+          sCtx.fill();
+          sCtx.lineWidth = Math.max(1, 1.1 * scaleDpr);
+          sCtx.strokeStyle = '#121826';
+          sCtx.stroke();
+        }
+        out.push({
+          isRibbon: false,
+          canvas: sp,
+          cssW: BASE_ACCENT_CSS,
+          cssH: BASE_ACCENT_CSS,
+          halfW: cx,
+          halfH: cy,
+          halfDiag: 10
+        });
+
+        // Ribbon sprite
+        const rb = document.createElement('canvas');
+        rb.width = pxSize;
+        rb.height = pxSize;
+        const rCtx = rb.getContext('2d');
+        if (rCtx) {
+          const rw = 10.5 * scaleDpr;
+          const rh = 5.2 * scaleDpr;
+          const skew = 1.6 * scaleDpr;
+          rCtx.beginPath();
+          rCtx.moveTo(cx - rw * 0.5 + skew, cy - rh * 0.5);
+          rCtx.lineTo(cx + rw * 0.5, cy - rh * 0.5);
+          rCtx.lineTo(cx + rw * 0.5 - skew, cy + rh * 0.5);
+          rCtx.lineTo(cx - rw * 0.5, cy + rh * 0.5);
+          rCtx.closePath();
+          rCtx.fillStyle = color;
+          rCtx.fill();
+          rCtx.lineWidth = Math.max(1, 1.1 * scaleDpr);
+          rCtx.strokeStyle = '#121826';
+          rCtx.stroke();
+        }
+        out.push({
+          isRibbon: true,
+          canvas: rb,
+          cssW: BASE_ACCENT_CSS,
+          cssH: BASE_ACCENT_CSS,
+          halfW: cx,
+          halfH: cy,
+          halfDiag: 9
+        });
+      });
+
+      return out;
+    }
+
+    function rebuildBakedSprites() {
+      bakedDpr = dpr;
+      rawImages.forEach((entry) => {
+        if (entry.loaded && entry.img.naturalWidth > 0) {
+          entry.sprite = bakeChibiSprite(entry.img, dpr);
+        }
+      });
+      bakedAccents = bakeAccentSprites(dpr);
+    }
+
+    function resizeCanvas() {
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      dpr = viewW <= 720 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      dirtyRect.valid = false;
+      if (dpr !== bakedDpr) {
+        rebuildBakedSprites();
+      }
+    }
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const particles = [];
+    let rafId = null;
+    let lastTime = 0;
+
+    function pickChibiSprite(preferredId) {
+      const ready = [];
+      for (let i = 0; i < rawImages.length; i++) {
+        if (rawImages[i].sprite) ready.push(rawImages[i]);
+      }
+      if (ready.length === 0) return null;
+      if (preferredId && Math.random() < 0.52) {
+        for (let i = 0; i < ready.length; i++) {
+          if (ready[i].id === preferredId) return ready[i].sprite;
+        }
+      }
+      return ready[Math.floor(Math.random() * ready.length)].sprite;
+    }
 
     function spawnChibiBurst(originX, originY, preferredId) {
       if (reducedMotionQuery.matches) return;
 
-      const isMobile = window.innerWidth <= 720;
-      const chibiCount = isMobile ? 6 : 7;
-      const accentCount = isMobile ? 4 : 5;
+      const isMobile = viewW <= 720;
+      const maxParticles = isMobile ? 110 : 180;
+      const chibiCount = 12;
+      const accentCount = 10;
+      const batchSize = chibiCount + accentCount;
 
-      for (let i = 0; i < chibiCount; i++) {
-        const item = nextChibiNode(preferredId);
-        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.55;
-        const speed = 340 + Math.random() * 240;
-        const vx = Math.cos(angle) * speed;
-        const vy0 = Math.sin(angle) * speed;
-        const gravity = 1180 + Math.random() * 260;
-        const rot0 = (Math.random() - 0.5) * 28;
-        const rotDelta = (Math.random() - 0.5) * 260;
-        const flutterAmp = 10 + Math.random() * 18;
-        const flutterFreq = 5 + Math.random() * 4;
-        const phase = Math.random() * Math.PI * 2;
-        const baseScale = 0.85 + Math.random() * 0.35;
-        const duration = 900 + Math.random() * 320;
-
-        const keyframes = buildParabolaKeyframes(
-          originX + (Math.random() - 0.5) * 14,
-          originY + (Math.random() - 0.5) * 8,
-          vx,
-          vy0,
-          gravity,
-          rot0,
-          rotDelta,
-          flutterAmp,
-          flutterFreq,
-          phase,
-          baseScale,
-          duration
-        );
-        launchNode(item, keyframes, duration);
+      if (particles.length + batchSize > maxParticles) {
+        particles.splice(0, particles.length + batchSize - maxParticles);
       }
 
-      for (let i = 0; i < accentCount; i++) {
-        const item = nextAccentNode();
-        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.85;
-        const speed = 360 + Math.random() * 260;
-        const vx = Math.cos(angle) * speed;
-        const vy0 = Math.sin(angle) * speed;
-        const gravity = 1220 + Math.random() * 260;
-        const rot0 = Math.random() * 180;
-        const rotDelta = (Math.random() - 0.5) * 380;
-        const flutterAmp = 12 + Math.random() * 20;
-        const flutterFreq = 6 + Math.random() * 4;
-        const phase = Math.random() * Math.PI * 2;
-        const baseScale = 0.8 + Math.random() * 0.45;
-        const duration = 760 + Math.random() * 280;
+      // 12 tiny chibis popping up and drifting gently down
+      for (let i = 0; i < chibiCount; i++) {
+        const sprite = pickChibiSprite(preferredId);
+        if (!sprite) continue;
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.75;
+        const speed = (isMobile ? 7.8 : 8.5) + Math.random() * 6.5;
+        const targetCssH = 26 + Math.random() * 12;
 
-        const keyframes = buildParabolaKeyframes(
-          originX + (Math.random() - 0.5) * 12,
-          originY + (Math.random() - 0.5) * 8,
-          vx,
-          vy0,
-          gravity,
-          rot0,
-          rotDelta,
-          flutterAmp,
-          flutterFreq,
-          phase,
-          baseScale,
-          duration
+        particles.push({
+          sprite,
+          isRibbon: false,
+          x: originX + (Math.random() - 0.5) * 16,
+          y: originY + (Math.random() - 0.5) * 8,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          rot: (Math.random() - 0.5) * 0.45,
+          vr: (Math.random() - 0.5) * 0.11,
+          swayAmp: 0.75 + Math.random() * 1.15,
+          swayFreq: 0.065 + Math.random() * 0.055,
+          phase: Math.random() * Math.PI * 2,
+          flipFreq: 0,
+          flipPhase: 0,
+          baseScale: targetCssH / BASE_CHIBI_CSS_H,
+          age: 0,
+          maxAge: 150 + Math.random() * 70
+        });
+      }
+
+      // 10 crisp anime sparkles & fluttering ribbons
+      for (let i = 0; i < accentCount; i++) {
+        if (bakedAccents.length === 0) continue;
+        const accent = bakedAccents[Math.floor(Math.random() * bakedAccents.length)];
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.95;
+        const speed = (isMobile ? 8.2 : 9.0) + Math.random() * 6.8;
+
+        particles.push({
+          sprite: accent.canvas ? accent : null,
+          isRibbon: accent.isRibbon,
+          x: originX + (Math.random() - 0.5) * 14,
+          y: originY + (Math.random() - 0.5) * 8,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.16,
+          swayAmp: 0.9 + Math.random() * 1.35,
+          swayFreq: 0.08 + Math.random() * 0.07,
+          phase: Math.random() * Math.PI * 2,
+          flipFreq: accent.isRibbon ? 0.14 + Math.random() * 0.12 : 0,
+          flipPhase: Math.random() * Math.PI * 2,
+          baseScale: 0.8 + Math.random() * 0.4,
+          age: 0,
+          maxAge: 135 + Math.random() * 65
+        });
+      }
+
+      if (particles.length > 0 && !rafId) {
+        canvas.style.display = 'block';
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function tick(now) {
+      const dt = Math.min((now - lastTime) / 16.6667, 2.5);
+      lastTime = now;
+
+      // Clear only previous frame's dirty bounding rectangle
+      if (dirtyRect.valid) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        const cx = Math.max(0, Math.floor(dirtyRect.minX * dpr) - 3);
+        const cy = Math.max(0, Math.floor(dirtyRect.minY * dpr) - 3);
+        const cw = Math.min(canvas.width - cx, Math.ceil((dirtyRect.maxX - dirtyRect.minX) * dpr) + 6);
+        const ch = Math.min(canvas.height - cy, Math.ceil((dirtyRect.maxY - dirtyRect.minY) * dpr) + 6);
+        if (cw > 0 && ch > 0) {
+          ctx.clearRect(cx, cy, cw, ch);
+        }
+      }
+
+      let nextMinX = viewW;
+      let nextMinY = viewH;
+      let nextMaxX = 0;
+      let nextMaxY = 0;
+      let hasVisible = false;
+      let lastAlpha = 1;
+
+      const airDrag = Math.pow(0.955, dt);
+      const termDamp = Math.pow(0.92, dt);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.age += dt;
+        p.vx *= airDrag;
+        p.vy += 0.34 * dt;
+        if (p.vy > 2.2) {
+          p.vy = 2.2 + (p.vy - 2.2) * termDamp;
+        }
+
+        const driftFactor = Math.min(1, Math.max(0, (p.vy + 2) / 5));
+        const sway = Math.sin(p.age * p.swayFreq + p.phase) * p.swayAmp * driftFactor;
+        p.x += (p.vx + sway) * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+
+        if (p.age >= p.maxAge || p.y > viewH + 50 || p.x < -60 || p.x > viewW + 60) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        let popScale = 1;
+        if (p.age < 6) {
+          popScale = 0.4 + (p.age / 6) * 0.68;
+        } else if (p.age < 10) {
+          popScale = 1.08 - ((p.age - 6) / 4) * 0.08;
+        }
+
+        const remaining = p.maxAge - p.age;
+        const alpha = remaining < 24 ? Math.max(0, remaining / 24) : 1;
+        if (alpha !== lastAlpha) {
+          ctx.globalAlpha = alpha;
+          lastAlpha = alpha;
+        }
+
+        const scale = popScale * p.baseScale;
+        const cos = Math.cos(p.rot);
+        const sin = Math.sin(p.rot);
+        const flipY = p.isRibbon ? Math.cos(p.age * p.flipFreq + p.flipPhase) : 1;
+
+        ctx.setTransform(
+          cos * scale,
+          sin * scale,
+          -sin * scale * flipY,
+          cos * scale * flipY,
+          p.x * dpr,
+          p.y * dpr
         );
-        launchNode(item, keyframes, duration);
+        ctx.drawImage(p.sprite.canvas, -p.sprite.halfW, -p.sprite.halfH);
+
+        const pad = p.sprite.halfDiag * scale + 3;
+        if (p.x - pad < nextMinX) nextMinX = p.x - pad;
+        if (p.y - pad < nextMinY) nextMinY = p.y - pad;
+        if (p.x + pad > nextMaxX) nextMaxX = p.x + pad;
+        if (p.y + pad > nextMaxY) nextMaxY = p.y + pad;
+        hasVisible = true;
+      }
+
+      if (hasVisible) {
+        dirtyRect.minX = nextMinX;
+        dirtyRect.minY = nextMinY;
+        dirtyRect.maxX = nextMaxX;
+        dirtyRect.maxY = nextMaxY;
+        dirtyRect.valid = true;
+      } else {
+        dirtyRect.valid = false;
+      }
+
+      if (particles.length > 0) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvas.style.display = 'none';
+        rafId = null;
       }
     }
 
@@ -1094,10 +1272,6 @@
       const btn = e.target.closest('.skew-btn, .card-cta, .chibi-slot, .cat-tab, .hud-btn, .official-tab');
       if (!btn) return;
       if (btn.classList.contains('modal-close') || btn.id === 'searchClear' || btn.disabled) return;
-
-      const now = performance.now();
-      if (now - lastBurstAt < 45) return;
-      lastBurstAt = now;
 
       let originX = e.clientX;
       let originY = e.clientY;
@@ -1108,7 +1282,7 @@
       }
 
       const preferredId = btn.dataset.adminId || null;
-      requestAnimationFrame(() => spawnChibiBurst(originX, originY, preferredId));
+      spawnChibiBurst(originX, originY, preferredId);
     });
   }
 

@@ -2180,50 +2180,18 @@ a {
     scroll-behavior: auto !important;
   }
 
-  .chibi-confetti-layer {
-    display: none;
+  .chibi-confetti-canvas {
+    display: none !important;
   }
 }
 
-.chibi-confetti-layer {
+.chibi-confetti-canvas {
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
   pointer-events: none;
   z-index: 2000;
-  overflow: hidden;
   contain: strict;
-}
-
-.confetti-node {
-  position: fixed;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  visibility: hidden;
-  contain: layout style paint;
-  will-change: transform, opacity;
-}
-
-.confetti-chibi {
-  width: auto;
-  height: 32px;
-  margin-left: -14px;
-  margin-top: -16px;
-  object-fit: contain;
-}
-
-.confetti-sparkle {
-  width: 10px;
-  height: 10px;
-  margin-left: -5px;
-  margin-top: -5px;
-  clip-path: polygon(50% 0%, 66% 34%, 100% 50%, 66% 66%, 50% 100%, 34% 66%, 0% 50%, 34% 34%);
-}
-
-.confetti-ribbon {
-  width: 11px;
-  height: 6px;
-  margin-left: -5px;
-  margin-top: -3px;
-  border: 1px solid var(--ink);
+  display: none;
 }
