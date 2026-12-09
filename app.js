@@ -5,6 +5,9 @@
   if (!data) return;
 
   const { site, officialAdmins, categories, groups, updateLogs } = data;
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let vtBusy = false;
+  let triggerConfettiBurst = null;
 
   // ===== State =====
   const state = {
@@ -21,6 +24,10 @@
 
   // ===== DOM References =====
   const els = {
+    introCurtain: document.getElementById('introCurtain'),
+    jongSecretBtn: document.getElementById('jongSecretBtn'),
+    feverCutin: document.getElementById('feverCutin'),
+    feverExitBtn: document.getElementById('feverExitBtn'),
     topUpdateTag: document.getElementById('topUpdateTag'),
     topSubmitLink: document.getElementById('topSubmitLink'),
     bannerSubmitLink: document.getElementById('bannerSubmitLink'),
@@ -40,8 +47,10 @@
     emptyState: document.getElementById('emptyState'),
     resetFiltersBtn: document.getElementById('resetFiltersBtn'),
     emptyOfficialBtn: document.getElementById('emptyOfficialBtn'),
+    submitNozomiBtn: document.getElementById('submitNozomiBtn'),
 
     detailOverlay: document.getElementById('detailOverlay'),
+    detailModal: document.getElementById('detailModal'),
     detailClose: document.getElementById('detailClose'),
     detailCoverWrap: document.getElementById('detailCoverWrap'),
     detailBadges: document.getElementById('detailBadges'),
@@ -72,6 +81,36 @@
 
     toast: document.getElementById('toast')
   };
+
+  function canUseViewTransition() {
+    return typeof document.startViewTransition === 'function' && !reducedMotionQuery.matches;
+  }
+
+  function runViewTransition(domUpdateFn, onFinally) {
+    if (!canUseViewTransition() || vtBusy) {
+      domUpdateFn();
+      if (typeof onFinally === 'function') onFinally();
+      return;
+    }
+    vtBusy = true;
+    let vt;
+    try {
+      vt = document.startViewTransition(() => {
+        domUpdateFn();
+      });
+    } catch (_) {
+      vtBusy = false;
+      domUpdateFn();
+      if (typeof onFinally === 'function') onFinally();
+      return;
+    }
+    Promise.resolve(vt.finished)
+      .catch(() => {})
+      .finally(() => {
+        vtBusy = false;
+        if (typeof onFinally === 'function') onFinally();
+      });
+  }
 
   // ===== Inline SVG Helpers =====
   function createSvg(paths, viewBox = '0 0 24 24', fill = 'none') {
@@ -254,6 +293,43 @@
     `;
   }
 
+  const MASCOT_QUIPS = {
+    weber: ['百合最高！📖', '今天安利哪本百合？', '点我领总群二维码~'],
+    johanna: ['薄荷巧克力最棒🍨', '欢迎港大新生来找我！', '学生证/Offer 截图就行~'],
+    dora: ['……？', '你在找哪个同好群？', '点我扫码进总群！'],
+    nozomi: ['\\\\ ACA // 应援打 call！', '快来投稿你的神仙群！', 'KIRAMEKI ★ 全力应援！']
+  };
+  const mascotQuipState = new WeakMap();
+
+  function showMascotQuip(slotEl, adminId, autoHideMs = 0) {
+    if (!slotEl) return;
+    const bubble = slotEl.querySelector('.mascot-quip');
+    const lines = MASCOT_QUIPS[adminId];
+    if (!bubble || !lines || !lines.length) return;
+
+    const prev = mascotQuipState.get(slotEl) || { idx: -1, timer: null };
+    if (prev.timer) clearTimeout(prev.timer);
+    const nextIdx = (prev.idx + 1) % lines.length;
+    bubble.textContent = lines[nextIdx];
+    bubble.classList.add('is-visible');
+
+    let timer = null;
+    if (autoHideMs > 0) {
+      timer = setTimeout(() => {
+        bubble.classList.remove('is-visible');
+      }, autoHideMs);
+    }
+    mascotQuipState.set(slotEl, { idx: nextIdx, timer });
+  }
+
+  function hideMascotQuip(slotEl) {
+    if (!slotEl) return;
+    const prev = mascotQuipState.get(slotEl);
+    if (prev && prev.timer) clearTimeout(prev.timer);
+    const bubble = slotEl.querySelector('.mascot-quip');
+    if (bubble) bubble.classList.remove('is-visible');
+  }
+
   function renderOfficialStrip() {
     const frag = document.createDocumentFragment();
     officialAdmins.forEach((admin) => {
@@ -262,6 +338,10 @@
       btn.className = 'chibi-slot';
       btn.setAttribute('data-admin-id', admin.id);
       btn.setAttribute('aria-label', `点击获取群管 ${admin.name} 的微信二维码`);
+
+      const quip = document.createElement('span');
+      quip.className = 'mascot-quip';
+      quip.setAttribute('aria-hidden', 'true');
 
       const img = document.createElement('img');
       img.className = 'chibi-sticker';
@@ -283,9 +363,14 @@
       plateInner.appendChild(arrow);
 
       plate.appendChild(plateInner);
+      btn.appendChild(quip);
       btn.appendChild(img);
       btn.appendChild(plate);
 
+      btn.addEventListener('mouseenter', () => showMascotQuip(btn, admin.id, 0));
+      btn.addEventListener('focus', () => showMascotQuip(btn, admin.id, 0));
+      btn.addEventListener('mouseleave', () => hideMascotQuip(btn));
+      btn.addEventListener('blur', () => hideMascotQuip(btn));
       btn.addEventListener('click', () => openOfficialModal(admin.id, false, btn));
       frag.appendChild(btn);
     });
@@ -384,7 +469,7 @@
     return filtered;
   }
 
-  function renderDirectory() {
+  function renderDirectory(animateCards = true) {
     const list = getFilteredGroups();
     els.resultReadout.textContent = `显示 ${list.length} / ${groups.length} 个群`;
 
@@ -401,9 +486,12 @@
     const frag = document.createDocumentFragment();
     list.forEach((group, idx) => {
       const card = document.createElement('article');
-      card.className = `intel-card${group.isNew ? ' is-new' : ''}`;
+      card.className = `intel-card${group.isNew ? ' is-new' : ''}${animateCards ? '' : ' no-enter-anim'}`;
       card.dataset.groupId = group.id;
-      card.style.animationDelay = `${Math.min(idx * 25, 220)}ms`;
+      card.style.viewTransitionName = `group-card-${group.id}`;
+      if (animateCards) {
+        card.style.animationDelay = `${Math.min(idx * 25, 220)}ms`;
+      }
 
       // Top Catalog Obi Strip
       const obi = document.createElement('div');
@@ -590,135 +678,196 @@
     }
   }
 
-  function closeAllModals(restoreFocus = true) {
+  function closeAllModals(restoreFocus = true, useTransition = true) {
     const hadDetail = !els.detailOverlay.hidden;
-    qrLoadTokens.detail += 1;
-    qrLoadTokens.official += 1;
-    els.detailOverlay.hidden = true;
-    els.officialOverlay.hidden = true;
-    els.updateLogOverlay.hidden = true;
-    state.activeGroupId = null;
+    const closingId = state.activeGroupId;
 
-    if (hadDetail && window.location.hash.startsWith('#group=')) {
-      try {
-        history.replaceState(null, '', window.location.pathname + window.location.search);
-      } catch (_) {
-        window.location.hash = '';
+    const finishClose = () => {
+      qrLoadTokens.detail += 1;
+      qrLoadTokens.official += 1;
+      els.detailOverlay.hidden = true;
+      els.officialOverlay.hidden = true;
+      els.updateLogOverlay.hidden = true;
+      els.detailModal.classList.remove('vt-morphing');
+      els.detailCoverWrap.style.viewTransitionName = '';
+      state.activeGroupId = null;
+
+      if (hadDetail && window.location.hash.startsWith('#group=')) {
+        try {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch (_) {
+          window.location.hash = '';
+        }
+      }
+
+      syncScrollLock();
+
+      if (restoreFocus && state.lastFocusedEl && typeof state.lastFocusedEl.focus === 'function') {
+        state.lastFocusedEl.focus();
+        state.lastFocusedEl = null;
+      }
+    };
+
+    if (hadDetail && useTransition && canUseViewTransition() && !vtBusy && closingId && !els.cardGrid.hidden) {
+      const srcCard = els.cardGrid.querySelector(`.intel-card[data-group-id="${CSS.escape(closingId)}"]`);
+      const srcCover = srcCard ? srcCard.querySelector('.card-cover') : null;
+      if (srcCard && srcCover) {
+        srcCard.style.viewTransitionName = '';
+        els.detailModal.classList.add('vt-morphing');
+        els.detailCoverWrap.style.viewTransitionName = 'active-group-cover';
+        runViewTransition(
+          () => {
+            els.detailCoverWrap.style.viewTransitionName = '';
+            finishClose();
+            srcCover.style.viewTransitionName = 'active-group-cover';
+          },
+          () => {
+            srcCover.style.viewTransitionName = '';
+            if (state.activeGroupId !== closingId && srcCard.isConnected) {
+              srcCard.style.viewTransitionName = `group-card-${closingId}`;
+            }
+          }
+        );
+        return;
       }
     }
 
-    syncScrollLock();
-
-    if (restoreFocus && state.lastFocusedEl && typeof state.lastFocusedEl.focus === 'function') {
-      state.lastFocusedEl.focus();
-      state.lastFocusedEl = null;
-    }
+    finishClose();
   }
 
   // ===== Group Detail + QR Modal =====
-  function openDetailModal(groupId, updateUrlHash, triggerEl) {
+  function openDetailModal(groupId, updateUrlHash, triggerEl, useTransition = true) {
     const group = groups.find((g) => g.id === groupId);
     if (!group) return;
 
-    closeAllModals(false);
-    state.lastFocusedEl = triggerEl || document.activeElement;
-    state.activeGroupId = group.id;
+    const populateDetail = () => {
+      closeAllModals(false, false);
+      state.lastFocusedEl = triggerEl || document.activeElement;
+      state.activeGroupId = group.id;
 
-    // Cover
-    els.detailCoverWrap.innerHTML = '';
-    if (group.banner) {
-      const img = document.createElement('img');
-      img.src = group.banner;
-      img.alt = `${group.name} 头图`;
-      img.addEventListener('error', () => {
-        img.remove();
+      // Cover
+      els.detailCoverWrap.innerHTML = '';
+      if (group.banner) {
+        const img = document.createElement('img');
+        img.src = group.banner;
+        img.alt = `${group.name} 头图`;
+        img.addEventListener('error', () => {
+          img.remove();
+          els.detailCoverWrap.appendChild(buildZineCover(group));
+        });
+        els.detailCoverWrap.appendChild(img);
+      } else {
         els.detailCoverWrap.appendChild(buildZineCover(group));
+      }
+
+      // Badges
+      els.detailBadges.innerHTML = '';
+      const pPill = document.createElement('span');
+      pPill.className = `detail-platform-pill ${group.platform === 'QQ群' ? 'qq' : 'wechat'}`;
+      const pInner = document.createElement('span');
+      pInner.className = 'unskew';
+      pInner.appendChild(platformIcon(group.platform));
+      const pText = document.createElement('span');
+      pText.textContent = group.platform;
+      pInner.appendChild(pText);
+      pPill.appendChild(pInner);
+      els.detailBadges.appendChild(pPill);
+
+      const noPill = document.createElement('span');
+      noPill.className = 'detail-no-pill';
+      noPill.textContent = `NO.${group.no}`;
+      els.detailBadges.appendChild(noPill);
+
+      if (group.isNew) {
+        const newPill = document.createElement('span');
+        newPill.className = 'detail-new-pill';
+        newPill.textContent = 'NEW!';
+        els.detailBadges.appendChild(newPill);
+      }
+
+      // Title & Tags
+      els.detailTitle.textContent = group.name;
+      els.detailTags.innerHTML = '';
+      group.tags.forEach((t) => {
+        const tag = document.createElement('span');
+        tag.className = 'card-tag';
+        const inner = document.createElement('span');
+        inner.className = 'unskew';
+        inner.textContent = `#${t}`;
+        tag.appendChild(inner);
+        els.detailTags.appendChild(tag);
       });
-      els.detailCoverWrap.appendChild(img);
-    } else {
-      els.detailCoverWrap.appendChild(buildZineCover(group));
-    }
 
-    // Badges
-    els.detailBadges.innerHTML = '';
-    const pPill = document.createElement('span');
-    pPill.className = `detail-platform-pill ${group.platform === 'QQ群' ? 'qq' : 'wechat'}`;
-    const pInner = document.createElement('span');
-    pInner.className = 'unskew';
-    pInner.appendChild(platformIcon(group.platform));
-    const pText = document.createElement('span');
-    pText.textContent = group.platform;
-    pInner.appendChild(pText);
-    pPill.appendChild(pInner);
-    els.detailBadges.appendChild(pPill);
+      // Full Description & Meta
+      els.detailDesc.textContent = group.desc;
+      els.detailMeta.innerHTML = '';
+      const adminMeta = document.createElement('span');
+      adminMeta.innerHTML = '群主：';
+      const adminStrong = document.createElement('strong');
+      adminStrong.textContent = group.admin;
+      adminMeta.appendChild(adminStrong);
 
-    const noPill = document.createElement('span');
-    noPill.className = 'detail-no-pill';
-    noPill.textContent = `NO.${group.no}`;
-    els.detailBadges.appendChild(noPill);
+      const dateMeta = document.createElement('span');
+      dateMeta.textContent = `收录日期：${group.addedAt}`;
 
-    if (group.isNew) {
-      const newPill = document.createElement('span');
-      newPill.className = 'detail-new-pill';
-      newPill.textContent = 'NEW!';
-      els.detailBadges.appendChild(newPill);
-    }
+      els.detailMeta.appendChild(adminMeta);
+      els.detailMeta.appendChild(dateMeta);
 
-    // Title & Tags
-    els.detailTitle.textContent = group.name;
-    els.detailTags.innerHTML = '';
-    group.tags.forEach((t) => {
-      const tag = document.createElement('span');
-      tag.className = 'card-tag';
-      const inner = document.createElement('span');
-      inner.className = 'unskew';
-      inner.textContent = `#${t}`;
-      tag.appendChild(inner);
-      els.detailTags.appendChild(tag);
-    });
+      // QR Image & Actions
+      loadQrIntoFrame(els.detailQrFrame, 'detailQrImg', group.qr, `${group.name} 入群二维码`, 'detail');
+      els.detailQrTip.textContent =
+        group.platform === 'QQ群'
+          ? '使用手机 QQ 扫一扫上方二维码入群（移动端可保存图片后扫码）'
+          : '微信扫一扫上方二维码加入（手机端可直接长按识别）';
 
-    // Full Description & Meta
-    els.detailDesc.textContent = group.desc;
-    els.detailMeta.innerHTML = '';
-    const adminMeta = document.createElement('span');
-    adminMeta.innerHTML = '群主：';
-    const adminStrong = document.createElement('strong');
-    adminStrong.textContent = group.admin;
-    adminMeta.appendChild(adminStrong);
+      els.detailDownloadBtn.onclick = () => downloadImage(group.qr, `${group.name}_QR`);
+      els.detailCopyBtn.onclick = () => copyShareLink(group.id);
 
-    const dateMeta = document.createElement('span');
-    dateMeta.textContent = `收录日期：${group.addedAt}`;
+      els.detailOverlay.hidden = false;
+      const detailScroll = els.detailOverlay.querySelector('.modal-scroll');
+      if (detailScroll) detailScroll.scrollTop = 0;
+      syncScrollLock();
 
-    els.detailMeta.appendChild(adminMeta);
-    els.detailMeta.appendChild(dateMeta);
-
-    // QR Image & Actions
-    loadQrIntoFrame(els.detailQrFrame, 'detailQrImg', group.qr, `${group.name} 入群二维码`, 'detail');
-    els.detailQrTip.textContent =
-      group.platform === 'QQ群'
-        ? '使用手机 QQ 扫一扫上方二维码入群（移动端可保存图片后扫码）'
-        : '微信扫一扫上方二维码加入（手机端可直接长按识别）';
-
-    els.detailDownloadBtn.onclick = () => downloadImage(group.qr, `${group.name}_QR`);
-    els.detailCopyBtn.onclick = () => copyShareLink(group.id);
-
-    els.detailOverlay.hidden = false;
-    const detailScroll = els.detailOverlay.querySelector('.modal-scroll');
-    if (detailScroll) detailScroll.scrollTop = 0;
-    syncScrollLock();
-
-    if (updateUrlHash) {
-      const nextHash = `#group=${encodeURIComponent(group.id)}`;
-      if (window.location.hash !== nextHash) {
-        try {
-          history.replaceState(null, '', nextHash);
-        } catch (_) {
-          window.location.hash = nextHash;
+      if (updateUrlHash) {
+        const nextHash = `#group=${encodeURIComponent(group.id)}`;
+        if (window.location.hash !== nextHash) {
+          try {
+            history.replaceState(null, '', nextHash);
+          } catch (_) {
+            window.location.hash = nextHash;
+          }
         }
       }
+
+      els.detailClose.focus();
+    };
+
+    const srcCard =
+      useTransition && canUseViewTransition() && !vtBusy && els.detailOverlay.hidden && !els.cardGrid.hidden
+        ? els.cardGrid.querySelector(`.intel-card[data-group-id="${CSS.escape(groupId)}"]`)
+        : null;
+    const srcCover = srcCard ? srcCard.querySelector('.card-cover') : null;
+
+    if (srcCard && srcCover) {
+      srcCard.style.viewTransitionName = '';
+      srcCover.style.viewTransitionName = 'active-group-cover';
+      runViewTransition(
+        () => {
+          srcCover.style.viewTransitionName = '';
+          populateDetail();
+          els.detailModal.classList.add('vt-morphing');
+          els.detailCoverWrap.style.viewTransitionName = 'active-group-cover';
+        },
+        () => {
+          els.detailCoverWrap.style.viewTransitionName = '';
+          els.detailModal.classList.remove('vt-morphing');
+          srcCard.style.viewTransitionName = `group-card-${groupId}`;
+        }
+      );
+      return;
     }
 
-    els.detailClose.focus();
+    populateDetail();
   }
 
   // ===== Official Admin Modal =====
@@ -780,7 +929,7 @@
   }
 
   function openOfficialModal(adminId, showPoster, triggerEl) {
-    closeAllModals(false);
+    closeAllModals(false, false);
     state.lastFocusedEl = triggerEl || document.activeElement;
     state.activeAdminId = adminId || officialAdmins[0].id;
     state.posterView = Boolean(showPoster);
@@ -795,7 +944,7 @@
 
   // ===== Update Log Modal =====
   function openUpdateLogModal(triggerEl) {
-    closeAllModals(false);
+    closeAllModals(false, false);
     state.lastFocusedEl = triggerEl || document.activeElement;
     els.updateLogOverlay.hidden = false;
     const logScroll = els.updateLogOverlay.querySelector('.modal-scroll');
@@ -816,7 +965,7 @@
       state.query = '';
       els.searchInput.value = '';
       els.searchClear.hidden = true;
-      renderDirectory();
+      runViewTransition(() => renderDirectory(false));
       els.searchInput.focus();
     });
 
@@ -827,7 +976,7 @@
       els.platformControl.querySelectorAll('.hud-btn').forEach((b) => {
         b.classList.toggle('active', b === btn);
       });
-      renderDirectory();
+      runViewTransition(() => renderDirectory(false));
     });
 
     els.sortControl.addEventListener('click', (e) => {
@@ -844,7 +993,7 @@
       els.sortControl.querySelectorAll('.hud-btn').forEach((b) => {
         b.classList.toggle('active', b === btn);
       });
-      renderDirectory();
+      runViewTransition(() => renderDirectory(false));
     });
 
     els.categoryChips.addEventListener('click', (e) => {
@@ -856,7 +1005,7 @@
         c.classList.toggle('active', active);
         c.setAttribute('aria-selected', active ? 'true' : 'false');
       });
-      renderDirectory();
+      runViewTransition(() => renderDirectory(false));
     });
 
     els.resetFiltersBtn.addEventListener('click', () => {
@@ -868,8 +1017,10 @@
       els.platformControl.querySelectorAll('.hud-btn').forEach((b) => {
         b.classList.toggle('active', b.dataset.platform === 'all');
       });
-      renderCategoryChips();
-      renderDirectory();
+      runViewTransition(() => {
+        renderCategoryChips();
+        renderDirectory(false);
+      });
     });
 
     els.emptyOfficialBtn.addEventListener('click', () => {
@@ -879,6 +1030,14 @@
     els.openPosterBtn.addEventListener('click', () => {
       openOfficialModal(officialAdmins[0].id, true, els.openPosterBtn);
     });
+
+    if (els.submitNozomiBtn) {
+      els.submitNozomiBtn.addEventListener('mouseenter', () => showMascotQuip(els.submitNozomiBtn, 'nozomi', 0));
+      els.submitNozomiBtn.addEventListener('focus', () => showMascotQuip(els.submitNozomiBtn, 'nozomi', 0));
+      els.submitNozomiBtn.addEventListener('mouseleave', () => hideMascotQuip(els.submitNozomiBtn));
+      els.submitNozomiBtn.addEventListener('blur', () => hideMascotQuip(els.submitNozomiBtn));
+      els.submitNozomiBtn.addEventListener('click', () => showMascotQuip(els.submitNozomiBtn, 'nozomi', 1800));
+    }
 
     els.officialPosterToggle.addEventListener('click', () => {
       state.posterView = !state.posterView;
@@ -914,16 +1073,47 @@
     if (hash && hash.startsWith('#group=')) {
       const id = decodeURIComponent(hash.slice(7));
       if (groups.some((g) => g.id === id)) {
-        openDetailModal(id, false);
+        openDetailModal(id, false, null, false);
       }
     } else if (!els.detailOverlay.hidden) {
-      closeAllModals(false);
+      closeAllModals(false, false);
     }
+  }
+
+  // ===== Comic Onomatopoeia Popups =====
+  function spawnComicSfx(x, y, text, color) {
+    if (!text || reducedMotionQuery.matches) return;
+    const active = document.querySelectorAll('.comic-sfx');
+    if (active.length >= 4) {
+      active[0].remove();
+    }
+
+    const sfx = document.createElement('span');
+    sfx.className = 'comic-sfx';
+    sfx.setAttribute('aria-hidden', 'true');
+    sfx.textContent = text;
+
+    const clampedX = Math.max(48, Math.min(window.innerWidth - 48, x));
+    const clampedY = Math.max(44, Math.min(window.innerHeight - 24, y));
+    const tilt = ((Math.random() - 0.5) * 18).toFixed(1);
+    sfx.style.left = `${clampedX}px`;
+    sfx.style.top = `${clampedY}px`;
+    sfx.style.setProperty('--sfx-tilt', `${tilt}deg`);
+    if (color) sfx.style.setProperty('--sfx-color', color);
+
+    document.body.appendChild(sfx);
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      sfx.remove();
+    };
+    sfx.addEventListener('animationend', cleanup, { once: true });
+    setTimeout(cleanup, 700);
   }
 
   // ===== Chibi Confetti Click Burst =====
   function initChibiConfetti() {
-    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const canvas = document.createElement('canvas');
     canvas.className = 'chibi-confetti-canvas';
     canvas.setAttribute('aria-hidden', 'true');
@@ -966,6 +1156,7 @@
     });
 
     const accentColors = ['#E01A22', '#2D2AC2', '#FFD036'];
+    const feverAccentColors = ['#FFC933', '#F3A6B8', '#4C46E5', '#E62020'];
     const particles = [];
     let rafId = null;
     let lastTime = 0;
@@ -983,14 +1174,19 @@
     function spawnChibiBurst(originX, originY, preferredId) {
       if (reducedMotionQuery.matches) return;
 
+      const isFever = document.body.classList.contains('fever-mode');
+      const chibiCount = isFever ? 13 : 10;
+      const accentCount = isFever ? 10 : 7;
+      const palette = isFever ? feverAccentColors : accentColors;
+
       const maxParticles = 150;
-      const batchSize = 17;
+      const batchSize = chibiCount + accentCount;
       if (particles.length + batchSize > maxParticles) {
         particles.splice(0, particles.length + batchSize - maxParticles);
       }
 
-      // 10 tiny chibis popping up like confetti
-      for (let i = 0; i < 10; i++) {
+      // 10 tiny chibis popping up like confetti (13 in Fever mode)
+      for (let i = 0; i < chibiCount; i++) {
         const sprite = pickSprite(preferredId);
         if (!sprite) continue;
         const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.65;
@@ -1017,13 +1213,13 @@
         });
       }
 
-      // 7 crisp anime sparkle & ribbon accents
-      for (let i = 0; i < 7; i++) {
+      // 7 crisp anime sparkle & ribbon accents (10 in Fever mode)
+      for (let i = 0; i < accentCount; i++) {
         const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
         const speed = 6.0 + Math.random() * 7.5;
         particles.push({
           type: Math.random() < 0.45 ? 'sparkle' : 'ribbon',
-          color: accentColors[Math.floor(Math.random() * accentColors.length)],
+          color: palette[Math.floor(Math.random() * palette.length)],
           size: 6 + Math.random() * 4.5,
           x: originX + (Math.random() - 0.5) * 14,
           y: originY + (Math.random() - 0.5) * 8,
@@ -1044,6 +1240,8 @@
         rafId = requestAnimationFrame(tick);
       }
     }
+
+    triggerConfettiBurst = spawnChibiBurst;
 
     function drawSparkle(size, color) {
       ctx.beginPath();
@@ -1135,7 +1333,7 @@
     }
 
     document.addEventListener('click', (e) => {
-      const btn = e.target.closest('.skew-btn, .card-cta, .chibi-slot, .cat-tab, .hud-btn, .official-tab');
+      const btn = e.target.closest('.skew-btn, .card-cta, .chibi-slot, .cat-tab, .hud-btn, .official-tab, .submit-chibis');
       if (!btn) return;
       if (btn.classList.contains('modal-close') || btn.id === 'searchClear' || btn.disabled) return;
 
@@ -1149,6 +1347,35 @@
 
       const preferredId = btn.dataset.adminId || null;
       spawnChibiBurst(originX, originY, preferredId);
+
+      const isFever = document.body.classList.contains('fever-mode');
+      let sfxText = isFever ? 'KIRAMEKI★' : 'DON!!';
+      let sfxColor = isFever ? '#FFC933' : '#FFD100';
+
+      if (btn.dataset.sort === 'random') {
+        sfxText = 'SHUFFLE!!';
+        sfxColor = '#FFD100';
+      } else if (btn.dataset.sort === 'newest') {
+        sfxText = 'NEW!!';
+        sfxColor = '#00C2E0';
+      } else if (preferredId === 'weber') {
+        sfxText = 'YURI★';
+        sfxColor = '#FF4D8D';
+      } else if (preferredId === 'johanna') {
+        sfxText = 'YUM!!';
+        sfxColor = '#34D399';
+      } else if (preferredId === 'dora') {
+        sfxText = '???';
+        sfxColor = '#A78BFA';
+      } else if (preferredId === 'nozomi' || btn.classList.contains('submit-chibis')) {
+        sfxText = 'ACA!!';
+        sfxColor = '#E62020';
+      } else if (btn.classList.contains('card-cta') || btn.id === 'openPosterBtn' || btn.id === 'emptyOfficialBtn' || (btn.classList.contains('skew-btn') && !isFever)) {
+        sfxText = isFever ? 'KIRAMEKI★' : 'GO!!';
+        sfxColor = isFever ? '#FFC933' : '#FF6B00';
+      }
+
+      spawnComicSfx(originX, originY - 12, sfxText, sfxColor);
     });
   }
 
@@ -1157,6 +1384,185 @@
       const im = new Image();
       im.src = admin.qr;
     });
+  }
+
+  // ===== Opening Manga Slash Curtain =====
+  function initIntroSlash() {
+    if (!els.introCurtain || reducedMotionQuery.matches) return;
+    const forceIntro = new URLSearchParams(window.location.search).get('intro') === '1';
+    if (!forceIntro && window.location.hash.startsWith('#group=')) return;
+
+    try {
+      if (!forceIntro && sessionStorage.getItem('acahku_intro_seen') === '1') {
+        return;
+      }
+      sessionStorage.setItem('acahku_intro_seen', '1');
+    } catch (_) {
+      if (!forceIntro) return;
+    }
+
+    els.introCurtain.hidden = false;
+    void els.introCurtain.offsetWidth;
+    els.introCurtain.classList.add('is-playing');
+    setTimeout(() => {
+      els.introCurtain.classList.remove('is-playing');
+      els.introCurtain.hidden = true;
+    }, 800);
+  }
+
+  // ===== Secret 燦 · Kirameki Fever Mode =====
+  function initKiramekiFever() {
+    let feverActive = false;
+    let cutinTimer = null;
+    let tapCount = 0;
+    let lastTapAt = 0;
+    let tapAnimTimer = null;
+
+    const konamiSeq = [
+      'ArrowUp',
+      'ArrowUp',
+      'ArrowDown',
+      'ArrowDown',
+      'ArrowLeft',
+      'ArrowRight',
+      'ArrowLeft',
+      'ArrowRight',
+      'b',
+      'a'
+    ];
+    let konamiIdx = 0;
+    let lastKeyAt = 0;
+
+    function setFeverMode(active, opts = {}) {
+      feverActive = Boolean(active);
+      document.body.classList.toggle('fever-mode', feverActive);
+      if (els.feverExitBtn) {
+        els.feverExitBtn.hidden = !feverActive;
+      }
+
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute('content', feverActive ? '#161542' : '#E01A22');
+      }
+
+      try {
+        if (feverActive) {
+          sessionStorage.setItem('acahku_fever_mode', '1');
+        } else {
+          sessionStorage.removeItem('acahku_fever_mode');
+        }
+      } catch (_) {}
+
+      if (cutinTimer) {
+        clearTimeout(cutinTimer);
+        cutinTimer = null;
+      }
+
+      if (els.feverCutin) {
+        if (feverActive && opts.cutin && !reducedMotionQuery.matches) {
+          els.feverCutin.classList.remove('is-playing');
+          els.feverCutin.hidden = false;
+          void els.feverCutin.offsetWidth;
+          els.feverCutin.classList.add('is-playing');
+          cutinTimer = setTimeout(() => {
+            els.feverCutin.classList.remove('is-playing');
+            els.feverCutin.hidden = true;
+            cutinTimer = null;
+          }, 950);
+        } else {
+          els.feverCutin.classList.remove('is-playing');
+          els.feverCutin.hidden = true;
+        }
+      }
+
+      if (feverActive && opts.cutin && triggerConfettiBurst) {
+        triggerConfettiBurst(window.innerWidth * 0.28, window.innerHeight * 0.42);
+        triggerConfettiBurst(window.innerWidth * 0.72, window.innerHeight * 0.42);
+      }
+
+      if (!opts.silent) {
+        showToast(feverActive ? '★ 燦 · KIRAMEKI FEVER 模式已开启！' : '已切换回 動 × 燦 日常模式');
+      }
+    }
+
+    if (els.jongSecretBtn) {
+      els.jongSecretBtn.addEventListener('click', () => {
+        els.jongSecretBtn.classList.add('is-tapped');
+        if (tapAnimTimer) clearTimeout(tapAnimTimer);
+        tapAnimTimer = setTimeout(() => {
+          els.jongSecretBtn.classList.remove('is-tapped');
+        }, 180);
+
+        const now = Date.now();
+        if (now - lastTapAt > 2500) {
+          tapCount = 0;
+        }
+        lastTapAt = now;
+        tapCount += 1;
+
+        if (!feverActive && (tapCount === 3 || tapCount === 4)) {
+          const rect = els.jongSecretBtn.getBoundingClientRect();
+          spawnComicSfx(rect.left + rect.width / 2, rect.bottom + 24, `★ ${tapCount}/5`, '#FFC933');
+        }
+
+        if (tapCount >= 5) {
+          tapCount = 0;
+          setFeverMode(!feverActive, { cutin: !feverActive });
+        }
+      });
+    }
+
+    if (els.feverExitBtn) {
+      els.feverExitBtn.addEventListener('click', () => {
+        setFeverMode(false, { cutin: false });
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const target = e.target;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      const now = Date.now();
+      if (now - lastKeyAt > 4000) {
+        konamiIdx = 0;
+      }
+      lastKeyAt = now;
+
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (key === konamiSeq[konamiIdx]) {
+        konamiIdx += 1;
+        if (konamiIdx === konamiSeq.length) {
+          konamiIdx = 0;
+          setFeverMode(!feverActive, { cutin: !feverActive });
+        }
+      } else {
+        konamiIdx = key === konamiSeq[0] ? 1 : 0;
+      }
+    });
+
+    const feverParam = new URLSearchParams(window.location.search).get('fever');
+    let storedFever = false;
+    try {
+      if (feverParam === '0') {
+        sessionStorage.removeItem('acahku_fever_mode');
+      } else {
+        storedFever = sessionStorage.getItem('acahku_fever_mode') === '1';
+      }
+    } catch (_) {
+      storedFever = false;
+    }
+
+    if (feverParam === '1' || (feverParam !== '0' && storedFever)) {
+      setFeverMode(true, { cutin: false, silent: true });
+    }
   }
 
   // ===== Init =====
@@ -1169,6 +1575,8 @@
     renderDirectory();
     bindEvents();
     initChibiConfetti();
+    initIntroSlash();
+    initKiramekiFever();
     handleHashDeepLink();
     if (document.readyState === 'complete') {
       setTimeout(preloadOfficialQrs, 800);

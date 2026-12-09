@@ -16,9 +16,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261209c">
+<link rel="stylesheet" href="styles.css?v=20261210b">
 </head>
 <body>
+
+<!-- Opening Manga Diagonal Slash Curtain (plays once per session) -->
+<div class="intro-curtain" id="introCurtain" aria-hidden="true" hidden>
+  <div class="intro-panel intro-panel-left"></div>
+  <div class="intro-panel intro-panel-right"></div>
+  <div class="intro-slash-beam"></div>
+  <div class="intro-crest">
+    <div class="intro-logos">
+      <img src="assets/thumbs/soc-logo.webp" alt="" width="64" height="64">
+      <span class="intro-cross">×</span>
+      <img src="assets/thumbs/jong-logo.webp" alt="" width="72" height="72">
+    </div>
+    <div class="intro-tag">ACAHKU // 燦 KIRAMEKI 2026</div>
+  </div>
+</div>
 
 <!-- Zone 1: Dynamic Sky Stage Hero -->
 <header class="stage-hero">
@@ -40,24 +55,28 @@
   <div class="stage-container">
     <!-- Integrated Floating Top Bar -->
     <div class="stage-topbar">
-      <a href="https://www.acabox.studsoc.hku.hk/" target="_blank" rel="noopener" class="brand-lockup" aria-label="前往 ACAHKU 官网">
+      <div class="brand-lockup">
         <div class="brand-logos">
-          <img src="assets/thumbs/soc-logo.webp" alt="ACAHKU 社团 Logo" class="brand-logo-soc" width="38" height="38" loading="eager">
+          <a href="https://www.acabox.studsoc.hku.hk/" target="_blank" rel="noopener" class="brand-home-link" aria-label="前往 ACAHKU 官网">
+            <img src="assets/thumbs/soc-logo.webp" alt="ACAHKU 社团 Logo" class="brand-logo-soc" width="38" height="38" loading="eager">
+          </a>
           <span class="brand-slash" aria-hidden="true">/</span>
-          <img src="assets/thumbs/jong-logo.webp" alt="ACAHKU 燦 Kirameki Logo" class="brand-logo-jong" width="44" height="44" loading="eager">
+          <button type="button" class="brand-jong-btn" id="jongSecretBtn" aria-label="燦 Kirameki 庄徽" title="燦 · Kirameki">
+            <img src="assets/thumbs/jong-logo.webp" alt="ACAHKU 燦 Kirameki Logo" class="brand-logo-jong" width="44" height="44" loading="eager">
+          </button>
         </div>
-        <div class="brand-text">
+        <a href="https://www.acabox.studsoc.hku.hk/" target="_blank" rel="noopener" class="brand-text" aria-label="前往 ACAHKU 官网">
           <span class="brand-name"><span class="brand-name-full">香港大学动漫联盟 · </span>ACAHKU</span>
           <span class="brand-sub">HKU ACG COMMUNITY</span>
-        </div>
-      </a>
+        </a>
+      </div>
 
       <div class="stage-actions">
         <button type="button" class="skew-btn skew-btn-white" id="updateLogTrigger" aria-haspopup="dialog" aria-controls="updateLogOverlay">
           <span class="unskew">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             <span>更新<span class="topbar-btn-label-full">日志</span></span>
-            <span class="skew-tag" id="topUpdateTag">12/09</span>
+            <span class="skew-tag" id="topUpdateTag">12/10</span>
           </span>
         </button>
         <a href="https://forms.gle/VQiFwsMTEMakTfrw9" target="_blank" rel="noopener" class="skew-btn skew-btn-yellow" id="topSubmitLink">
@@ -104,6 +123,26 @@
     </div>
   </div>
 </header>
+
+<!-- Kinetic Manga Marquee Strip -->
+<div class="ticker-strip" aria-hidden="true">
+  <div class="ticker-track">
+    <div class="ticker-group">
+      <span>ACAHKU</span><span class="ticker-star">★</span>
+      <span>動 × 燦 KIRAMEKI</span><span class="ticker-sep">//</span>
+      <span>HKU ACG CIRCLE DIRECTORY 2026</span><span class="ticker-star">★</span>
+      <span>香港大学动漫联盟同好群指南</span><span class="ticker-sep">//</span>
+      <span>SCAN &amp; JOIN YOUR CIRCLE</span><span class="ticker-star">★</span>
+    </div>
+    <div class="ticker-group">
+      <span>ACAHKU</span><span class="ticker-star">★</span>
+      <span>動 × 燦 KIRAMEKI</span><span class="ticker-sep">//</span>
+      <span>HKU ACG CIRCLE DIRECTORY 2026</span><span class="ticker-star">★</span>
+      <span>香港大学动漫联盟同好群指南</span><span class="ticker-sep">//</span>
+      <span>SCAN &amp; JOIN YOUR CIRCLE</span><span class="ticker-star">★</span>
+    </div>
+  </div>
+</div>
 
 <!-- Zone 2: Sticky Anime HUD Discovery Strip -->
 <nav class="hud-nav" aria-label="群聊搜索与筛选">
@@ -167,9 +206,10 @@
   <!-- Gakuen-sai Submission Stage Banner -->
   <section class="submit-stage" aria-label="群主投稿推广">
     <div class="submit-stage-left">
-      <div class="submit-chibis" aria-hidden="true">
+      <button type="button" class="submit-chibis" id="submitNozomiBtn" data-admin-id="nozomi" aria-label="点击和应援看板娘 Nozomi 互动">
+        <span class="mascot-quip" aria-hidden="true"></span>
         <img src="assets/thumbs/mascot-nozomi-wota.webp" alt="挥舞荧光棒应援的 ACA 看板娘 Nozomi" width="136" height="138" loading="lazy">
-      </div>
+      </button>
       <div class="submit-text">
         <span class="submit-kicker">RECRUITING CIRCLES // 欢迎港大各同好群主</span>
         <h2>想让你的同好群出现在这里？</h2>
@@ -317,10 +357,30 @@
   </div>
 </div>
 
+<!-- Secret Kirameki Fever Cut-In & Exit Control -->
+<div class="fever-cutin" id="feverCutin" aria-hidden="true" hidden>
+  <div class="fever-speedlines"></div>
+  <div class="fever-cutin-bar">
+    <div class="fever-cutin-inner">
+      <span class="fever-cutin-tag">SECRET MODE UNLOCKED</span>
+      <strong class="fever-cutin-title">燦 · KIRAMEKI FEVER!!</strong>
+    </div>
+  </div>
+</div>
+
+<button type="button" class="fever-exit-btn" id="feverExitBtn" hidden aria-label="退出燦星夜 FEVER 模式">
+  <span class="unskew">
+    <span class="fever-exit-star" aria-hidden="true">★</span>
+    <span>FEVER ON</span>
+    <span class="fever-exit-sep" aria-hidden="true">·</span>
+    <span>退出</span>
+  </span>
+</button>
+
 <!-- Toast Feedback -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="groups.js?v=20261209c"></script>
-<script src="app.js?v=20261209c"></script>
+<script src="groups.js?v=20261210b"></script>
+<script src="app.js?v=20261210b"></script>
 </body>
 </html>
