@@ -6,6 +6,7 @@
 
   const { site, officialAdmins, categories, groups, updateLogs } = data;
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const compactHudQuery = window.matchMedia('(max-width: 720px), (pointer: coarse) and (max-height: 500px)');
   let activeViewTransition = null;
   let triggerConfettiBurst = null;
 
@@ -37,6 +38,7 @@
 
     searchInput: document.getElementById('searchInput'),
     searchClear: document.getElementById('searchClear'),
+    filterToggle: document.getElementById('filterToggle'),
     platformControl: document.getElementById('platformControl'),
     sortControl: document.getElementById('sortControl'),
     sortRandomBtn: document.getElementById('sortRandomBtn'),
@@ -527,6 +529,10 @@
   function renderDirectory(animateCards = true) {
     const list = getFilteredGroups();
     els.resultReadout.textContent = `显示 ${list.length} / ${groups.length} 个群`;
+    if (els.filterToggle) {
+      const count = Number(state.category !== 'all') + Number(state.platform !== 'all') + Number(state.sort !== 'random');
+      els.filterToggle.textContent = count ? `筛选 (${count})` : '筛选';
+    }
 
     if (list.length === 0) {
       els.cardGrid.innerHTML = '';
@@ -1026,7 +1032,27 @@
   }
 
   // ===== Event Bindings =====
+  function filterPanelOpen() {
+    return compactHudQuery.matches && els.filterToggle?.getAttribute('aria-expanded') === 'true';
+  }
+
+  function bindFilterPanel() {
+    if (!els.filterToggle) return;
+    els.filterToggle.addEventListener('click', () => {
+      els.filterToggle.setAttribute('aria-expanded', String(!filterPanelOpen()));
+    });
+    els.searchInput.addEventListener('focus', () => {
+      if (filterPanelOpen()) els.filterToggle.setAttribute('aria-expanded', 'false');
+    });
+    els.searchInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.isComposing && compactHudQuery.matches) {
+        els.searchInput.blur();
+      }
+    });
+  }
+
   function bindEvents() {
+    bindFilterPanel();
     els.searchInput.addEventListener('input', () => {
       cancelViewTransition(false);
       state.query = els.searchInput.value;
@@ -1132,6 +1158,10 @@
         closeAllModals();
       } else if (e.key === 'Tab' && modal) {
         keepTabInModal(e, modal);
+      } else if (e.key === 'Escape' && filterPanelOpen() && document.activeElement?.closest('.hud-nav')) {
+        e.preventDefault();
+        els.filterToggle.setAttribute('aria-expanded', 'false');
+        els.filterToggle.focus();
       }
     });
 
