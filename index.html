@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261209c">
+<link rel="stylesheet" href="styles.css?v=20261210a">
 </head>
 <body>
 
@@ -55,24 +55,28 @@
   <div class="stage-container">
     <!-- Integrated Floating Top Bar -->
     <div class="stage-topbar">
-      <a href="https://www.acabox.studsoc.hku.hk/" target="_blank" rel="noopener" class="brand-lockup" aria-label="前往 ACAHKU 官网">
+      <div class="brand-lockup">
         <div class="brand-logos">
-          <img src="assets/thumbs/soc-logo.webp" alt="ACAHKU 社团 Logo" class="brand-logo-soc" width="38" height="38" loading="eager">
+          <a href="https://www.acabox.studsoc.hku.hk/" target="_blank" rel="noopener" class="brand-home-link" aria-label="前往 ACAHKU 官网">
+            <img src="assets/thumbs/soc-logo.webp" alt="ACAHKU 社团 Logo" class="brand-logo-soc" width="38" height="38" loading="eager">
+          </a>
           <span class="brand-slash" aria-hidden="true">/</span>
-          <img src="assets/thumbs/jong-logo.webp" alt="ACAHKU 燦 Kirameki Logo" class="brand-logo-jong" width="44" height="44" loading="eager">
+          <button type="button" class="brand-jong-btn" id="jongSecretBtn" aria-label="燦 Kirameki 庄徽" title="燦 · Kirameki">
+            <img src="assets/thumbs/jong-logo.webp" alt="ACAHKU 燦 Kirameki Logo" class="brand-logo-jong" width="44" height="44" loading="eager">
+          </button>
         </div>
-        <div class="brand-text">
+        <a href="https://www.acabox.studsoc.hku.hk/" target="_blank" rel="noopener" class="brand-text" aria-label="前往 ACAHKU 官网">
           <span class="brand-name"><span class="brand-name-full">香港大学动漫联盟 · </span>ACAHKU</span>
           <span class="brand-sub">HKU ACG COMMUNITY</span>
-        </div>
-      </a>
+        </a>
+      </div>
 
       <div class="stage-actions">
         <button type="button" class="skew-btn skew-btn-white" id="updateLogTrigger" aria-haspopup="dialog" aria-controls="updateLogOverlay">
           <span class="unskew">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             <span>更新<span class="topbar-btn-label-full">日志</span></span>
-            <span class="skew-tag" id="topUpdateTag">12/09</span>
+            <span class="skew-tag" id="topUpdateTag">12/10</span>
           </span>
         </button>
         <a href="https://forms.gle/VQiFwsMTEMakTfrw9" target="_blank" rel="noopener" class="skew-btn skew-btn-yellow" id="topSubmitLink">
@@ -353,10 +357,30 @@
   </div>
 </div>
 
+<!-- Secret Kirameki Fever Cut-In & Exit Control -->
+<div class="fever-cutin" id="feverCutin" aria-hidden="true" hidden>
+  <div class="fever-speedlines"></div>
+  <div class="fever-cutin-bar">
+    <div class="fever-cutin-inner">
+      <span class="fever-cutin-tag">SECRET MODE UNLOCKED</span>
+      <strong class="fever-cutin-title">燦 · KIRAMEKI FEVER!!</strong>
+    </div>
+  </div>
+</div>
+
+<button type="button" class="fever-exit-btn" id="feverExitBtn" hidden aria-label="退出燦星夜 FEVER 模式">
+  <span class="unskew">
+    <span class="fever-exit-star" aria-hidden="true">★</span>
+    <span>FEVER ON</span>
+    <span class="fever-exit-sep" aria-hidden="true">·</span>
+    <span>退出</span>
+  </span>
+</button>
+
 <!-- Toast Feedback -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="groups.js?v=20261209c"></script>
-<script src="app.js?v=20261209c"></script>
+<script src="groups.js?v=20261210a"></script>
+<script src="app.js?v=20261210a"></script>
 </body>
 </html>

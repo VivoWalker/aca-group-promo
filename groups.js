@@ -5,8 +5,8 @@ window.ACA_DATA = {
     submitUrl: 'https://forms.gle/VQiFwsMTEMakTfrw9',
     posterThumb: 'assets/thumbs/official-poster.webp',
     posterFull: '素材/Wechat promotion poster.jpg',
-    lastUpdatedLabel: '2026.12.09',
-    lastUpdatedShort: '12/09'
+    lastUpdatedLabel: '2026.12.10',
+    lastUpdatedShort: '12/10'
   },
 
   officialAdmins: [
@@ -291,6 +291,11 @@ window.ACA_DATA = {
   ],
 
   updateLogs: [
+    {
+      time: '2026-12-10 00:15',
+      iso: '2026-12-10T00:15:00+08:00',
+      text: '上线四项二次元网页动效：原生 View Transitions 洗牌/详情变形过渡、「動 × 燦」斜切开幕帘与动态跑马灯、看板娘呼吸摆动与点击台词气泡/漫画拟声词，以及隐藏「燦 · 星夜 FEVER 模式」彩蛋（连点左上角 燦 庄徽 5 次或输入 Konami 指令触发）。'
+    },
     {
       time: '2026-12-09 15:25',
       iso: '2026-12-09T15:25:00+08:00',

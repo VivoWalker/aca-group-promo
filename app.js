@@ -7,6 +7,7 @@
   const { site, officialAdmins, categories, groups, updateLogs } = data;
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let vtBusy = false;
+  let triggerConfettiBurst = null;
 
   // ===== State =====
   const state = {
@@ -24,6 +25,9 @@
   // ===== DOM References =====
   const els = {
     introCurtain: document.getElementById('introCurtain'),
+    jongSecretBtn: document.getElementById('jongSecretBtn'),
+    feverCutin: document.getElementById('feverCutin'),
+    feverExitBtn: document.getElementById('feverExitBtn'),
     topUpdateTag: document.getElementById('topUpdateTag'),
     topSubmitLink: document.getElementById('topSubmitLink'),
     bannerSubmitLink: document.getElementById('bannerSubmitLink'),
@@ -1150,6 +1154,7 @@
     });
 
     const accentColors = ['#E01A22', '#2D2AC2', '#FFD036'];
+    const feverAccentColors = ['#FFC933', '#F3A6B8', '#4C46E5', '#E62020'];
     const particles = [];
     let rafId = null;
     let lastTime = 0;
@@ -1167,14 +1172,19 @@
     function spawnChibiBurst(originX, originY, preferredId) {
       if (reducedMotionQuery.matches) return;
 
+      const isFever = document.body.classList.contains('fever-mode');
+      const chibiCount = isFever ? 13 : 10;
+      const accentCount = isFever ? 10 : 7;
+      const palette = isFever ? feverAccentColors : accentColors;
+
       const maxParticles = 150;
-      const batchSize = 17;
+      const batchSize = chibiCount + accentCount;
       if (particles.length + batchSize > maxParticles) {
         particles.splice(0, particles.length + batchSize - maxParticles);
       }
 
-      // 10 tiny chibis popping up like confetti
-      for (let i = 0; i < 10; i++) {
+      // 10 tiny chibis popping up like confetti (13 in Fever mode)
+      for (let i = 0; i < chibiCount; i++) {
         const sprite = pickSprite(preferredId);
         if (!sprite) continue;
         const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.65;
@@ -1201,13 +1211,13 @@
         });
       }
 
-      // 7 crisp anime sparkle & ribbon accents
-      for (let i = 0; i < 7; i++) {
+      // 7 crisp anime sparkle & ribbon accents (10 in Fever mode)
+      for (let i = 0; i < accentCount; i++) {
         const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
         const speed = 6.0 + Math.random() * 7.5;
         particles.push({
           type: Math.random() < 0.45 ? 'sparkle' : 'ribbon',
-          color: accentColors[Math.floor(Math.random() * accentColors.length)],
+          color: palette[Math.floor(Math.random() * palette.length)],
           size: 6 + Math.random() * 4.5,
           x: originX + (Math.random() - 0.5) * 14,
           y: originY + (Math.random() - 0.5) * 8,
@@ -1228,6 +1238,8 @@
         rafId = requestAnimationFrame(tick);
       }
     }
+
+    triggerConfettiBurst = spawnChibiBurst;
 
     function drawSparkle(size, color) {
       ctx.beginPath();
@@ -1396,6 +1408,161 @@
     }, 800);
   }
 
+  // ===== Secret 燦 · Kirameki Fever Mode =====
+  function initKiramekiFever() {
+    let feverActive = false;
+    let cutinTimer = null;
+    let tapCount = 0;
+    let lastTapAt = 0;
+    let tapAnimTimer = null;
+
+    const konamiSeq = [
+      'ArrowUp',
+      'ArrowUp',
+      'ArrowDown',
+      'ArrowDown',
+      'ArrowLeft',
+      'ArrowRight',
+      'ArrowLeft',
+      'ArrowRight',
+      'b',
+      'a'
+    ];
+    let konamiIdx = 0;
+    let lastKeyAt = 0;
+
+    function setFeverMode(active, opts = {}) {
+      feverActive = Boolean(active);
+      document.body.classList.toggle('fever-mode', feverActive);
+      if (els.feverExitBtn) {
+        els.feverExitBtn.hidden = !feverActive;
+      }
+
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute('content', feverActive ? '#161542' : '#E01A22');
+      }
+
+      try {
+        if (feverActive) {
+          sessionStorage.setItem('acahku_fever_mode', '1');
+        } else {
+          sessionStorage.removeItem('acahku_fever_mode');
+        }
+      } catch (_) {}
+
+      if (cutinTimer) {
+        clearTimeout(cutinTimer);
+        cutinTimer = null;
+      }
+
+      if (els.feverCutin) {
+        if (feverActive && opts.cutin && !reducedMotionQuery.matches) {
+          els.feverCutin.classList.remove('is-playing');
+          els.feverCutin.hidden = false;
+          void els.feverCutin.offsetWidth;
+          els.feverCutin.classList.add('is-playing');
+          cutinTimer = setTimeout(() => {
+            els.feverCutin.classList.remove('is-playing');
+            els.feverCutin.hidden = true;
+            cutinTimer = null;
+          }, 950);
+        } else {
+          els.feverCutin.classList.remove('is-playing');
+          els.feverCutin.hidden = true;
+        }
+      }
+
+      if (feverActive && opts.cutin && triggerConfettiBurst) {
+        triggerConfettiBurst(window.innerWidth * 0.28, window.innerHeight * 0.42);
+        triggerConfettiBurst(window.innerWidth * 0.72, window.innerHeight * 0.42);
+      }
+
+      if (!opts.silent) {
+        showToast(feverActive ? '★ 燦 · KIRAMEKI FEVER 模式已开启！' : '已切换回 動 × 燦 日常模式');
+      }
+    }
+
+    if (els.jongSecretBtn) {
+      els.jongSecretBtn.addEventListener('click', () => {
+        els.jongSecretBtn.classList.add('is-tapped');
+        if (tapAnimTimer) clearTimeout(tapAnimTimer);
+        tapAnimTimer = setTimeout(() => {
+          els.jongSecretBtn.classList.remove('is-tapped');
+        }, 180);
+
+        const now = Date.now();
+        if (now - lastTapAt > 2500) {
+          tapCount = 0;
+        }
+        lastTapAt = now;
+        tapCount += 1;
+
+        if (!feverActive && (tapCount === 3 || tapCount === 4)) {
+          const rect = els.jongSecretBtn.getBoundingClientRect();
+          spawnComicSfx(rect.left + rect.width / 2, rect.bottom + 24, `★ ${tapCount}/5`, '#FFC933');
+        }
+
+        if (tapCount >= 5) {
+          tapCount = 0;
+          setFeverMode(!feverActive, { cutin: !feverActive });
+        }
+      });
+    }
+
+    if (els.feverExitBtn) {
+      els.feverExitBtn.addEventListener('click', () => {
+        setFeverMode(false, { cutin: false });
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const target = e.target;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      const now = Date.now();
+      if (now - lastKeyAt > 4000) {
+        konamiIdx = 0;
+      }
+      lastKeyAt = now;
+
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (key === konamiSeq[konamiIdx]) {
+        konamiIdx += 1;
+        if (konamiIdx === konamiSeq.length) {
+          konamiIdx = 0;
+          setFeverMode(!feverActive, { cutin: !feverActive });
+        }
+      } else {
+        konamiIdx = key === konamiSeq[0] ? 1 : 0;
+      }
+    });
+
+    const feverParam = new URLSearchParams(window.location.search).get('fever');
+    let storedFever = false;
+    try {
+      if (feverParam === '0') {
+        sessionStorage.removeItem('acahku_fever_mode');
+      } else {
+        storedFever = sessionStorage.getItem('acahku_fever_mode') === '1';
+      }
+    } catch (_) {
+      storedFever = false;
+    }
+
+    if (feverParam === '1' || (feverParam !== '0' && storedFever)) {
+      setFeverMode(true, { cutin: false, silent: true });
+    }
+  }
+
   // ===== Init =====
   function init() {
     shuffleGroups();
@@ -1407,6 +1574,7 @@
     bindEvents();
     initChibiConfetti();
     initIntroSlash();
+    initKiramekiFever();
     handleHashDeepLink();
     if (document.readyState === 'complete') {
       setTimeout(preloadOfficialQrs, 800);
