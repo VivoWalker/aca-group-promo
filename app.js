@@ -7,6 +7,7 @@
   const { site, officialAdmins, categories, groups, updateLogs } = data;
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const compactHudQuery = window.matchMedia('(max-width: 720px), (pointer: coarse) and (max-height: 500px)');
+  const coarsePointerQuery = window.matchMedia('(pointer: coarse)');
   let activeViewTransition = null;
   let triggerConfettiBurst = null;
 
@@ -103,7 +104,12 @@
 
   function canUseViewTransition() {
     return typeof document.startViewTransition === 'function' &&
-      motionAllowed() && els.introCurtain.hidden && els.feverCutin.hidden;
+      motionAllowed() && !coarsePointerQuery.matches && els.introCurtain.hidden && els.feverCutin.hidden;
+  }
+
+  function isTouchActivation(event) {
+    return event.pointerType === 'touch' ||
+      (!event.pointerType && event.detail > 0 && coarsePointerQuery.matches);
   }
 
   function cancelViewTransition(keepDirectoryUpdate = true) {
@@ -1049,6 +1055,11 @@
         els.searchInput.blur();
       }
     });
+    document.addEventListener('click', (event) => {
+      if (filterPanelOpen() && event.target instanceof Element && !event.target.closest('.hud-nav')) {
+        els.filterToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
   }
 
   function bindEvents() {
@@ -1083,7 +1094,7 @@
       if (nextSort !== 'random' && nextSort === state.sort) return;
       if (nextSort === 'random') {
         shuffleGroups();
-        if (motionAllowed()) {
+        if (motionAllowed() && !isTouchActivation(e)) {
           els.sortRandomBtn.classList.remove('is-shuffling');
           void els.sortRandomBtn.offsetWidth;
           els.sortRandomBtn.classList.add('is-shuffling');
@@ -1453,7 +1464,7 @@
     });
 
     document.addEventListener('click', (e) => {
-      if (!motionAllowed() || !(e.target instanceof Element)) return;
+      if (!motionAllowed() || isTouchActivation(e) || !(e.target instanceof Element)) return;
       const btn = e.target.closest('.skew-btn, .card-cta, .chibi-slot, .cat-tab, .hud-btn, .official-tab, .submit-chibis');
       if (!btn || btn.disabled) return;
 
@@ -1532,6 +1543,7 @@
   function initIntroSlash() {
     if (!els.introCurtain || !motionAllowed()) return;
     const forceIntro = new URLSearchParams(window.location.search).get('intro') === '1';
+    if (!forceIntro && coarsePointerQuery.matches) return;
     if (!forceIntro && window.location.hash.startsWith('#group=')) return;
 
     try {
