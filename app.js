@@ -252,84 +252,56 @@
   }
 
   function downloadImage(src, baseName) {
-    const cleanSrc = src.split('?')[0];
-    const ext = cleanSrc.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
-    const filename = `${baseName}.${ext}`;
-
-    showToast('正在准备二维码图片...');
-
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = function () {
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0);
-        const mime = ext === 'png' ? 'image/png' : 'image/jpeg';
-        canvas.toBlob(
-          function (blob) {
-            if (!blob) {
-              triggerDirectDownload(src, filename);
-              return;
-            }
-            const url = URL.createObjectURL(blob);
-            triggerDirectDownload(url, filename, () => URL.revokeObjectURL(url));
-          },
-          mime,
-          0.95
-        );
-      } catch (_) {
-        triggerDirectDownload(src, filename);
-      }
-    };
-    img.onerror = function () {
-      triggerDirectDownload(src, filename);
-    };
-    img.src = src;
-  }
-
-  function triggerDirectDownload(href, filename, cleanup) {
+    const path = new URL(src, document.baseURI).pathname;
+    const ext = path.match(/\.([a-z\d]+)$/i)?.[1] || 'jpg';
     const a = document.createElement('a');
-    a.href = href;
-    a.download = filename;
+    a.href = src;
+    a.download = `${baseName}.${ext}`;
+    a.target = '_blank';
+    a.rel = 'noopener';
     document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
-    if (cleanup) {
-      setTimeout(cleanup, 1000);
-    }
+    a.remove();
   }
 
-  function copyShareLink(groupId) {
+  async function copyShareLink(groupId) {
     const baseUrl = window.location.href.split('#')[0];
     const shareUrl = `${baseUrl}#group=${encodeURIComponent(groupId)}`;
 
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard
-        .writeText(shareUrl)
-        .then(() => showToast('已复制该群直达链接！'))
-        .catch(() => fallbackCopy(shareUrl));
-    } else {
-      fallbackCopy(shareUrl);
+    let copied = false;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        copied = true;
+      } catch (_) {
+        // Some embedded browsers require the selection-based fallback.
+      }
     }
+    if (!copied) copied = fallbackCopy(shareUrl);
+    showToast(copied ? '已复制该群直达链接！' : '复制失败，请手动复制地址栏链接');
   }
 
   function fallbackCopy(text) {
-    const input = document.createElement('input');
+    const previous = document.activeElement;
+    const input = document.createElement('textarea');
     input.value = text;
+    input.readOnly = true;
+    input.tabIndex = -1;
     input.style.position = 'fixed';
+    input.style.top = '0';
+    input.style.left = '0';
     input.style.opacity = '0';
-    document.body.appendChild(input);
-    input.select();
+    (getOpenModal() || document.body).appendChild(input);
     try {
-      document.execCommand('copy');
-      showToast('已复制该群直达链接！');
+      input.focus({ preventScroll: true });
+      input.select();
+      return document.execCommand('copy');
     } catch (_) {
-      showToast('复制失败，请手动复制地址栏链接');
+      return false;
+    } finally {
+      input.remove();
+      previous?.focus({ preventScroll: true });
     }
-    document.body.removeChild(input);
   }
 
   // ===== Render Hero Stats & Break-Out Chibi Stage =====
@@ -744,7 +716,7 @@
       .filter((element) => element.getClientRects().length);
     const first = controls[0];
     const last = controls[controls.length - 1];
-    if (!controls.includes(document.activeElement) || document.activeElement === (event.shiftKey ? first : last)) {
+    if (!overlay.contains(document.activeElement) || document.activeElement === (event.shiftKey ? first : last)) {
       event.preventDefault();
       (event.shiftKey ? last : first)?.focus();
     }
@@ -752,34 +724,50 @@
 
   const qrLoadTokens = { detail: 0, official: 0 };
 
-  function loadQrIntoFrame(frameEl, imgId, src, alt, slotKey) {
+  function loadQrIntoFrame(frameEl, imgId, src, alt, slotKey, size) {
     if (!frameEl) return;
     const token = ++qrLoadTokens[slotKey];
 
     frameEl.classList.remove('is-error');
     frameEl.classList.add('is-loading');
+    frameEl.setAttribute('aria-busy', 'true');
+
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'qr-retry';
+    retry.textContent = '图片加载失败，点击重试';
+    retry.hidden = true;
+    retry.onclick = () => {
+      frameEl.focus({ preventScroll: true });
+      const retryUrl = new URL(src, document.baseURI);
+      retryUrl.searchParams.set('retry', Date.now());
+      loadQrIntoFrame(frameEl, imgId, retryUrl.href, alt, slotKey, size);
+    };
 
     const freshImg = document.createElement('img');
     freshImg.id = imgId;
     freshImg.alt = alt;
     freshImg.decoding = 'async';
+    if (size) {
+      [freshImg.width, freshImg.height] = size;
+    }
 
-    freshImg.onload = () => {
-      if (qrLoadTokens[slotKey] !== token) return;
-      frameEl.classList.remove('is-loading', 'is-error');
-    };
-
-    freshImg.onerror = () => {
+    const finish = (failed) => {
       if (qrLoadTokens[slotKey] !== token) return;
       frameEl.classList.remove('is-loading');
-      frameEl.classList.add('is-error');
+      frameEl.classList.toggle('is-error', failed);
+      frameEl.removeAttribute('aria-busy');
+      retry.hidden = !failed;
+      if (failed && document.activeElement === frameEl) retry.focus({ preventScroll: true });
     };
+    freshImg.onload = () => finish(false);
+    freshImg.onerror = () => finish(true);
 
-    frameEl.replaceChildren(freshImg);
+    frameEl.replaceChildren(freshImg, retry);
     freshImg.src = src;
 
     if (freshImg.complete && freshImg.naturalWidth > 0) {
-      frameEl.classList.remove('is-loading', 'is-error');
+      finish(false);
     }
   }
 
@@ -940,7 +928,7 @@
       els.detailMeta.appendChild(dateMeta);
 
       // QR Image & Actions
-      loadQrIntoFrame(els.detailQrFrame, 'detailQrImg', group.qr, `${group.name} 入群二维码`, 'detail');
+      loadQrIntoFrame(els.detailQrFrame, 'detailQrImg', group.qr, `${group.name} 入群二维码`, 'detail', group.qrSize);
       els.detailQrTip.textContent =
         group.platform === 'QQ群'
           ? '使用手机 QQ 扫一扫上方二维码入群（移动端可保存图片后扫码）'
@@ -1002,13 +990,13 @@
 
     if (state.posterView) {
       els.officialQrBox.classList.add('poster-view');
-      loadQrIntoFrame(els.officialQrFrame, 'officialQrImg', site.posterThumb, 'ACAHKU 微信总群招新完整海报', 'official');
+      loadQrIntoFrame(els.officialQrFrame, 'officialQrImg', site.posterThumb, 'ACAHKU 微信总群招新完整海报', 'official', site.posterSize);
       els.officialAdminHandle.innerHTML = '完整招新海报 · 如在手机端长按不便，可选择上方群管切回<strong>单人二维码</strong>';
       els.officialPosterToggleLabel.textContent = '切回单人二维码';
       els.officialDownloadBtn.onclick = () => downloadImage(site.posterFull, 'ACAHKU_微信群招新海报');
     } else {
       els.officialQrBox.classList.remove('poster-view');
-      loadQrIntoFrame(els.officialQrFrame, 'officialQrImg', admin.qr, `群管 ${admin.name} 的微信二维码`, 'official');
+      loadQrIntoFrame(els.officialQrFrame, 'officialQrImg', admin.qr, `群管 ${admin.name} 的微信二维码`, 'official', admin.qrSize);
       els.officialAdminHandle.innerHTML = '';
       const prefix = document.createTextNode(`群管 ${admin.name} · 微信名：`);
       const handleStrong = document.createElement('strong');

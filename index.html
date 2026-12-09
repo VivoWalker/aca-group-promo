@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261210b">
+<link rel="stylesheet" href="styles.css?v=20261210c">
 </head>
 <body>
 
@@ -273,9 +273,7 @@
       </div>
 
       <div class="detail-qr-panel">
-        <div class="qr-frame">
-          <img id="detailQrImg" src="" alt="群二维码">
-        </div>
+        <div class="qr-frame" tabindex="-1" role="group" aria-label="入群二维码"></div>
         <p class="qr-scan-tip" id="detailQrTip"></p>
         <div class="qr-action-stack">
           <button type="button" class="skew-btn skew-btn-cobalt" id="detailDownloadBtn">
@@ -313,9 +311,7 @@
       <div class="official-tabs" id="officialTabs" role="group" aria-label="选择群管"></div>
 
       <div class="official-qr-box" id="officialQrBox">
-        <div class="qr-frame">
-          <img id="officialQrImg" src="" alt="群管微信二维码">
-        </div>
+        <div class="qr-frame" tabindex="-1" role="group" aria-label="官方总群入群图片"></div>
         <p class="official-admin-handle" id="officialAdminHandle"></p>
       </div>
 
@@ -380,7 +376,7 @@
 <!-- Toast Feedback -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="groups.js?v=20261210b"></script>
-<script src="app.js?v=20261210b"></script>
+<script src="groups.js?v=20261210c"></script>
+<script src="app.js?v=20261210c"></script>
 </body>
 </html>
