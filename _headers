@@ -1,0 +1,48 @@
+# Cloudflare Pages custom HTTP headers for ACAHKU Directory
+# https://developers.cloudflare.com/pages/configuration/headers/
+
+# Global response hygiene headers (no Cache-Control here to prevent comma-joining)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# HTML / CSS / JS: always revalidate via ETag so new groups and fixes appear immediately
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.css
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Pre-optimized WebP thumbnails, logos, chibis, and poster (7 days fresh + 1 day SWR)
+/assets/thumbs/*.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# QR codes & raster images (matched by extension so UTF-8 / percent-encoded folders both work)
+# Short freshness window so in-place replacement of expired WeChat QRs propagates quickly
+/*.jpg
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+
+/*.jpeg
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+
+/*.png
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+
+/*.JPG
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+
+/*.JPEG
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+
+/*.PNG
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+
+# Prevent search engines from indexing spreadsheets if deployed from repo root
+/*.xlsx
+  X-Robots-Tag: noindex, nofollow
