@@ -49,7 +49,7 @@
     detailTags: document.getElementById('detailTags'),
     detailDesc: document.getElementById('detailDesc'),
     detailMeta: document.getElementById('detailMeta'),
-    detailQrImg: document.getElementById('detailQrImg'),
+    detailQrFrame: document.querySelector('#detailOverlay .qr-frame'),
     detailQrTip: document.getElementById('detailQrTip'),
     detailDownloadBtn: document.getElementById('detailDownloadBtn'),
     detailCopyBtn: document.getElementById('detailCopyBtn'),
@@ -58,7 +58,7 @@
     officialClose: document.getElementById('officialClose'),
     officialTabs: document.getElementById('officialTabs'),
     officialQrBox: document.getElementById('officialQrBox'),
-    officialQrImg: document.getElementById('officialQrImg'),
+    officialQrFrame: document.querySelector('#officialQrBox .qr-frame'),
     officialAdminHandle: document.getElementById('officialAdminHandle'),
     officialDownloadBtn: document.getElementById('officialDownloadBtn'),
     officialPosterToggle: document.getElementById('officialPosterToggle'),
@@ -557,8 +557,43 @@
     document.body.style.overflow = anyModalOpen() ? 'hidden' : '';
   }
 
+  const qrLoadTokens = { detail: 0, official: 0 };
+
+  function loadQrIntoFrame(frameEl, imgId, src, alt, slotKey) {
+    if (!frameEl) return;
+    const token = ++qrLoadTokens[slotKey];
+
+    frameEl.classList.remove('is-error');
+    frameEl.classList.add('is-loading');
+
+    const freshImg = document.createElement('img');
+    freshImg.id = imgId;
+    freshImg.alt = alt;
+    freshImg.decoding = 'async';
+
+    freshImg.onload = () => {
+      if (qrLoadTokens[slotKey] !== token) return;
+      frameEl.classList.remove('is-loading', 'is-error');
+    };
+
+    freshImg.onerror = () => {
+      if (qrLoadTokens[slotKey] !== token) return;
+      frameEl.classList.remove('is-loading');
+      frameEl.classList.add('is-error');
+    };
+
+    frameEl.replaceChildren(freshImg);
+    freshImg.src = src;
+
+    if (freshImg.complete && freshImg.naturalWidth > 0) {
+      frameEl.classList.remove('is-loading', 'is-error');
+    }
+  }
+
   function closeAllModals(restoreFocus = true) {
     const hadDetail = !els.detailOverlay.hidden;
+    qrLoadTokens.detail += 1;
+    qrLoadTokens.official += 1;
     els.detailOverlay.hidden = true;
     els.officialOverlay.hidden = true;
     els.updateLogOverlay.hidden = true;
@@ -658,8 +693,7 @@
     els.detailMeta.appendChild(dateMeta);
 
     // QR Image & Actions
-    els.detailQrImg.src = group.qr;
-    els.detailQrImg.alt = `${group.name} 入群二维码`;
+    loadQrIntoFrame(els.detailQrFrame, 'detailQrImg', group.qr, `${group.name} 入群二维码`, 'detail');
     els.detailQrTip.textContent =
       group.platform === 'QQ群'
         ? '使用手机 QQ 扫一扫上方二维码入群（移动端可保存图片后扫码）'
@@ -727,15 +761,13 @@
 
     if (state.posterView) {
       els.officialQrBox.classList.add('poster-view');
-      els.officialQrImg.src = site.posterThumb;
-      els.officialQrImg.alt = 'ACAHKU 微信总群招新完整海报';
+      loadQrIntoFrame(els.officialQrFrame, 'officialQrImg', site.posterThumb, 'ACAHKU 微信总群招新完整海报', 'official');
       els.officialAdminHandle.innerHTML = '完整招新海报 · 如在手机端长按不便，可点上方切回<strong>单人二维码</strong>';
       els.officialPosterToggleLabel.textContent = '切回单人二维码';
       els.officialDownloadBtn.onclick = () => downloadImage(site.posterFull, 'ACAHKU_微信群招新海报');
     } else {
       els.officialQrBox.classList.remove('poster-view');
-      els.officialQrImg.src = admin.qr;
-      els.officialQrImg.alt = `群管 ${admin.name} 的微信二维码`;
+      loadQrIntoFrame(els.officialQrFrame, 'officialQrImg', admin.qr, `群管 ${admin.name} 的微信二维码`, 'official');
       els.officialAdminHandle.innerHTML = '';
       const prefix = document.createTextNode(`群管 ${admin.name} · 微信名：`);
       const handleStrong = document.createElement('strong');
@@ -1115,6 +1147,13 @@
     });
   }
 
+  function preloadOfficialQrs() {
+    officialAdmins.forEach((admin) => {
+      const im = new Image();
+      im.src = admin.qr;
+    });
+  }
+
   // ===== Init =====
   function init() {
     shuffleGroups();
@@ -1126,6 +1165,11 @@
     bindEvents();
     initChibiConfetti();
     handleHashDeepLink();
+    if (document.readyState === 'complete') {
+      setTimeout(preloadOfficialQrs, 800);
+    } else {
+      window.addEventListener('load', () => setTimeout(preloadOfficialQrs, 800), { once: true });
+    }
   }
 
   init();

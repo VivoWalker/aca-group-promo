@@ -1691,6 +1691,7 @@ a {
 }
 
 .qr-frame {
+  position: relative;
   background: #FFFFFF;
   border: 2px solid var(--ink);
   padding: 10px;
@@ -1698,9 +1699,58 @@ a {
   max-width: 248px;
 }
 
+.qr-frame.is-loading {
+  min-height: 224px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(110deg, #F3F8FF 25%, #E3F2FF 50%, #F3F8FF 75%);
+  background-size: 200% 100%;
+  animation: qrShimmer 1.1s linear infinite;
+}
+
+.qr-frame.is-loading::after {
+  content: '二维码加载中…';
+  position: absolute;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--cobalt);
+  letter-spacing: 0.04em;
+}
+
+.qr-frame.is-error {
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--coral-soft);
+}
+
+.qr-frame.is-error::after {
+  content: '二维码加载失败，请重试';
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--coral);
+}
+
+@keyframes qrShimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
 .qr-frame img {
   width: 100%;
   height: auto;
+  transition: opacity 0.16s ease;
+}
+
+.qr-frame.is-loading img,
+.qr-frame.is-error img {
+  opacity: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
 .qr-scan-tip {
