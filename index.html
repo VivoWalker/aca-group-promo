@@ -5,10 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>港大 ACG 同好群指南 · 香港大学动漫联盟 ACAHKU</title>
 <meta name="description" content="香港大学动漫联盟（ACAHKU）官方同好群目录：按兴趣圈层与关键词快速发现港大校内二游、番剧、轻小说、音游、偶像、板绘、COS 与跑团社群，支持扫码直达与官方总群引导。">
+<meta name="theme-color" content="#E01A22">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="港大 ACG 同好群指南 · 香港大学动漫联盟 ACAHKU">
+<meta property="og:description" content="香港大学动漫联盟（ACAHKU）官方同好群目录：按兴趣圈层与关键词快速发现港大校内二游、番剧、轻小说、音游、偶像、板绘、COS 与跑团社群，支持扫码直达与官方总群引导。">
+<meta property="og:image" content="assets/og-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=20261209c">
 </head>
 <body>
 
@@ -144,10 +152,10 @@
 <main class="main-content">
   <section class="card-grid" id="cardGrid" aria-label="群聊情报列表"></section>
 
-  <!-- Empty State with Break-Out Dora -->
+  <!-- Empty State with Break-Out Nozomi -->
   <section class="empty-state" id="emptyState" hidden>
-    <img src="assets/thumbs/mascot-dora.webp" alt="疑惑中的 Dora 看板娘" class="empty-mascot" width="144" height="167">
-    <h2 class="empty-title">咦？没找到匹配的同好群…</h2>
+    <img src="assets/thumbs/mascot-nozomi-sad.webp" alt="にょろーん 委屈中的 ACA 看板娘 Nozomi" class="empty-mascot" width="196" height="188" loading="lazy">
+    <h2 class="empty-title">にょろーん… 没找到匹配的同好群</h2>
     <p class="empty-desc">换个简称或作品名再搜一次，或者直接进官方总群问问看，也欢迎自己建群来这里宣群！</p>
     <div class="empty-actions">
       <button type="button" class="skew-btn skew-btn-cobalt" id="resetFiltersBtn"><span class="unskew">重置全部筛选</span></button>
@@ -160,8 +168,7 @@
   <section class="submit-stage" aria-label="群主投稿推广">
     <div class="submit-stage-left">
       <div class="submit-chibis" aria-hidden="true">
-        <img src="assets/thumbs/mascot-johanna.webp" alt="" width="88" height="95" loading="lazy">
-        <img src="assets/thumbs/mascot-weber.webp" alt="" width="88" height="100" loading="lazy">
+        <img src="assets/thumbs/mascot-nozomi-wota.webp" alt="挥舞荧光棒应援的 ACA 看板娘 Nozomi" width="136" height="138" loading="lazy">
       </div>
       <div class="submit-text">
         <span class="submit-kicker">RECRUITING CIRCLES // 欢迎港大各同好群主</span>
@@ -186,6 +193,12 @@
     <p class="footer-brand">香港大学动漫联盟 · ACAHKU</p>
     <div class="footer-links">
       <a href="https://www.acabox.studsoc.hku.hk/" target="_blank" rel="noopener">ACAHKU 官网</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://www.instagram.com/acahku/" target="_blank" rel="noopener">Instagram @acahku</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://www.facebook.com/acaboxhku/" target="_blank" rel="noopener">Facebook</a>
+      <span aria-hidden="true">/</span>
+      <a href="mailto:acabox@connect.hku.hk">官方邮箱</a>
       <span aria-hidden="true">/</span>
       <button type="button" class="footer-link-btn" id="footerUpdateTrigger">更新日志</button>
       <span aria-hidden="true">/</span>
@@ -307,7 +320,7 @@
 <!-- Toast Feedback -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="groups.js"></script>
-<script src="app.js"></script>
+<script src="groups.js?v=20261209c"></script>
+<script src="app.js?v=20261209c"></script>
 </body>
 </html>

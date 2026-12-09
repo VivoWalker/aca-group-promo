@@ -947,20 +947,25 @@
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    const sprites = officialAdmins.map((admin) => {
+    const spriteConfigs = [
+      ...officialAdmins.map((admin) => ({ id: admin.id, src: admin.avatar })),
+      { id: 'nozomi', src: 'assets/thumbs/mascot-nozomi-wota.webp' }
+    ];
+
+    const sprites = spriteConfigs.map((cfg) => {
       const img = new Image();
-      const entry = { id: admin.id, img, ready: false };
+      const entry = { id: cfg.id, img, ready: false };
       img.onload = () => {
         entry.ready = img.naturalWidth > 0;
       };
-      img.src = admin.avatar;
+      img.src = cfg.src;
       if (img.complete && img.naturalWidth > 0) {
         entry.ready = true;
       }
       return entry;
     });
 
-    const accentColors = ['#00A8EC', '#FFCE1F', '#FF4757'];
+    const accentColors = ['#E01A22', '#2D2AC2', '#FFD036'];
     const particles = [];
     let rafId = null;
     let lastTime = 0;
@@ -1055,7 +1060,7 @@
       ctx.fillStyle = color;
       ctx.fill();
       ctx.lineWidth = 1;
-      ctx.strokeStyle = '#121826';
+      ctx.strokeStyle = '#111114';
       ctx.stroke();
     }
 
@@ -1071,7 +1076,7 @@
       ctx.fillStyle = color;
       ctx.fill();
       ctx.lineWidth = 1;
-      ctx.strokeStyle = '#121826';
+      ctx.strokeStyle = '#111114';
       ctx.stroke();
     }
 

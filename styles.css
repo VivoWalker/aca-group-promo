@@ -1,34 +1,37 @@
 /* ==========================================================================
-   ACAHKU Circle Directory — Gakuen-sai / Youth Anime Game Special Site
+   ACAHKU Circle Directory — 動 × 燦 Kirameki Manga Special Site
    ========================================================================== */
 
 :root {
-  --bg-sky: #F3F8FF;
+  --bg-sky: #FAF8F4;
   --surface: #FFFFFF;
-  --surface-tint: #F8FBFF;
+  --surface-tint: #FCFBF8;
 
-  --cyan: #00A8EC;
-  --cyan-soft: #E3F6FF;
-  --cobalt: #1E40AF;
-  --cobalt-deep: #152B7A;
-  --yellow: #FFCE1F;
-  --yellow-soft: #FFF8D6;
-  --coral: #FF4757;
-  --coral-soft: #FFE8EB;
+  --cyan: #E01A22;
+  --cyan-soft: #FFEBEB;
+  --cobalt: #16161B;
+  --cobalt-deep: #111114;
+  --kirameki: #2D2AC2;
+  --kirameki-deep: #1E1B8A;
+  --kirameki-soft: #EEF0FF;
+  --yellow: #FFD036;
+  --yellow-soft: #FFF7D6;
+  --coral: #E01A22;
+  --coral-soft: #FFEBEB;
 
-  --ink: #121826;
-  --ink-body: #333C50;
-  --ink-muted: #5C6882;
-  --line-soft: #DCE7F5;
+  --ink: #111114;
+  --ink-body: #33333A;
+  --ink-muted: #666672;
+  --line-soft: #E5E1D8;
 
   --wechat: #00B55B;
   --qq: #0099FF;
 
-  --shadow-ink: 5px 5px 0 #121826;
-  --shadow-ink-sm: 3px 3px 0 #121826;
-  --shadow-cyan: 7px 7px 0 #00A8EC;
-  --shadow-coral: 7px 7px 0 #FF4757;
-  --shadow-modal: 8px 8px 0 #121826;
+  --shadow-ink: 5px 5px 0 #111114;
+  --shadow-ink-sm: 3px 3px 0 #111114;
+  --shadow-cyan: 7px 7px 0 #E01A22;
+  --shadow-coral: 7px 7px 0 #2D2AC2;
+  --shadow-modal: 8px 8px 0 #111114;
 
   --font-sans: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   --font-cond: 'Barlow Condensed', 'Noto Sans SC', sans-serif;
@@ -138,7 +141,7 @@ a {
 }
 
 .skew-btn-yellow:hover {
-  background: #FFD84A;
+  background: #FFDB5C;
   transform: skewX(-12deg) translate(-2px, -2px);
   box-shadow: 5px 5px 0 var(--ink);
 }
@@ -191,7 +194,7 @@ a {
    ========================================================================== */
 .stage-hero {
   position: relative;
-  background: linear-gradient(155deg, #E2F2FF 0%, #F4F9FF 54%, #FFFFFF 100%);
+  background: linear-gradient(155deg, #FFF4F4 0%, #FAF8F4 52%, #F1F2FF 100%);
   border-bottom: 3px solid var(--ink);
 }
 
@@ -222,7 +225,7 @@ a {
   right: 0;
   width: 50%;
   height: 100%;
-  background: linear-gradient(135deg, rgba(0, 168, 236, 0.14) 0%, rgba(30, 64, 175, 0.2) 100%);
+  background: linear-gradient(135deg, rgba(45, 42, 194, 0.14) 0%, rgba(45, 42, 194, 0.24) 100%);
   clip-path: polygon(22% 0, 100% 0, 100% 100%, 0% 100%);
 }
 
@@ -232,7 +235,7 @@ a {
   right: 0;
   width: 460px;
   height: 280px;
-  background-image: radial-gradient(rgba(0, 168, 236, 0.28) 1.5px, transparent 1.5px);
+  background-image: radial-gradient(rgba(224, 26, 34, 0.25) 1.5px, transparent 1.5px);
   background-size: 10px 10px;
   mask-image: radial-gradient(ellipse at top right, #000 15%, transparent 72%);
   -webkit-mask-image: radial-gradient(ellipse at top right, #000 15%, transparent 72%);
@@ -249,7 +252,7 @@ a {
   line-height: 0.85;
   letter-spacing: 0.02em;
   color: transparent;
-  -webkit-text-stroke: 2px rgba(30, 64, 175, 0.11);
+  -webkit-text-stroke: 2px rgba(17, 17, 20, 0.09);
   transform: skewX(-10deg);
   user-select: none;
 }
@@ -317,7 +320,7 @@ a {
   width: 38px;
   height: 38px;
   object-fit: contain;
-  filter: drop-shadow(1px 1px 0 #FFFFFF) drop-shadow(-1px -1px 0 #FFFFFF) drop-shadow(2px 2px 0 rgba(18, 24, 38, 0.2));
+  filter: drop-shadow(1px 1px 0 #FFFFFF) drop-shadow(-1px -1px 0 #FFFFFF) drop-shadow(2px 2px 0 rgba(17, 17, 20, 0.2));
   transition: transform 0.25s var(--ease-snap);
 }
 
@@ -325,7 +328,7 @@ a {
   width: 44px;
   height: 44px;
   object-fit: contain;
-  filter: drop-shadow(1px 1px 0 #FFFFFF) drop-shadow(-1px -1px 0 #FFFFFF) drop-shadow(2px 2px 0 rgba(18, 24, 38, 0.2));
+  filter: drop-shadow(1px 1px 0 #FFFFFF) drop-shadow(-1px -1px 0 #FFFFFF) drop-shadow(2px 2px 0 rgba(17, 17, 20, 0.2));
   transition: transform 0.25s var(--ease-snap);
 }
 
@@ -363,7 +366,7 @@ a {
   font-weight: 700;
   font-size: 12px;
   letter-spacing: 0.1em;
-  color: var(--cobalt);
+  color: var(--cyan);
   text-transform: uppercase;
 }
 
@@ -400,7 +403,7 @@ a {
 
 .eyebrow-accent {
   width: 10px;
-  background: var(--yellow);
+  background: var(--cyan);
   flex-shrink: 0;
 }
 
@@ -480,7 +483,7 @@ a {
   font-family: var(--font-cond);
   font-style: italic;
   font-size: 14px;
-  color: var(--cobalt);
+  color: var(--kirameki);
 }
 
 .stat-chip-coral strong {
@@ -507,7 +510,7 @@ a {
   border: 2px solid var(--ink);
   border-radius: 4px;
   padding: 8px 13px;
-  box-shadow: var(--shadow-ink-sm);
+  box-shadow: 4px 4px 0 var(--kirameki);
   max-width: 390px;
 }
 
@@ -533,7 +536,7 @@ a {
   font-weight: 800;
   font-size: 12px;
   letter-spacing: 0.06em;
-  color: var(--cobalt);
+  color: var(--kirameki);
   text-transform: uppercase;
 }
 
@@ -561,7 +564,7 @@ a {
   right: 4px;
   bottom: 12px;
   height: 46px;
-  background: linear-gradient(90deg, var(--cobalt) 0%, var(--cyan) 100%);
+  background: linear-gradient(90deg, var(--kirameki-deep) 0%, var(--kirameki) 70%, #4E46E5 100%);
   border: 2px solid var(--ink);
   transform: skewX(-12deg);
   box-shadow: 5px 5px 0 var(--yellow);
@@ -604,7 +607,7 @@ a {
     drop-shadow(-2px 0 0 #FFFFFF)
     drop-shadow(0 2px 0 #FFFFFF)
     drop-shadow(0 -2px 0 #FFFFFF)
-    drop-shadow(4px 5px 0 rgba(18, 24, 38, 0.28));
+    drop-shadow(4px 5px 0 rgba(17, 17, 20, 0.28));
   transition: transform 0.24s var(--ease-snap);
   transform-origin: bottom center;
 }
@@ -647,7 +650,7 @@ a {
 }
 
 .chibi-plate-arrow {
-  color: var(--cobalt);
+  color: var(--kirameki);
   font-size: 12px;
 }
 
@@ -658,7 +661,7 @@ a {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(250, 248, 244, 0.95);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 2px solid var(--ink);
@@ -726,9 +729,9 @@ a {
 }
 
 .cat-tab.active {
-  background: var(--cobalt);
+  background: var(--cyan);
   color: #FFFFFF;
-  box-shadow: 3px 3px 0 var(--cyan);
+  box-shadow: 3px 3px 0 var(--ink);
 }
 
 .cat-count {
@@ -738,8 +741,8 @@ a {
   font-size: 12.5px;
   padding: 0 6px;
   border-radius: 2px;
-  background: var(--cyan-soft);
-  color: var(--cobalt);
+  background: #F1EFEA;
+  color: var(--ink);
   line-height: 1.4;
 }
 
@@ -754,7 +757,7 @@ a {
   font-weight: 800;
   font-size: 14px;
   letter-spacing: 0.04em;
-  color: var(--cobalt);
+  color: var(--cyan);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -902,8 +905,8 @@ a {
 }
 
 .hud-btn.active[data-sort="random"] {
-  background: var(--cyan);
-  color: var(--ink);
+  background: var(--kirameki);
+  color: #FFFFFF;
   box-shadow: 3px 3px 0 var(--ink);
 }
 
@@ -1021,7 +1024,7 @@ a {
   font-weight: 800;
   font-size: 14px;
   letter-spacing: 0.06em;
-  color: #D7EAFF;
+  color: var(--yellow);
 }
 
 .obi-new {
@@ -1042,7 +1045,7 @@ a {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: var(--cyan-soft);
+  background: #F5F2EC;
   border-bottom: 2px solid var(--ink);
   overflow: hidden;
   flex-shrink: 0;
@@ -1066,8 +1069,8 @@ a {
   height: 100%;
   padding: 16px 18px;
   background:
-    radial-gradient(rgba(0, 168, 236, 0.24) 1.5px, transparent 1.5px) 0 0 / 10px 10px,
-    linear-gradient(135deg, #E3F6FF 0%, #FFFFFF 55%, #FFF8D6 100%);
+    radial-gradient(rgba(224, 26, 34, 0.2) 1.5px, transparent 1.5px) 0 0 / 10px 10px,
+    linear-gradient(135deg, #FFF2F2 0%, #FFFFFF 55%, #FFF7D6 100%);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -1081,7 +1084,7 @@ a {
   right: 0;
   width: 44%;
   height: 100%;
-  background: rgba(30, 64, 175, 0.08);
+  background: rgba(45, 42, 194, 0.08);
   clip-path: polygon(28% 0, 100% 0, 100% 100%, 0 100%);
 }
 
@@ -1095,7 +1098,7 @@ a {
   font-size: 64px;
   line-height: 0.9;
   color: transparent;
-  -webkit-text-stroke: 2px rgba(30, 64, 175, 0.25);
+  -webkit-text-stroke: 2px rgba(224, 26, 34, 0.22);
   transform: skewX(-10deg);
   user-select: none;
 }
@@ -1152,9 +1155,9 @@ a {
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  background: #E8F6FF;
-  border-left: 3px solid var(--cyan);
-  color: var(--cobalt-deep);
+  background: #F5F2EC;
+  border-left: 3px solid var(--ink);
+  color: var(--ink);
   font-size: 11.5px;
   font-weight: 700;
   transform: skewX(-12deg);
@@ -1207,7 +1210,7 @@ a {
   font-weight: 800;
   font-size: 12px;
   letter-spacing: 0.05em;
-  color: var(--cobalt);
+  color: var(--cyan);
   flex-shrink: 0;
 }
 
@@ -1227,7 +1230,7 @@ a {
   padding: 0 13px;
   border: 2px solid var(--ink);
   border-radius: 2px;
-  background: var(--cobalt);
+  background: var(--ink);
   color: #FFFFFF;
   transform: skewX(-12deg);
   box-shadow: 3px 3px 0 var(--ink);
@@ -1252,8 +1255,8 @@ a {
 
 .intel-card:hover .card-cta,
 .card-cta:hover {
-  background: var(--yellow);
-  color: var(--ink);
+  background: var(--cyan);
+  color: #FFFFFF;
 }
 
 /* ==========================================================================
@@ -1271,15 +1274,16 @@ a {
 }
 
 .empty-mascot {
-  width: 144px;
+  width: 196px;
+  max-width: 72%;
   height: auto;
-  margin: 0 auto 10px;
+  margin: 0 auto 12px;
   filter:
     drop-shadow(2px 0 0 #FFFFFF)
     drop-shadow(-2px 0 0 #FFFFFF)
     drop-shadow(0 2px 0 #FFFFFF)
     drop-shadow(0 -2px 0 #FFFFFF)
-    drop-shadow(4px 4px 0 rgba(18, 24, 38, 0.2));
+    drop-shadow(4px 4px 0 rgba(17, 17, 20, 0.2));
 }
 
 .empty-title {
@@ -1306,7 +1310,7 @@ a {
 .submit-stage {
   position: relative;
   margin-top: 48px;
-  background: linear-gradient(135deg, var(--cobalt) 0%, #1553B8 58%, var(--cyan) 100%);
+  background: linear-gradient(135deg, #111114 0%, #252278 65%, var(--kirameki) 100%);
   border: 2px solid var(--ink);
   border-radius: 3px;
   box-shadow: 6px 6px 0 var(--ink);
@@ -1329,12 +1333,12 @@ a {
   display: flex;
   align-items: flex-end;
   flex-shrink: 0;
-  margin-top: -42px;
-  margin-bottom: -10px;
+  margin-top: -54px;
+  margin-bottom: -14px;
 }
 
 .submit-chibis img {
-  width: 88px;
+  width: 136px;
   height: auto;
   object-fit: contain;
   filter:
@@ -1342,7 +1346,7 @@ a {
     drop-shadow(-2px 0 0 #FFFFFF)
     drop-shadow(0 2px 0 #FFFFFF)
     drop-shadow(0 -2px 0 #FFFFFF)
-    drop-shadow(3px 4px 0 rgba(18, 24, 38, 0.35));
+    drop-shadow(3px 4px 0 rgba(17, 17, 20, 0.35));
 }
 
 .submit-chibis img + img {
@@ -1369,7 +1373,7 @@ a {
 
 .submit-text p {
   font-size: 13.5px;
-  color: #E3F0FF;
+  color: #E6E8FF;
 }
 
 .submit-actions {
@@ -1400,11 +1404,13 @@ a {
 
 .footer-links {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  justify-content: center;
+  gap: 6px 12px;
   font-size: 13px;
   font-weight: 700;
-  color: var(--cobalt);
+  color: var(--ink);
   margin-bottom: 12px;
 }
 
@@ -1440,7 +1446,7 @@ a {
   height: 100vh;
   height: 100dvh;
   z-index: 1000;
-  background: rgba(18, 24, 38, 0.64);
+  background: rgba(17, 17, 20, 0.66);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -1548,7 +1554,7 @@ a {
 .detail-cover-wrap {
   grid-column: 1;
   grid-row: 1;
-  background: var(--cyan-soft);
+  background: #F5F2EC;
   border: 2px solid var(--ink);
   border-radius: 2px;
   overflow: hidden;
@@ -1618,7 +1624,7 @@ a {
   font-style: italic;
   font-weight: 800;
   font-size: 14px;
-  color: var(--cobalt);
+  color: var(--cyan);
 }
 
 .detail-new-pill {
@@ -1704,7 +1710,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(110deg, #F3F8FF 25%, #E3F2FF 50%, #F3F8FF 75%);
+  background: linear-gradient(110deg, #FAF8F4 25%, #EFECE4 50%, #FAF8F4 75%);
   background-size: 200% 100%;
   animation: qrShimmer 1.1s linear infinite;
 }
@@ -1714,7 +1720,7 @@ a {
   position: absolute;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--cobalt);
+  color: var(--ink-body);
   letter-spacing: 0.04em;
 }
 
@@ -1777,7 +1783,7 @@ a {
 /* Official Admin QR Modal */
 .official-modal {
   width: min(470px, 100%);
-  border-top: 5px solid var(--yellow);
+  border-top: 5px solid var(--kirameki);
 }
 
 .official-scroll {
@@ -1791,7 +1797,7 @@ a {
   font-weight: 800;
   font-size: 13px;
   letter-spacing: 0.08em;
-  color: var(--cobalt);
+  color: var(--kirameki);
   text-transform: uppercase;
 }
 
@@ -1835,11 +1841,11 @@ a {
 }
 
 .official-tab:hover {
-  background: var(--cyan-soft);
+  background: var(--kirameki-soft);
 }
 
 .official-tab.active {
-  background: var(--cobalt);
+  background: var(--kirameki);
   color: #FFFFFF;
   box-shadow: 3px 3px 0 var(--yellow);
 }
@@ -1877,7 +1883,7 @@ a {
   flex-direction: column;
   gap: 6px;
   padding: 11px 13px;
-  background: var(--cyan-soft);
+  background: var(--kirameki-soft);
   border: 1.5px solid var(--ink);
   margin-bottom: 14px;
   font-size: 12.5px;
@@ -1917,7 +1923,7 @@ a {
 /* Update Log Modal */
 .log-modal {
   width: min(640px, 100%);
-  border-top: 5px solid var(--cobalt);
+  border-top: 5px solid var(--cyan);
 }
 
 .log-scroll {
@@ -1953,7 +1959,7 @@ a {
   font-style: italic;
   font-weight: 700;
   font-size: 14px;
-  color: var(--cobalt);
+  color: var(--cyan);
   white-space: nowrap;
 }
 
@@ -2096,12 +2102,12 @@ a {
   }
 
   .submit-chibis {
-    margin-top: -46px;
-    margin-bottom: -4px;
+    margin-top: -50px;
+    margin-bottom: -6px;
   }
 
   .submit-chibis img {
-    width: 76px;
+    width: 108px;
   }
 
   .submit-actions,
