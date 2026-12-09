@@ -80,6 +80,8 @@
 
     toast: document.getElementById('toast')
   };
+  const modalOverlays = [els.detailOverlay, els.officialOverlay, els.updateLogOverlay];
+  const backgroundControls = document.querySelectorAll('.stage-hero, .hud-nav, .main-content, .page-footer, #feverExitBtn');
 
   function canUseViewTransition() {
     return typeof document.startViewTransition === 'function' &&
@@ -424,9 +426,7 @@
 
       const chip = document.createElement('button');
       chip.type = 'button';
-      chip.className = `cat-tab${state.category === cat.id ? ' active' : ''}`;
-      chip.setAttribute('role', 'tab');
-      chip.setAttribute('aria-selected', state.category === cat.id ? 'true' : 'false');
+      chip.className = 'cat-tab';
       chip.dataset.category = cat.id;
 
       const inner = document.createElement('span');
@@ -444,8 +444,16 @@
       chip.appendChild(inner);
       frag.appendChild(chip);
     });
-    els.categoryChips.innerHTML = '';
     els.categoryChips.appendChild(frag);
+    syncPressedButtons(els.categoryChips, 'category', state.category);
+  }
+
+  function syncPressedButtons(container, key, activeValue) {
+    container.querySelectorAll('button').forEach((button) => {
+      const pressed = button.dataset[key] === activeValue;
+      button.classList.toggle('active', pressed);
+      button.setAttribute('aria-pressed', String(pressed));
+    });
   }
 
   function renderUpdateLogs() {
@@ -670,16 +678,43 @@
   }
 
   // ===== Modal Helpers =====
-  function anyModalOpen() {
-    return (
-      !els.detailOverlay.hidden ||
-      !els.officialOverlay.hidden ||
-      !els.updateLogOverlay.hidden
-    );
+  function getOpenModal() {
+    return modalOverlays.find((overlay) => !overlay.hidden);
   }
 
-  function syncScrollLock() {
-    document.body.style.overflow = anyModalOpen() ? 'hidden' : '';
+  function syncModalState() {
+    const isOpen = Boolean(getOpenModal());
+    document.documentElement.classList.toggle('has-open-modal', isOpen);
+    backgroundControls.forEach((el) => { el.inert = isOpen; });
+  }
+
+  function showModal(overlay, closeButton, triggerEl) {
+    state.lastFocusedEl = triggerEl || state.lastFocusedEl || document.activeElement;
+    overlay.hidden = false;
+    overlay.querySelector('.modal-scroll').scrollTop = 0;
+    syncModalState();
+    closeButton.focus({ preventScroll: true });
+  }
+
+  function restoreModalFocus() {
+    const trigger = state.lastFocusedEl;
+    state.lastFocusedEl = null;
+    if (trigger !== document.body && trigger?.getClientRects().length) {
+      trigger.focus({ preventScroll: true });
+    } else {
+      els.searchInput.focus();
+    }
+  }
+
+  function keepTabInModal(event, overlay) {
+    const controls = [...overlay.querySelectorAll('button:not(:disabled), a[href], [tabindex="0"]')]
+      .filter((element) => element.getClientRects().length);
+    const first = controls[0];
+    const last = controls.at(-1);
+    if (!controls.includes(document.activeElement) || document.activeElement === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    }
   }
 
   const qrLoadTokens = { detail: 0, official: 0 };
@@ -715,29 +750,24 @@
     }
   }
 
-  function hideAllModals(restoreFocus) {
-    const hadDetail = !els.detailOverlay.hidden;
+  function hideAllModals(clearGroupHash = false) {
+    if (clearGroupHash && state.activeGroupId && window.location.hash.startsWith('#group=')) {
+      replaceGroupHash('');
+    }
     qrLoadTokens.detail += 1;
     qrLoadTokens.official += 1;
-    els.detailOverlay.hidden = true;
+    modalOverlays.forEach((overlay) => { overlay.hidden = true; });
     els.detailOverlay.classList.remove('no-enter-anim');
-    els.officialOverlay.hidden = true;
-    els.updateLogOverlay.hidden = true;
     state.activeGroupId = null;
+  }
 
-    if (hadDetail && window.location.hash.startsWith('#group=')) {
-      try {
-        history.replaceState(null, '', window.location.pathname + window.location.search);
-      } catch (_) {
-        window.location.hash = '';
-      }
-    }
-
-    syncScrollLock();
-
-    if (restoreFocus && state.lastFocusedEl && typeof state.lastFocusedEl.focus === 'function') {
-      state.lastFocusedEl.focus();
-      state.lastFocusedEl = null;
+  function replaceGroupHash(hash) {
+    if (window.location.hash === hash) return;
+    try {
+      const url = hash || window.location.pathname + window.location.search;
+      history.replaceState(history.state, '', url);
+    } catch (_) {
+      window.location.hash = hash;
     }
   }
 
@@ -770,20 +800,31 @@
     });
   }
 
-  function closeAllModals(restoreFocus = true) {
+  function closeAllModals({ fromHash = false } = {}) {
     const interrupted = cancelViewTransition();
-    if (!anyModalOpen()) return;
+    if (!getOpenModal()) return;
 
-    const cardCover = !interrupted && state.activeGroupId ? getCardCoverForMorph(state.activeGroupId) : null;
+    const closingHash = window.location.hash;
+    const shouldClearHash = !fromHash && state.activeGroupId && closingHash.startsWith('#group=');
+    const dismiss = () => {
+      hideAllModals();
+      if (shouldClearHash && window.location.hash === closingHash) replaceGroupHash('');
+      syncModalState();
+      restoreModalFocus();
+    };
+
+    const cardCover = !fromHash && !interrupted && state.activeGroupId
+      ? getCardCoverForMorph(state.activeGroupId)
+      : null;
     if (cardCover) {
       const detailRect = els.detailCoverWrap.getBoundingClientRect();
       const scrollRect = els.detailCoverWrap.parentElement.getBoundingClientRect();
       if (detailRect.top >= scrollRect.top && detailRect.bottom <= scrollRect.bottom) {
-        morphDetailCover(els.detailCoverWrap, cardCover, () => hideAllModals(restoreFocus));
+        morphDetailCover(els.detailCoverWrap, cardCover, dismiss);
         return;
       }
     }
-    hideAllModals(restoreFocus);
+    dismiss();
   }
 
   // ===== Group Detail + QR Modal =====
@@ -793,8 +834,7 @@
     const interrupted = cancelViewTransition();
 
     const populateDetail = (isMorphing = false) => {
-      hideAllModals(false);
-      state.lastFocusedEl = triggerEl || document.activeElement;
+      hideAllModals();
       state.activeGroupId = group.id;
 
       // Cover
@@ -804,8 +844,9 @@
         img.src = group.banner;
         img.alt = `${group.name} 头图`;
         img.addEventListener('error', () => {
-          img.remove();
-          els.detailCoverWrap.appendChild(buildZineCover(group));
+          if (img.parentElement === els.detailCoverWrap) {
+            img.replaceWith(buildZineCover(group));
+          }
         });
         els.detailCoverWrap.appendChild(img);
       } else {
@@ -876,26 +917,14 @@
       els.detailCopyBtn.onclick = () => copyShareLink(group.id);
 
       els.detailOverlay.classList.toggle('no-enter-anim', isMorphing);
-      els.detailOverlay.hidden = false;
-      const detailScroll = els.detailOverlay.querySelector('.modal-scroll');
-      if (detailScroll) detailScroll.scrollTop = 0;
-      syncScrollLock();
+      showModal(els.detailOverlay, els.detailClose, triggerEl);
 
       if (updateUrlHash) {
-        const nextHash = `#group=${encodeURIComponent(group.id)}`;
-        if (window.location.hash !== nextHash) {
-          try {
-            history.replaceState(null, '', nextHash);
-          } catch (_) {
-            window.location.hash = nextHash;
-          }
-        }
+        replaceGroupHash(`#group=${encodeURIComponent(group.id)}`);
       }
-
-      els.detailClose.focus();
     };
 
-    const sourceCover = useTransition && !interrupted && !anyModalOpen() ? getCardCoverForMorph(groupId) : null;
+    const sourceCover = useTransition && !interrupted && !getOpenModal() ? getCardCoverForMorph(groupId) : null;
     if (sourceCover) {
       morphDetailCover(sourceCover, els.detailCoverWrap, populateDetail, true);
     } else {
@@ -905,15 +934,11 @@
 
   // ===== Official Admin Modal =====
   function renderOfficialTabs() {
-    els.officialTabs.innerHTML = '';
     officialAdmins.forEach((admin) => {
-      const isActive = !state.posterView && state.activeAdminId === admin.id;
       const tab = document.createElement('button');
       tab.type = 'button';
-      tab.className = `official-tab${isActive ? ' active' : ''}`;
+      tab.className = 'official-tab';
       tab.dataset.adminId = admin.id;
-      tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
 
       const img = document.createElement('img');
       img.src = admin.avatar;
@@ -928,6 +953,7 @@
       tab.appendChild(span);
 
       tab.addEventListener('click', () => {
+        if (!state.posterView && state.activeAdminId === admin.id) return;
         state.activeAdminId = admin.id;
         state.posterView = false;
         syncOfficialModalContent();
@@ -938,13 +964,13 @@
   }
 
   function syncOfficialModalContent() {
-    renderOfficialTabs();
+    syncPressedButtons(els.officialTabs, 'adminId', state.posterView ? null : state.activeAdminId);
     const admin = officialAdmins.find((a) => a.id === state.activeAdminId) || officialAdmins[0];
 
     if (state.posterView) {
       els.officialQrBox.classList.add('poster-view');
       loadQrIntoFrame(els.officialQrFrame, 'officialQrImg', site.posterThumb, 'ACAHKU 微信总群招新完整海报', 'official');
-      els.officialAdminHandle.innerHTML = '完整招新海报 · 如在手机端长按不便，可点上方切回<strong>单人二维码</strong>';
+      els.officialAdminHandle.innerHTML = '完整招新海报 · 如在手机端长按不便，可选择上方群管切回<strong>单人二维码</strong>';
       els.officialPosterToggleLabel.textContent = '切回单人二维码';
       els.officialDownloadBtn.onclick = () => downloadImage(site.posterFull, 'ACAHKU_微信群招新海报');
     } else {
@@ -963,29 +989,19 @@
 
   function openOfficialModal(adminId, showPoster, triggerEl) {
     cancelViewTransition();
-    hideAllModals(false);
-    state.lastFocusedEl = triggerEl || document.activeElement;
+    hideAllModals(true);
     state.activeAdminId = adminId || officialAdmins[0].id;
     state.posterView = Boolean(showPoster);
 
     syncOfficialModalContent();
-    els.officialOverlay.hidden = false;
-    const officialScroll = els.officialOverlay.querySelector('.modal-scroll');
-    if (officialScroll) officialScroll.scrollTop = 0;
-    syncScrollLock();
-    els.officialClose.focus();
+    showModal(els.officialOverlay, els.officialClose, triggerEl);
   }
 
   // ===== Update Log Modal =====
   function openUpdateLogModal(triggerEl) {
     cancelViewTransition();
-    hideAllModals(false);
-    state.lastFocusedEl = triggerEl || document.activeElement;
-    els.updateLogOverlay.hidden = false;
-    const logScroll = els.updateLogOverlay.querySelector('.modal-scroll');
-    if (logScroll) logScroll.scrollTop = 0;
-    syncScrollLock();
-    els.updateLogClose.focus();
+    hideAllModals(true);
+    showModal(els.updateLogOverlay, els.updateLogClose, triggerEl);
   }
 
   // ===== Event Bindings =====
@@ -1007,11 +1023,9 @@
 
     els.platformControl.addEventListener('click', (e) => {
       const btn = e.target.closest('.hud-btn');
-      if (!btn) return;
+      if (!btn || state.platform === btn.dataset.platform) return;
       state.platform = btn.dataset.platform;
-      els.platformControl.querySelectorAll('.hud-btn').forEach((b) => {
-        b.classList.toggle('active', b === btn);
-      });
+      syncPressedButtons(els.platformControl, 'platform', state.platform);
       transitionDirectory();
     });
 
@@ -1019,6 +1033,7 @@
       const btn = e.target.closest('.hud-btn');
       if (!btn) return;
       const nextSort = btn.dataset.sort;
+      if (nextSort !== 'random' && nextSort === state.sort) return;
       if (nextSort === 'random') {
         shuffleGroups();
         els.sortRandomBtn.classList.remove('is-shuffling');
@@ -1026,21 +1041,15 @@
         els.sortRandomBtn.classList.add('is-shuffling');
       }
       state.sort = nextSort;
-      els.sortControl.querySelectorAll('.hud-btn').forEach((b) => {
-        b.classList.toggle('active', b === btn);
-      });
+      syncPressedButtons(els.sortControl, 'sort', state.sort);
       transitionDirectory();
     });
 
     els.categoryChips.addEventListener('click', (e) => {
       const chip = e.target.closest('.cat-tab');
-      if (!chip) return;
+      if (!chip || state.category === chip.dataset.category) return;
       state.category = chip.dataset.category;
-      els.categoryChips.querySelectorAll('.cat-tab').forEach((c) => {
-        const active = c === chip;
-        c.classList.toggle('active', active);
-        c.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
+      syncPressedButtons(els.categoryChips, 'category', state.category);
       transitionDirectory();
     });
 
@@ -1050,11 +1059,11 @@
       state.query = '';
       els.searchInput.value = '';
       els.searchClear.hidden = true;
-      els.platformControl.querySelectorAll('.hud-btn').forEach((b) => {
-        b.classList.toggle('active', b.dataset.platform === 'all');
-      });
-      renderCategoryChips();
+      syncPressedButtons(els.platformControl, 'platform', state.platform);
+      syncPressedButtons(els.categoryChips, 'category', state.category);
+      els.categoryChips.scrollLeft = 0;
       transitionDirectory();
+      els.searchInput.focus();
     });
 
     els.emptyOfficialBtn.addEventListener('click', () => {
@@ -1081,21 +1090,25 @@
     els.updateLogTrigger.addEventListener('click', () => openUpdateLogModal(els.updateLogTrigger));
     els.footerUpdateTrigger.addEventListener('click', () => openUpdateLogModal(els.footerUpdateTrigger));
 
-    els.detailClose.addEventListener('click', () => closeAllModals(true));
-    els.officialClose.addEventListener('click', () => closeAllModals(true));
-    els.updateLogClose.addEventListener('click', () => closeAllModals(true));
+    [els.detailClose, els.officialClose, els.updateLogClose].forEach((button) => {
+      button.addEventListener('click', () => closeAllModals());
+    });
 
-    [els.detailOverlay, els.officialOverlay, els.updateLogOverlay].forEach((overlay) => {
+    modalOverlays.forEach((overlay) => {
       overlay.addEventListener('click', (e) => {
         if (e.target === overlay) {
-          closeAllModals(true);
+          closeAllModals();
         }
       });
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && (anyModalOpen() || activeViewTransition?.opensDetail)) {
-        closeAllModals(true);
+      const modal = getOpenModal();
+      if (e.key === 'Escape' && (modal || activeViewTransition?.opensDetail)) {
+        e.preventDefault();
+        closeAllModals();
+      } else if (e.key === 'Tab' && modal) {
+        keepTabInModal(e, modal);
       }
     });
 
@@ -1104,14 +1117,18 @@
 
   function handleHashDeepLink() {
     const hash = window.location.hash;
-    if (hash && hash.startsWith('#group=')) {
-      const id = decodeURIComponent(hash.slice(7));
-      if (groups.some((g) => g.id === id)) {
-        openDetailModal(id, false, null, false);
+    let id;
+    if (hash.startsWith('#group=')) {
+      try {
+        id = decodeURIComponent(hash.slice(7));
+      } catch (_) {
+        // Malformed fragments should leave the directory usable.
       }
-    } else if (!els.detailOverlay.hidden) {
-      cancelViewTransition();
-      hideAllModals(false);
+    }
+    if (groups.some((group) => group.id === id)) {
+      if (state.activeGroupId !== id) openDetailModal(id, false, null, false);
+    } else if (!els.detailOverlay.hidden || activeViewTransition?.opensDetail) {
+      closeAllModals({ fromHash: true });
     }
   }
 
@@ -1605,7 +1622,10 @@
     shuffleGroups();
     renderHeroAndSiteInfo();
     renderOfficialStrip();
+    renderOfficialTabs();
     renderCategoryChips();
+    syncPressedButtons(els.platformControl, 'platform', state.platform);
+    syncPressedButtons(els.sortControl, 'sort', state.sort);
     renderUpdateLogs();
     renderDirectory();
     bindEvents();

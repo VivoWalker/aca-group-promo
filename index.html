@@ -148,7 +148,7 @@
 <nav class="hud-nav" aria-label="群聊搜索与筛选">
   <div class="hud-inner">
     <div class="hud-cat-row">
-      <div class="hud-cat-scroll" id="categoryChips" role="tablist" aria-label="兴趣圈层"></div>
+      <div class="hud-cat-scroll" id="categoryChips" role="group" aria-label="兴趣圈层"></div>
       <div class="result-readout" id="resultReadout" aria-live="polite"></div>
     </div>
 
@@ -310,7 +310,7 @@
     <div class="modal-scroll official-scroll">
       <h2 class="official-scroll-title" id="officialModalTitle">加入 ACAHKU 官方微信总群</h2>
 
-      <div class="official-tabs" id="officialTabs" role="tablist" aria-label="选择群管"></div>
+      <div class="official-tabs" id="officialTabs" role="group" aria-label="选择群管"></div>
 
       <div class="official-qr-box" id="officialQrBox">
         <div class="qr-frame">
@@ -351,7 +351,7 @@
       </button>
     </div>
 
-    <div class="modal-scroll log-scroll">
+    <div class="modal-scroll log-scroll" tabindex="0" role="region" aria-labelledby="updateLogTitle">
       <ol class="update-list" id="updateLogList"></ol>
     </div>
   </div>

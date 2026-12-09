@@ -49,7 +49,12 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
+}
+
+html.has-open-modal {
+  overflow: hidden;
 }
 
 body {
@@ -2089,6 +2094,10 @@ a {
   padding: 14px 22px 22px;
 }
 
+.log-scroll:focus-visible {
+  outline-offset: -3px;
+}
+
 .log-modal-title {
   font-size: 18px;
   font-weight: 900;
@@ -2234,7 +2243,11 @@ a {
   }
 
   .result-readout {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .hud-controls-right {
