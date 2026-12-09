@@ -4,6 +4,7 @@ window.ACA_DATA = {
     orgUrl: 'https://www.acabox.studsoc.hku.hk/',
     submitUrl: 'https://forms.gle/VQiFwsMTEMakTfrw9',
     posterThumb: 'assets/thumbs/official-poster.webp',
+    posterSize: [1080, 1528],
     posterFull: '素材/Wechat promotion poster.jpg',
     lastUpdatedLabel: '2026.12.10',
     lastUpdatedShort: '12/10'
@@ -15,21 +16,24 @@ window.ACA_DATA = {
       name: 'Weber',
       handle: 'Vivo Walker',
       avatar: 'assets/thumbs/mascot-weber.webp',
-      qr: '素材/QR_Weber.jpg'
+      qr: '素材/QR_Weber.jpg',
+      qrSize: [762, 1024]
     },
     {
       id: 'johanna',
       name: 'Johanna',
       handle: '🦒🦒🦒',
       avatar: 'assets/thumbs/mascot-johanna.webp',
-      qr: '素材/QR_Johanna.jpg'
+      qr: '素材/QR_Johanna.jpg',
+      qrSize: [777, 1024]
     },
     {
       id: 'dora',
       name: 'Dora',
       handle: 'meryl',
       avatar: 'assets/thumbs/mascot-dora.webp',
-      qr: '素材/QR_Dora.jpg'
+      qr: '素材/QR_Dora.jpg',
+      qrSize: [762, 1024]
     }
   ],
 
@@ -56,6 +60,7 @@ window.ACA_DATA = {
       banner: 'assets/thumbs/banner-rei.webp',
       bannerPos: '50% 30%',
       qr: '宣群资料/QRRei.jpg',
+      qrSize: [1284, 2283],
       addedAt: '2026-08-05',
       keywords: '百合 亚文化 番剧 轻小说 漫画 动漫 综合闲聊'
     },
@@ -72,6 +77,7 @@ window.ACA_DATA = {
       fallbackCode: 'ART',
       fallbackSub: 'ILLUSTRATION',
       qr: '宣群资料/QRkotomi.jpg',
+      qrSize: [888, 1131],
       addedAt: '2026-08-05',
       keywords: '板绘 绘画 画手 同人 二次元 创作'
     },
@@ -87,6 +93,7 @@ window.ACA_DATA = {
       banner: 'assets/thumbs/banner-bmug.webp',
       bannerPos: '50% 50%',
       qr: '宣群资料/QR小孙.jpg',
+      qrSize: [1284, 2283],
       addedAt: '2026-08-05',
       keywords: '音游 街机 移动端 皆传 出勤 音乐游戏 舞萌 maimai 中二 音击'
     },
@@ -102,6 +109,7 @@ window.ACA_DATA = {
       banner: 'assets/thumbs/banner-trpg.webp',
       bannerPos: '50% 45%',
       qr: '宣群资料/QR王浩711.jpg?v=2',
+      qrSize: [820, 1233],
       addedAt: '2026-08-05',
       keywords: '跑团 TRPG COC DND 黑暗世界 KP 桌游 网团'
     },
@@ -117,6 +125,7 @@ window.ACA_DATA = {
       banner: 'assets/thumbs/banner-llbg.webp',
       bannerPos: '50% 42%',
       qr: '宣群资料/QRAoi_.jpg?v=2',
+      qrSize: [888, 1131],
       addedAt: '2026-08-05',
       keywords: 'LoveLive BangDream 邦邦 拉拉 学园偶像 乐队 梦限大 番剧 mygo mujica'
     },
@@ -132,6 +141,7 @@ window.ACA_DATA = {
       banner: 'assets/thumbs/banner-pacific.webp',
       bannerPos: '50% 50%',
       qr: '宣群资料/QR🔨.jpg',
+      qrSize: [1325, 1325],
       addedAt: '2026-08-05',
       keywords: '板绘 绘画 接龙 茶绘 合绘 oc 扩列 摸鱼'
     },
@@ -147,6 +157,7 @@ window.ACA_DATA = {
       banner: 'assets/thumbs/banner-genshin.webp',
       bannerPos: '50% 45%',
       qr: '宣群资料/QR手不释卷真君.jpg',
+      qrSize: [950, 1300],
       addedAt: '2026-08-05',
       keywords: '原神 米游 二游 崩铁 绝区零 同人 cos'
     },
@@ -162,6 +173,7 @@ window.ACA_DATA = {
       banner: 'assets/thumbs/banner-imas.webp',
       bannerPos: '50% 50%',
       qr: '宣群资料/QRim@s.jpg?v=2',
+      qrSize: [888, 1128],
       addedAt: '2026-08-12',
       keywords: 'imas iM@S 偶像大师 二偶 制作人 P 学偶 sc ml cg'
     },
@@ -177,6 +189,7 @@ window.ACA_DATA = {
       banner: 'assets/thumbs/banner-rhythm-wx.webp',
       bannerPos: '50% 50%',
       qr: '宣群资料/QR音游群.jpg?v=2',
+      qrSize: [888, 1128],
       addedAt: '2026-08-12',
       keywords: '音游 音乐游戏 Phigros Project SEKAI pjsk Arcaea Holodori 舞萌 maimai 中二 chunithm 音击 sdvx'
     },
@@ -192,6 +205,7 @@ window.ACA_DATA = {
       banner: 'assets/thumbs/banner-arknights.webp',
       bannerPos: '50% 35%',
       qr: '宣群资料/QRken.jpg?v=2',
+      qrSize: [820, 1214],
       addedAt: '2026-08-16',
       keywords: '明日方舟 方舟 鹰角 终末地 二游 galgame 二创 聚餐'
     },
@@ -207,6 +221,7 @@ window.ACA_DATA = {
       banner: 'assets/thumbs/banner-xingyu.webp',
       bannerPos: '50% 45%',
       qr: '宣群资料/QRNigori.jpg',
+      qrSize: [888, 1131],
       addedAt: '2026-09-07',
       keywords: '轻小说 漫画 文学 轻文学'
     },
@@ -222,6 +237,7 @@ window.ACA_DATA = {
       banner: 'assets/thumbs/banner-anime.webp',
       bannerPos: '50% 25%',
       qr: '宣群资料/QR🦒🦒🦒.jpg',
+      qrSize: [825, 1086],
       addedAt: '2026-09-07',
       keywords: '动画 动漫 番剧 漫画 新番 老番 命运石之门 Steins;Gate'
     },
@@ -237,6 +253,7 @@ window.ACA_DATA = {
       banner: 'assets/thumbs/banner-cosplay.webp',
       bannerPos: '50% 35%',
       qr: '宣群资料/QRCOS群.jpg',
+      qrSize: [888, 1131],
       addedAt: '2026-09-07',
       keywords: 'COS Cosplay 摄影 拍照 扩列 互勉 团建 更衣人偶'
     },
@@ -252,6 +269,7 @@ window.ACA_DATA = {
       banner: 'assets/thumbs/banner-stronghold.webp',
       bannerPos: '50% 45%',
       qr: '宣群资料/QR重振卫戍协议荣光.jpg',
+      qrSize: [888, 1131],
       addedAt: '2026-09-07',
       isNew: true,
       keywords: '明日方舟 方舟 卫戍协议 二游'
@@ -268,6 +286,7 @@ window.ACA_DATA = {
       banner: 'assets/thumbs/banner-wuwa.webp',
       bannerPos: '50% 35%',
       qr: '宣群资料/QR乔.jpg',
+      qrSize: [888, 1131],
       addedAt: '2026-09-09',
       isNew: true,
       keywords: '鸣潮 wuwa 二游 潮批 库洛'
@@ -284,6 +303,7 @@ window.ACA_DATA = {
       banner: 'assets/thumbs/banner-karaoke.webp',
       bannerPos: '50% 22%',
       qr: '宣群资料/QR星星的猹.png',
+      qrSize: [844, 1219],
       addedAt: '2026-09-29',
       isNew: true,
       keywords: 'J-Pop Anisong K聚 K歌 唱歌 日语歌 约K ヨルシカ Yorushika BanG Dream 邦邦 高木'

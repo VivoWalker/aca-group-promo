@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261210b">
+<link rel="stylesheet" href="styles.css?v=20261210c">
 </head>
 <body>
 
@@ -65,7 +65,7 @@
             <img src="assets/thumbs/jong-logo.webp" alt="ACAHKU 燦 Kirameki Logo" class="brand-logo-jong" width="44" height="44" loading="eager">
           </button>
         </div>
-        <a href="https://www.acabox.studsoc.hku.hk/" target="_blank" rel="noopener" class="brand-text" aria-label="前往 ACAHKU 官网">
+        <a href="https://www.acabox.studsoc.hku.hk/" target="_blank" rel="noopener" class="brand-text">
           <span class="brand-name"><span class="brand-name-full">香港大学动漫联盟 · </span>ACAHKU</span>
           <span class="brand-sub">HKU ACG COMMUNITY</span>
         </a>
@@ -148,7 +148,7 @@
 <nav class="hud-nav" aria-label="群聊搜索与筛选">
   <div class="hud-inner">
     <div class="hud-cat-row">
-      <div class="hud-cat-scroll" id="categoryChips" role="tablist" aria-label="兴趣圈层"></div>
+      <div class="hud-cat-scroll" id="categoryChips" role="group" aria-label="兴趣圈层"></div>
       <div class="result-readout" id="resultReadout" aria-live="polite"></div>
     </div>
 
@@ -273,9 +273,7 @@
       </div>
 
       <div class="detail-qr-panel">
-        <div class="qr-frame">
-          <img id="detailQrImg" src="" alt="群二维码">
-        </div>
+        <div class="qr-frame" tabindex="-1" role="group" aria-label="入群二维码"></div>
         <p class="qr-scan-tip" id="detailQrTip"></p>
         <div class="qr-action-stack">
           <button type="button" class="skew-btn skew-btn-cobalt" id="detailDownloadBtn">
@@ -310,12 +308,10 @@
     <div class="modal-scroll official-scroll">
       <h2 class="official-scroll-title" id="officialModalTitle">加入 ACAHKU 官方微信总群</h2>
 
-      <div class="official-tabs" id="officialTabs" role="tablist" aria-label="选择群管"></div>
+      <div class="official-tabs" id="officialTabs" role="group" aria-label="选择群管"></div>
 
       <div class="official-qr-box" id="officialQrBox">
-        <div class="qr-frame">
-          <img id="officialQrImg" src="" alt="群管微信二维码">
-        </div>
+        <div class="qr-frame" tabindex="-1" role="group" aria-label="官方总群入群图片"></div>
         <p class="official-admin-handle" id="officialAdminHandle"></p>
       </div>
 
@@ -351,7 +347,7 @@
       </button>
     </div>
 
-    <div class="modal-scroll log-scroll">
+    <div class="modal-scroll log-scroll" tabindex="0" role="region" aria-labelledby="updateLogTitle">
       <ol class="update-list" id="updateLogList"></ol>
     </div>
   </div>
@@ -368,7 +364,7 @@
   </div>
 </div>
 
-<button type="button" class="fever-exit-btn" id="feverExitBtn" hidden aria-label="退出燦星夜 FEVER 模式">
+<button type="button" class="fever-exit-btn" id="feverExitBtn" hidden aria-label="FEVER ON 退出燦星夜模式">
   <span class="unskew">
     <span class="fever-exit-star" aria-hidden="true">★</span>
     <span>FEVER ON</span>
@@ -380,7 +376,7 @@
 <!-- Toast Feedback -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="groups.js?v=20261210b"></script>
-<script src="app.js?v=20261210b"></script>
+<script src="groups.js?v=20261210c"></script>
+<script src="app.js?v=20261210c"></script>
 </body>
 </html>

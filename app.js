@@ -6,7 +6,7 @@
 
   const { site, officialAdmins, categories, groups, updateLogs } = data;
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let vtBusy = false;
+  let activeViewTransition = null;
   let triggerConfettiBurst = null;
 
   // ===== State =====
@@ -50,7 +50,6 @@
     submitNozomiBtn: document.getElementById('submitNozomiBtn'),
 
     detailOverlay: document.getElementById('detailOverlay'),
-    detailModal: document.getElementById('detailModal'),
     detailClose: document.getElementById('detailClose'),
     detailCoverWrap: document.getElementById('detailCoverWrap'),
     detailBadges: document.getElementById('detailBadges'),
@@ -81,35 +80,91 @@
 
     toast: document.getElementById('toast')
   };
+  const modalOverlays = [els.detailOverlay, els.officialOverlay, els.updateLogOverlay];
+  const backgroundControls = document.querySelectorAll('.stage-hero, .hud-nav, .main-content, .page-footer, #feverExitBtn');
 
-  function canUseViewTransition() {
-    return typeof document.startViewTransition === 'function' && !reducedMotionQuery.matches;
+  function motionAllowed() {
+    return !reducedMotionQuery.matches && !document.hidden;
   }
 
-  function runViewTransition(domUpdateFn, onFinally) {
-    if (!canUseViewTransition() || vtBusy) {
-      domUpdateFn();
-      if (typeof onFinally === 'function') onFinally();
+  function onMotionInterrupted(callback) {
+    const stop = () => {
+      if (!motionAllowed()) callback();
+    };
+    if (reducedMotionQuery.addEventListener) {
+      reducedMotionQuery.addEventListener('change', stop);
+    } else {
+      reducedMotionQuery.addListener(stop);
+    }
+    document.addEventListener('visibilitychange', stop);
+  }
+
+  function canUseViewTransition() {
+    return typeof document.startViewTransition === 'function' &&
+      motionAllowed() && els.introCurtain.hidden && els.feverCutin.hidden;
+  }
+
+  function cancelViewTransition(keepDirectoryUpdate = true) {
+    if (!activeViewTransition) return false;
+    const { transition, finish, completeDirectoryUpdate } = activeViewTransition;
+    transition.skipTransition();
+    finish();
+    if (keepDirectoryUpdate) completeDirectoryUpdate?.();
+    return true;
+  }
+
+  function runViewTransition(update, { prepare, afterUpdate, cleanup, opensDetail = false, isDirectory = false }) {
+    const interrupted = cancelViewTransition(!isDirectory);
+    if (interrupted || !canUseViewTransition()) {
+      update(false);
       return;
     }
-    vtBusy = true;
-    let vt;
+
+    prepare();
+    let updated = false;
+    function applyUpdate(animated) {
+      if (updated) return;
+      updated = true;
+      update(animated);
+    }
+
+    const job = {
+      opensDetail,
+      completeDirectoryUpdate: isDirectory ? () => applyUpdate(false) : null,
+      finish() {
+        if (activeViewTransition !== job) return;
+        activeViewTransition = null;
+        cleanup();
+      }
+    };
+    activeViewTransition = job;
+
     try {
-      vt = document.startViewTransition(() => {
-        domUpdateFn();
+      job.transition = document.startViewTransition(() => {
+        // A skipped transition still calls its update callback later.
+        if (activeViewTransition !== job) return;
+        applyUpdate(true);
+        afterUpdate?.();
       });
     } catch (_) {
-      vtBusy = false;
-      domUpdateFn();
-      if (typeof onFinally === 'function') onFinally();
+      job.finish();
+      applyUpdate(false);
       return;
     }
-    Promise.resolve(vt.finished)
-      .catch(() => {})
-      .finally(() => {
-        vtBusy = false;
-        if (typeof onFinally === 'function') onFinally();
-      });
+    job.transition.ready.catch(() => {});
+    job.transition.finished.then(job.finish, (error) => {
+      job.finish();
+      console.error(error);
+    });
+  }
+
+  function transitionDirectory() {
+    const root = document.documentElement;
+    runViewTransition(() => renderDirectory(false), {
+      isDirectory: true,
+      prepare: () => root.classList.add('is-transitioning-directory'),
+      cleanup: () => root.classList.remove('is-transitioning-directory')
+    });
   }
 
   // ===== Inline SVG Helpers =====
@@ -197,84 +252,56 @@
   }
 
   function downloadImage(src, baseName) {
-    const cleanSrc = src.split('?')[0];
-    const ext = cleanSrc.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
-    const filename = `${baseName}.${ext}`;
-
-    showToast('正在准备二维码图片...');
-
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = function () {
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0);
-        const mime = ext === 'png' ? 'image/png' : 'image/jpeg';
-        canvas.toBlob(
-          function (blob) {
-            if (!blob) {
-              triggerDirectDownload(src, filename);
-              return;
-            }
-            const url = URL.createObjectURL(blob);
-            triggerDirectDownload(url, filename, () => URL.revokeObjectURL(url));
-          },
-          mime,
-          0.95
-        );
-      } catch (_) {
-        triggerDirectDownload(src, filename);
-      }
-    };
-    img.onerror = function () {
-      triggerDirectDownload(src, filename);
-    };
-    img.src = src;
-  }
-
-  function triggerDirectDownload(href, filename, cleanup) {
+    const path = new URL(src, document.baseURI).pathname;
+    const ext = path.match(/\.([a-z\d]+)$/i)?.[1] || 'jpg';
     const a = document.createElement('a');
-    a.href = href;
-    a.download = filename;
+    a.href = src;
+    a.download = `${baseName}.${ext}`;
+    a.target = '_blank';
+    a.rel = 'noopener';
     document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
-    if (cleanup) {
-      setTimeout(cleanup, 1000);
-    }
+    a.remove();
   }
 
-  function copyShareLink(groupId) {
+  async function copyShareLink(groupId) {
     const baseUrl = window.location.href.split('#')[0];
     const shareUrl = `${baseUrl}#group=${encodeURIComponent(groupId)}`;
 
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard
-        .writeText(shareUrl)
-        .then(() => showToast('已复制该群直达链接！'))
-        .catch(() => fallbackCopy(shareUrl));
-    } else {
-      fallbackCopy(shareUrl);
+    let copied = false;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        copied = true;
+      } catch (_) {
+        // Some embedded browsers require the selection-based fallback.
+      }
     }
+    if (!copied) copied = fallbackCopy(shareUrl);
+    showToast(copied ? '已复制该群直达链接！' : '复制失败，请手动复制地址栏链接');
   }
 
   function fallbackCopy(text) {
-    const input = document.createElement('input');
+    const previous = document.activeElement;
+    const input = document.createElement('textarea');
     input.value = text;
+    input.readOnly = true;
+    input.tabIndex = -1;
     input.style.position = 'fixed';
+    input.style.top = '0';
+    input.style.left = '0';
     input.style.opacity = '0';
-    document.body.appendChild(input);
-    input.select();
+    (getOpenModal() || document.body).appendChild(input);
     try {
-      document.execCommand('copy');
-      showToast('已复制该群直达链接！');
+      input.focus({ preventScroll: true });
+      input.select();
+      return document.execCommand('copy');
     } catch (_) {
-      showToast('复制失败，请手动复制地址栏链接');
+      return false;
+    } finally {
+      input.remove();
+      previous?.focus({ preventScroll: true });
     }
-    document.body.removeChild(input);
   }
 
   // ===== Render Hero Stats & Break-Out Chibi Stage =====
@@ -330,6 +357,31 @@
     if (bubble) bubble.classList.remove('is-visible');
   }
 
+  function bindMascotQuip(slot, adminId) {
+    const bubble = slot.querySelector('.mascot-quip');
+    let pointerOver = false;
+
+    const reveal = () => {
+      if (!bubble.classList.contains('is-visible')) showMascotQuip(slot, adminId);
+    };
+    slot.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'touch') return;
+      pointerOver = true;
+      reveal();
+    });
+    slot.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'touch') return;
+      pointerOver = false;
+      if (!slot.matches(':focus-visible')) hideMascotQuip(slot);
+    });
+    slot.addEventListener('focus', () => {
+      if (slot.matches(':focus-visible')) reveal();
+    });
+    slot.addEventListener('blur', () => {
+      if (!pointerOver) hideMascotQuip(slot);
+    });
+  }
+
   function renderOfficialStrip() {
     const frag = document.createDocumentFragment();
     officialAdmins.forEach((admin) => {
@@ -367,10 +419,7 @@
       btn.appendChild(img);
       btn.appendChild(plate);
 
-      btn.addEventListener('mouseenter', () => showMascotQuip(btn, admin.id, 0));
-      btn.addEventListener('focus', () => showMascotQuip(btn, admin.id, 0));
-      btn.addEventListener('mouseleave', () => hideMascotQuip(btn));
-      btn.addEventListener('blur', () => hideMascotQuip(btn));
+      bindMascotQuip(btn, admin.id);
       btn.addEventListener('click', () => openOfficialModal(admin.id, false, btn));
       frag.appendChild(btn);
     });
@@ -387,9 +436,7 @@
 
       const chip = document.createElement('button');
       chip.type = 'button';
-      chip.className = `cat-tab${state.category === cat.id ? ' active' : ''}`;
-      chip.setAttribute('role', 'tab');
-      chip.setAttribute('aria-selected', state.category === cat.id ? 'true' : 'false');
+      chip.className = 'cat-tab';
       chip.dataset.category = cat.id;
 
       const inner = document.createElement('span');
@@ -407,8 +454,16 @@
       chip.appendChild(inner);
       frag.appendChild(chip);
     });
-    els.categoryChips.innerHTML = '';
     els.categoryChips.appendChild(frag);
+    syncPressedButtons(els.categoryChips, 'category', state.category);
+  }
+
+  function syncPressedButtons(container, key, activeValue) {
+    container.querySelectorAll('button').forEach((button) => {
+      const pressed = button.dataset[key] === activeValue;
+      button.classList.toggle('active', pressed);
+      button.setAttribute('aria-pressed', String(pressed));
+    });
   }
 
   function renderUpdateLogs() {
@@ -488,7 +543,7 @@
       const card = document.createElement('article');
       card.className = `intel-card${group.isNew ? ' is-new' : ''}${animateCards ? '' : ' no-enter-anim'}`;
       card.dataset.groupId = group.id;
-      card.style.viewTransitionName = `group-card-${group.id}`;
+      card.style.setProperty('--card-transition-name', `group-card-${group.id}`);
       if (animateCards) {
         card.style.animationDelay = `${Math.min(idx * 25, 220)}ms`;
       }
@@ -609,11 +664,6 @@
       ctaInner.appendChild(ctaSpan);
       cta.appendChild(ctaInner);
 
-      cta.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openDetailModal(group.id, true, cta);
-      });
-
       card.addEventListener('click', () => {
         openDetailModal(group.id, true, cta);
       });
@@ -633,116 +683,179 @@
   }
 
   // ===== Modal Helpers =====
-  function anyModalOpen() {
-    return (
-      !els.detailOverlay.hidden ||
-      !els.officialOverlay.hidden ||
-      !els.updateLogOverlay.hidden
-    );
+  function getOpenModal() {
+    return modalOverlays.find((overlay) => !overlay.hidden);
   }
 
-  function syncScrollLock() {
-    document.body.style.overflow = anyModalOpen() ? 'hidden' : '';
+  function syncModalState() {
+    const isOpen = Boolean(getOpenModal());
+    document.documentElement.classList.toggle('has-open-modal', isOpen);
+    backgroundControls.forEach((el) => { el.inert = isOpen; });
+  }
+
+  function showModal(overlay, closeButton, triggerEl) {
+    state.lastFocusedEl = triggerEl || state.lastFocusedEl || document.activeElement;
+    overlay.hidden = false;
+    overlay.querySelector('.modal-scroll').scrollTop = 0;
+    syncModalState();
+    closeButton.focus({ preventScroll: true });
+  }
+
+  function restoreModalFocus() {
+    const trigger = state.lastFocusedEl;
+    state.lastFocusedEl = null;
+    if (trigger !== document.body && trigger?.getClientRects().length) {
+      trigger.focus({ preventScroll: true });
+    } else {
+      els.searchInput.focus();
+    }
+  }
+
+  function keepTabInModal(event, overlay) {
+    const controls = [...overlay.querySelectorAll('button:not(:disabled), a[href], [tabindex="0"]')]
+      .filter((element) => element.getClientRects().length);
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (!overlay.contains(document.activeElement) || document.activeElement === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    }
   }
 
   const qrLoadTokens = { detail: 0, official: 0 };
 
-  function loadQrIntoFrame(frameEl, imgId, src, alt, slotKey) {
+  function loadQrIntoFrame(frameEl, imgId, src, alt, slotKey, size) {
     if (!frameEl) return;
     const token = ++qrLoadTokens[slotKey];
 
     frameEl.classList.remove('is-error');
     frameEl.classList.add('is-loading');
+    frameEl.setAttribute('aria-busy', 'true');
+
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'qr-retry';
+    retry.textContent = '图片加载失败，点击重试';
+    retry.hidden = true;
+    retry.onclick = () => {
+      frameEl.focus({ preventScroll: true });
+      const retryUrl = new URL(src, document.baseURI);
+      retryUrl.searchParams.set('retry', Date.now());
+      loadQrIntoFrame(frameEl, imgId, retryUrl.href, alt, slotKey, size);
+    };
 
     const freshImg = document.createElement('img');
     freshImg.id = imgId;
     freshImg.alt = alt;
     freshImg.decoding = 'async';
+    if (size) {
+      [freshImg.width, freshImg.height] = size;
+    }
 
-    freshImg.onload = () => {
-      if (qrLoadTokens[slotKey] !== token) return;
-      frameEl.classList.remove('is-loading', 'is-error');
-    };
-
-    freshImg.onerror = () => {
+    const finish = (failed) => {
       if (qrLoadTokens[slotKey] !== token) return;
       frameEl.classList.remove('is-loading');
-      frameEl.classList.add('is-error');
+      frameEl.classList.toggle('is-error', failed);
+      frameEl.removeAttribute('aria-busy');
+      retry.hidden = !failed;
+      if (failed && document.activeElement === frameEl) retry.focus({ preventScroll: true });
     };
+    freshImg.onload = () => finish(false);
+    freshImg.onerror = () => finish(true);
 
-    frameEl.replaceChildren(freshImg);
+    frameEl.replaceChildren(freshImg, retry);
     freshImg.src = src;
 
     if (freshImg.complete && freshImg.naturalWidth > 0) {
-      frameEl.classList.remove('is-loading', 'is-error');
+      finish(false);
     }
   }
 
-  function closeAllModals(restoreFocus = true, useTransition = true) {
-    const hadDetail = !els.detailOverlay.hidden;
-    const closingId = state.activeGroupId;
+  function hideAllModals(clearGroupHash = false) {
+    if (clearGroupHash && state.activeGroupId && window.location.hash.startsWith('#group=')) {
+      replaceGroupHash('');
+    }
+    qrLoadTokens.detail += 1;
+    qrLoadTokens.official += 1;
+    modalOverlays.forEach((overlay) => { overlay.hidden = true; });
+    els.detailOverlay.classList.remove('no-enter-anim');
+    state.activeGroupId = null;
+  }
 
-    const finishClose = () => {
-      qrLoadTokens.detail += 1;
-      qrLoadTokens.official += 1;
-      els.detailOverlay.hidden = true;
-      els.officialOverlay.hidden = true;
-      els.updateLogOverlay.hidden = true;
-      els.detailModal.classList.remove('vt-morphing');
-      els.detailCoverWrap.style.viewTransitionName = '';
-      state.activeGroupId = null;
+  function replaceGroupHash(hash) {
+    if (window.location.hash === hash) return;
+    try {
+      const url = hash || window.location.pathname + window.location.search;
+      history.replaceState(history.state, '', url);
+    } catch (_) {
+      window.location.hash = hash;
+    }
+  }
 
-      if (hadDetail && window.location.hash.startsWith('#group=')) {
-        try {
-          history.replaceState(null, '', window.location.pathname + window.location.search);
-        } catch (_) {
-          window.location.hash = '';
-        }
+  function getCardCoverForMorph(groupId) {
+    // The mobile layout puts the cover after the QR and description, below the fold.
+    if (window.matchMedia('(max-width: 720px)').matches || els.cardGrid.hidden || !canUseViewTransition()) {
+      return null;
+    }
+    const cover = els.cardGrid.querySelector(`[data-group-id="${CSS.escape(groupId)}"] .card-cover`);
+    if (!cover) return null;
+    const rect = cover.getBoundingClientRect();
+    const hudBottom = els.categoryChips.closest('.hud-nav').getBoundingClientRect().bottom;
+    return rect.top >= Math.max(0, hudBottom) && rect.bottom <= window.innerHeight ? cover : null;
+  }
+
+  function morphDetailCover(fromCover, toCover, update, opensDetail = false) {
+    runViewTransition(update, {
+      opensDetail,
+      prepare() {
+        fromCover.style.viewTransitionName = 'active-group-cover';
+      },
+      afterUpdate() {
+        fromCover.style.viewTransitionName = '';
+        toCover.style.viewTransitionName = 'active-group-cover';
+      },
+      cleanup() {
+        fromCover.style.viewTransitionName = '';
+        toCover.style.viewTransitionName = '';
       }
+    });
+  }
 
-      syncScrollLock();
+  function closeAllModals({ fromHash = false } = {}) {
+    const interrupted = cancelViewTransition();
+    if (!getOpenModal()) return;
 
-      if (restoreFocus && state.lastFocusedEl && typeof state.lastFocusedEl.focus === 'function') {
-        state.lastFocusedEl.focus();
-        state.lastFocusedEl = null;
-      }
+    const closingHash = window.location.hash;
+    const shouldClearHash = !fromHash && state.activeGroupId && closingHash.startsWith('#group=');
+    const dismiss = () => {
+      hideAllModals();
+      if (shouldClearHash && window.location.hash === closingHash) replaceGroupHash('');
+      syncModalState();
+      restoreModalFocus();
     };
 
-    if (hadDetail && useTransition && canUseViewTransition() && !vtBusy && closingId && !els.cardGrid.hidden) {
-      const srcCard = els.cardGrid.querySelector(`.intel-card[data-group-id="${CSS.escape(closingId)}"]`);
-      const srcCover = srcCard ? srcCard.querySelector('.card-cover') : null;
-      if (srcCard && srcCover) {
-        srcCard.style.viewTransitionName = '';
-        els.detailModal.classList.add('vt-morphing');
-        els.detailCoverWrap.style.viewTransitionName = 'active-group-cover';
-        runViewTransition(
-          () => {
-            els.detailCoverWrap.style.viewTransitionName = '';
-            finishClose();
-            srcCover.style.viewTransitionName = 'active-group-cover';
-          },
-          () => {
-            srcCover.style.viewTransitionName = '';
-            if (state.activeGroupId !== closingId && srcCard.isConnected) {
-              srcCard.style.viewTransitionName = `group-card-${closingId}`;
-            }
-          }
-        );
+    const cardCover = !fromHash && !interrupted && state.activeGroupId
+      ? getCardCoverForMorph(state.activeGroupId)
+      : null;
+    if (cardCover) {
+      const detailRect = els.detailCoverWrap.getBoundingClientRect();
+      const scrollRect = els.detailCoverWrap.parentElement.getBoundingClientRect();
+      if (detailRect.top >= scrollRect.top && detailRect.bottom <= scrollRect.bottom) {
+        morphDetailCover(els.detailCoverWrap, cardCover, dismiss);
         return;
       }
     }
-
-    finishClose();
+    dismiss();
   }
 
   // ===== Group Detail + QR Modal =====
   function openDetailModal(groupId, updateUrlHash, triggerEl, useTransition = true) {
     const group = groups.find((g) => g.id === groupId);
     if (!group) return;
+    const interrupted = cancelViewTransition();
 
-    const populateDetail = () => {
-      closeAllModals(false, false);
-      state.lastFocusedEl = triggerEl || document.activeElement;
+    const populateDetail = (isMorphing = false) => {
+      hideAllModals();
       state.activeGroupId = group.id;
 
       // Cover
@@ -752,8 +865,9 @@
         img.src = group.banner;
         img.alt = `${group.name} 头图`;
         img.addEventListener('error', () => {
-          img.remove();
-          els.detailCoverWrap.appendChild(buildZineCover(group));
+          if (img.parentElement === els.detailCoverWrap) {
+            img.replaceWith(buildZineCover(group));
+          }
         });
         els.detailCoverWrap.appendChild(img);
       } else {
@@ -814,7 +928,7 @@
       els.detailMeta.appendChild(dateMeta);
 
       // QR Image & Actions
-      loadQrIntoFrame(els.detailQrFrame, 'detailQrImg', group.qr, `${group.name} 入群二维码`, 'detail');
+      loadQrIntoFrame(els.detailQrFrame, 'detailQrImg', group.qr, `${group.name} 入群二维码`, 'detail', group.qrSize);
       els.detailQrTip.textContent =
         group.platform === 'QQ群'
           ? '使用手机 QQ 扫一扫上方二维码入群（移动端可保存图片后扫码）'
@@ -823,64 +937,29 @@
       els.detailDownloadBtn.onclick = () => downloadImage(group.qr, `${group.name}_QR`);
       els.detailCopyBtn.onclick = () => copyShareLink(group.id);
 
-      els.detailOverlay.hidden = false;
-      const detailScroll = els.detailOverlay.querySelector('.modal-scroll');
-      if (detailScroll) detailScroll.scrollTop = 0;
-      syncScrollLock();
+      els.detailOverlay.classList.toggle('no-enter-anim', isMorphing);
+      showModal(els.detailOverlay, els.detailClose, triggerEl);
 
       if (updateUrlHash) {
-        const nextHash = `#group=${encodeURIComponent(group.id)}`;
-        if (window.location.hash !== nextHash) {
-          try {
-            history.replaceState(null, '', nextHash);
-          } catch (_) {
-            window.location.hash = nextHash;
-          }
-        }
+        replaceGroupHash(`#group=${encodeURIComponent(group.id)}`);
       }
-
-      els.detailClose.focus();
     };
 
-    const srcCard =
-      useTransition && canUseViewTransition() && !vtBusy && els.detailOverlay.hidden && !els.cardGrid.hidden
-        ? els.cardGrid.querySelector(`.intel-card[data-group-id="${CSS.escape(groupId)}"]`)
-        : null;
-    const srcCover = srcCard ? srcCard.querySelector('.card-cover') : null;
-
-    if (srcCard && srcCover) {
-      srcCard.style.viewTransitionName = '';
-      srcCover.style.viewTransitionName = 'active-group-cover';
-      runViewTransition(
-        () => {
-          srcCover.style.viewTransitionName = '';
-          populateDetail();
-          els.detailModal.classList.add('vt-morphing');
-          els.detailCoverWrap.style.viewTransitionName = 'active-group-cover';
-        },
-        () => {
-          els.detailCoverWrap.style.viewTransitionName = '';
-          els.detailModal.classList.remove('vt-morphing');
-          srcCard.style.viewTransitionName = `group-card-${groupId}`;
-        }
-      );
-      return;
+    const sourceCover = useTransition && !interrupted && !getOpenModal() ? getCardCoverForMorph(groupId) : null;
+    if (sourceCover) {
+      morphDetailCover(sourceCover, els.detailCoverWrap, populateDetail, true);
+    } else {
+      populateDetail();
     }
-
-    populateDetail();
   }
 
   // ===== Official Admin Modal =====
   function renderOfficialTabs() {
-    els.officialTabs.innerHTML = '';
     officialAdmins.forEach((admin) => {
-      const isActive = !state.posterView && state.activeAdminId === admin.id;
       const tab = document.createElement('button');
       tab.type = 'button';
-      tab.className = `official-tab${isActive ? ' active' : ''}`;
+      tab.className = 'official-tab';
       tab.dataset.adminId = admin.id;
-      tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
 
       const img = document.createElement('img');
       img.src = admin.avatar;
@@ -895,6 +974,7 @@
       tab.appendChild(span);
 
       tab.addEventListener('click', () => {
+        if (!state.posterView && state.activeAdminId === admin.id) return;
         state.activeAdminId = admin.id;
         state.posterView = false;
         syncOfficialModalContent();
@@ -905,18 +985,18 @@
   }
 
   function syncOfficialModalContent() {
-    renderOfficialTabs();
+    syncPressedButtons(els.officialTabs, 'adminId', state.posterView ? null : state.activeAdminId);
     const admin = officialAdmins.find((a) => a.id === state.activeAdminId) || officialAdmins[0];
 
     if (state.posterView) {
       els.officialQrBox.classList.add('poster-view');
-      loadQrIntoFrame(els.officialQrFrame, 'officialQrImg', site.posterThumb, 'ACAHKU 微信总群招新完整海报', 'official');
-      els.officialAdminHandle.innerHTML = '完整招新海报 · 如在手机端长按不便，可点上方切回<strong>单人二维码</strong>';
+      loadQrIntoFrame(els.officialQrFrame, 'officialQrImg', site.posterThumb, 'ACAHKU 微信总群招新完整海报', 'official', site.posterSize);
+      els.officialAdminHandle.innerHTML = '完整招新海报 · 如在手机端长按不便，可选择上方群管切回<strong>单人二维码</strong>';
       els.officialPosterToggleLabel.textContent = '切回单人二维码';
       els.officialDownloadBtn.onclick = () => downloadImage(site.posterFull, 'ACAHKU_微信群招新海报');
     } else {
       els.officialQrBox.classList.remove('poster-view');
-      loadQrIntoFrame(els.officialQrFrame, 'officialQrImg', admin.qr, `群管 ${admin.name} 的微信二维码`, 'official');
+      loadQrIntoFrame(els.officialQrFrame, 'officialQrImg', admin.qr, `群管 ${admin.name} 的微信二维码`, 'official', admin.qrSize);
       els.officialAdminHandle.innerHTML = '';
       const prefix = document.createTextNode(`群管 ${admin.name} · 微信名：`);
       const handleStrong = document.createElement('strong');
@@ -929,83 +1009,74 @@
   }
 
   function openOfficialModal(adminId, showPoster, triggerEl) {
-    closeAllModals(false, false);
-    state.lastFocusedEl = triggerEl || document.activeElement;
+    cancelViewTransition();
+    hideAllModals(true);
     state.activeAdminId = adminId || officialAdmins[0].id;
     state.posterView = Boolean(showPoster);
 
     syncOfficialModalContent();
-    els.officialOverlay.hidden = false;
-    const officialScroll = els.officialOverlay.querySelector('.modal-scroll');
-    if (officialScroll) officialScroll.scrollTop = 0;
-    syncScrollLock();
-    els.officialClose.focus();
+    showModal(els.officialOverlay, els.officialClose, triggerEl);
   }
 
   // ===== Update Log Modal =====
   function openUpdateLogModal(triggerEl) {
-    closeAllModals(false, false);
-    state.lastFocusedEl = triggerEl || document.activeElement;
-    els.updateLogOverlay.hidden = false;
-    const logScroll = els.updateLogOverlay.querySelector('.modal-scroll');
-    if (logScroll) logScroll.scrollTop = 0;
-    syncScrollLock();
-    els.updateLogClose.focus();
+    cancelViewTransition();
+    hideAllModals(true);
+    showModal(els.updateLogOverlay, els.updateLogClose, triggerEl);
   }
 
   // ===== Event Bindings =====
   function bindEvents() {
     els.searchInput.addEventListener('input', () => {
+      cancelViewTransition(false);
       state.query = els.searchInput.value;
       els.searchClear.hidden = state.query.length === 0;
-      renderDirectory();
+      renderDirectory(false);
     });
 
     els.searchClear.addEventListener('click', () => {
       state.query = '';
       els.searchInput.value = '';
       els.searchClear.hidden = true;
-      runViewTransition(() => renderDirectory(false));
+      transitionDirectory();
       els.searchInput.focus();
     });
 
     els.platformControl.addEventListener('click', (e) => {
       const btn = e.target.closest('.hud-btn');
-      if (!btn) return;
+      if (!btn || state.platform === btn.dataset.platform) return;
       state.platform = btn.dataset.platform;
-      els.platformControl.querySelectorAll('.hud-btn').forEach((b) => {
-        b.classList.toggle('active', b === btn);
-      });
-      runViewTransition(() => renderDirectory(false));
+      syncPressedButtons(els.platformControl, 'platform', state.platform);
+      transitionDirectory();
     });
 
     els.sortControl.addEventListener('click', (e) => {
       const btn = e.target.closest('.hud-btn');
       if (!btn) return;
       const nextSort = btn.dataset.sort;
+      if (nextSort !== 'random' && nextSort === state.sort) return;
       if (nextSort === 'random') {
         shuffleGroups();
-        els.sortRandomBtn.classList.remove('is-shuffling');
-        void els.sortRandomBtn.offsetWidth;
-        els.sortRandomBtn.classList.add('is-shuffling');
+        if (motionAllowed()) {
+          els.sortRandomBtn.classList.remove('is-shuffling');
+          void els.sortRandomBtn.offsetWidth;
+          els.sortRandomBtn.classList.add('is-shuffling');
+        }
       }
       state.sort = nextSort;
-      els.sortControl.querySelectorAll('.hud-btn').forEach((b) => {
-        b.classList.toggle('active', b === btn);
-      });
-      runViewTransition(() => renderDirectory(false));
+      syncPressedButtons(els.sortControl, 'sort', state.sort);
+      transitionDirectory();
+    });
+    els.sortRandomBtn.addEventListener('animationend', (event) => {
+      if (event.animationName === 'diceSpin') els.sortRandomBtn.classList.remove('is-shuffling');
     });
 
     els.categoryChips.addEventListener('click', (e) => {
       const chip = e.target.closest('.cat-tab');
-      if (!chip) return;
+      if (!chip || state.category === chip.dataset.category) return;
       state.category = chip.dataset.category;
-      els.categoryChips.querySelectorAll('.cat-tab').forEach((c) => {
-        const active = c === chip;
-        c.classList.toggle('active', active);
-        c.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
-      runViewTransition(() => renderDirectory(false));
+      syncPressedButtons(els.categoryChips, 'category', state.category);
+      transitionDirectory();
     });
 
     els.resetFiltersBtn.addEventListener('click', () => {
@@ -1014,13 +1085,11 @@
       state.query = '';
       els.searchInput.value = '';
       els.searchClear.hidden = true;
-      els.platformControl.querySelectorAll('.hud-btn').forEach((b) => {
-        b.classList.toggle('active', b.dataset.platform === 'all');
-      });
-      runViewTransition(() => {
-        renderCategoryChips();
-        renderDirectory(false);
-      });
+      syncPressedButtons(els.platformControl, 'platform', state.platform);
+      syncPressedButtons(els.categoryChips, 'category', state.category);
+      els.categoryChips.scrollLeft = 0;
+      transitionDirectory();
+      els.searchInput.focus();
     });
 
     els.emptyOfficialBtn.addEventListener('click', () => {
@@ -1032,10 +1101,7 @@
     });
 
     if (els.submitNozomiBtn) {
-      els.submitNozomiBtn.addEventListener('mouseenter', () => showMascotQuip(els.submitNozomiBtn, 'nozomi', 0));
-      els.submitNozomiBtn.addEventListener('focus', () => showMascotQuip(els.submitNozomiBtn, 'nozomi', 0));
-      els.submitNozomiBtn.addEventListener('mouseleave', () => hideMascotQuip(els.submitNozomiBtn));
-      els.submitNozomiBtn.addEventListener('blur', () => hideMascotQuip(els.submitNozomiBtn));
+      bindMascotQuip(els.submitNozomiBtn, 'nozomi');
       els.submitNozomiBtn.addEventListener('click', () => showMascotQuip(els.submitNozomiBtn, 'nozomi', 1800));
     }
 
@@ -1047,21 +1113,25 @@
     els.updateLogTrigger.addEventListener('click', () => openUpdateLogModal(els.updateLogTrigger));
     els.footerUpdateTrigger.addEventListener('click', () => openUpdateLogModal(els.footerUpdateTrigger));
 
-    els.detailClose.addEventListener('click', () => closeAllModals(true));
-    els.officialClose.addEventListener('click', () => closeAllModals(true));
-    els.updateLogClose.addEventListener('click', () => closeAllModals(true));
+    [els.detailClose, els.officialClose, els.updateLogClose].forEach((button) => {
+      button.addEventListener('click', () => closeAllModals());
+    });
 
-    [els.detailOverlay, els.officialOverlay, els.updateLogOverlay].forEach((overlay) => {
+    modalOverlays.forEach((overlay) => {
       overlay.addEventListener('click', (e) => {
         if (e.target === overlay) {
-          closeAllModals(true);
+          closeAllModals();
         }
       });
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && anyModalOpen()) {
-        closeAllModals(true);
+      const modal = getOpenModal();
+      if (e.key === 'Escape' && (modal || activeViewTransition?.opensDetail)) {
+        e.preventDefault();
+        closeAllModals();
+      } else if (e.key === 'Tab' && modal) {
+        keepTabInModal(e, modal);
       }
     });
 
@@ -1070,19 +1140,24 @@
 
   function handleHashDeepLink() {
     const hash = window.location.hash;
-    if (hash && hash.startsWith('#group=')) {
-      const id = decodeURIComponent(hash.slice(7));
-      if (groups.some((g) => g.id === id)) {
-        openDetailModal(id, false, null, false);
+    let id;
+    if (hash.startsWith('#group=')) {
+      try {
+        id = decodeURIComponent(hash.slice(7));
+      } catch (_) {
+        // Malformed fragments should leave the directory usable.
       }
-    } else if (!els.detailOverlay.hidden) {
-      closeAllModals(false, false);
+    }
+    if (groups.some((group) => group.id === id)) {
+      if (state.activeGroupId !== id) openDetailModal(id, false, null, false);
+    } else if (!els.detailOverlay.hidden || activeViewTransition?.opensDetail) {
+      closeAllModals({ fromHash: true });
     }
   }
 
   // ===== Comic Onomatopoeia Popups =====
   function spawnComicSfx(x, y, text, color) {
-    if (!text || reducedMotionQuery.matches) return;
+    if (!text || !motionAllowed()) return;
     const active = document.querySelectorAll('.comic-sfx');
     if (active.length >= 4) {
       active[0].remove();
@@ -1093,23 +1168,23 @@
     sfx.setAttribute('aria-hidden', 'true');
     sfx.textContent = text;
 
-    const clampedX = Math.max(48, Math.min(window.innerWidth - 48, x));
-    const clampedY = Math.max(44, Math.min(window.innerHeight - 24, y));
+    document.body.appendChild(sfx);
+    const edge = Math.min(sfx.offsetWidth * 0.6 + 6, window.innerWidth / 2);
+    const clampedX = Math.max(edge, Math.min(window.innerWidth - edge, x));
+    const topEdge = Math.min(sfx.offsetHeight * 2 + 10, window.innerHeight / 2);
+    const clampedY = Math.max(topEdge, Math.min(window.innerHeight - 24, y));
     const tilt = ((Math.random() - 0.5) * 18).toFixed(1);
     sfx.style.left = `${clampedX}px`;
     sfx.style.top = `${clampedY}px`;
     sfx.style.setProperty('--sfx-tilt', `${tilt}deg`);
     if (color) sfx.style.setProperty('--sfx-color', color);
 
-    document.body.appendChild(sfx);
-    let cleaned = false;
     const cleanup = () => {
-      if (cleaned) return;
-      cleaned = true;
+      clearTimeout(timer);
       sfx.remove();
     };
+    const timer = setTimeout(cleanup, 700);
     sfx.addEventListener('animationend', cleanup, { once: true });
-    setTimeout(cleanup, 700);
   }
 
   // ===== Chibi Confetti Click Burst =====
@@ -1172,7 +1247,7 @@
     }
 
     function spawnChibiBurst(originX, originY, preferredId) {
-      if (reducedMotionQuery.matches) return;
+      if (!motionAllowed()) return;
 
       const isFever = document.body.classList.contains('fever-mode');
       const chibiCount = isFever ? 13 : 10;
@@ -1235,13 +1310,19 @@
         });
       }
 
-      if (!rafId) {
+      if (rafId === null) {
         lastTime = performance.now();
         rafId = requestAnimationFrame(tick);
       }
     }
 
     triggerConfettiBurst = spawnChibiBurst;
+    onMotionInterrupted(() => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = null;
+      particles.length = 0;
+      ctx.clearRect(0, 0, viewW, viewH);
+    });
 
     function drawSparkle(size, color) {
       ctx.beginPath();
@@ -1332,10 +1413,19 @@
       }
     }
 
+  }
+
+  function initClickEffects() {
+    onMotionInterrupted(() => {
+      activeViewTransition?.transition.skipTransition();
+      els.sortRandomBtn.classList.remove('is-shuffling');
+      document.querySelectorAll('.comic-sfx').forEach((effect) => effect.remove());
+    });
+
     document.addEventListener('click', (e) => {
+      if (!motionAllowed() || !(e.target instanceof Element)) return;
       const btn = e.target.closest('.skew-btn, .card-cta, .chibi-slot, .cat-tab, .hud-btn, .official-tab, .submit-chibis');
-      if (!btn) return;
-      if (btn.classList.contains('modal-close') || btn.id === 'searchClear' || btn.disabled) return;
+      if (!btn || btn.disabled) return;
 
       let originX = e.clientX;
       let originY = e.clientY;
@@ -1346,7 +1436,6 @@
       }
 
       const preferredId = btn.dataset.adminId || null;
-      spawnChibiBurst(originX, originY, preferredId);
 
       const isFever = document.body.classList.contains('fever-mode');
       let sfxText = isFever ? 'KIRAMEKI★' : 'DON!!';
@@ -1375,7 +1464,16 @@
         sfxColor = isFever ? '#FFC933' : '#FF6B00';
       }
 
-      spawnComicSfx(originX, originY - 12, sfxText, sfxColor);
+      const play = () => {
+        triggerConfettiBurst?.(originX, originY, preferredId);
+        spawnComicSfx(originX, originY - 12, sfxText, sfxColor);
+      };
+      const transition = activeViewTransition?.transition;
+      if (transition) {
+        transition.ready.then(play, play);
+      } else {
+        play();
+      }
     });
   }
 
@@ -1386,9 +1484,23 @@
     });
   }
 
+  function playOverlayEffect(overlay, fallbackMs) {
+    const finish = () => {
+      clearTimeout(timer);
+      overlay.removeEventListener('animationend', finish);
+      overlay.classList.remove('is-playing');
+      overlay.hidden = true;
+    };
+    overlay.addEventListener('animationend', finish);
+    overlay.hidden = false;
+    overlay.classList.add('is-playing');
+    const timer = setTimeout(finish, fallbackMs);
+    return finish;
+  }
+
   // ===== Opening Manga Slash Curtain =====
   function initIntroSlash() {
-    if (!els.introCurtain || reducedMotionQuery.matches) return;
+    if (!els.introCurtain || !motionAllowed()) return;
     const forceIntro = new URLSearchParams(window.location.search).get('intro') === '1';
     if (!forceIntro && window.location.hash.startsWith('#group=')) return;
 
@@ -1401,19 +1513,13 @@
       if (!forceIntro) return;
     }
 
-    els.introCurtain.hidden = false;
-    void els.introCurtain.offsetWidth;
-    els.introCurtain.classList.add('is-playing');
-    setTimeout(() => {
-      els.introCurtain.classList.remove('is-playing');
-      els.introCurtain.hidden = true;
-    }, 800);
+    onMotionInterrupted(playOverlayEffect(els.introCurtain, 850));
   }
 
   // ===== Secret 燦 · Kirameki Fever Mode =====
   function initKiramekiFever() {
     let feverActive = false;
-    let cutinTimer = null;
+    let stopCutin = null;
     let tapCount = 0;
     let lastTapAt = 0;
     let tapAnimTimer = null;
@@ -1433,11 +1539,25 @@
     let konamiIdx = 0;
     let lastKeyAt = 0;
 
+    onMotionInterrupted(() => {
+      stopCutin?.();
+      stopCutin = null;
+      clearTimeout(tapAnimTimer);
+      els.jongSecretBtn?.classList.remove('is-tapped');
+    });
+
     function setFeverMode(active, opts = {}) {
+      cancelViewTransition();
       feverActive = Boolean(active);
       document.body.classList.toggle('fever-mode', feverActive);
       if (els.feverExitBtn) {
+        const wasFocused = document.activeElement === els.feverExitBtn;
         els.feverExitBtn.hidden = !feverActive;
+        if (!feverActive && wasFocused) {
+          const crest = els.jongSecretBtn?.getBoundingClientRect();
+          const crestVisible = crest && crest.top >= 0 && crest.bottom <= window.innerHeight;
+          (crestVisible ? els.jongSecretBtn : els.searchInput).focus({ preventScroll: true });
+        }
       }
 
       const themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -1453,31 +1573,12 @@
         }
       } catch (_) {}
 
-      if (cutinTimer) {
-        clearTimeout(cutinTimer);
-        cutinTimer = null;
-      }
-
-      if (els.feverCutin) {
-        if (feverActive && opts.cutin && !reducedMotionQuery.matches) {
-          els.feverCutin.classList.remove('is-playing');
-          els.feverCutin.hidden = false;
-          void els.feverCutin.offsetWidth;
-          els.feverCutin.classList.add('is-playing');
-          cutinTimer = setTimeout(() => {
-            els.feverCutin.classList.remove('is-playing');
-            els.feverCutin.hidden = true;
-            cutinTimer = null;
-          }, 950);
-        } else {
-          els.feverCutin.classList.remove('is-playing');
-          els.feverCutin.hidden = true;
-        }
-      }
-
-      if (feverActive && opts.cutin && triggerConfettiBurst) {
-        triggerConfettiBurst(window.innerWidth * 0.28, window.innerHeight * 0.42);
-        triggerConfettiBurst(window.innerWidth * 0.72, window.innerHeight * 0.42);
+      stopCutin?.();
+      stopCutin = null;
+      if (feverActive && opts.cutin && motionAllowed()) {
+        if (els.feverCutin) stopCutin = playOverlayEffect(els.feverCutin, 1000);
+        triggerConfettiBurst?.(window.innerWidth * 0.28, window.innerHeight * 0.42);
+        triggerConfettiBurst?.(window.innerWidth * 0.72, window.innerHeight * 0.42);
       }
 
       if (!opts.silent) {
@@ -1487,11 +1588,13 @@
 
     if (els.jongSecretBtn) {
       els.jongSecretBtn.addEventListener('click', () => {
-        els.jongSecretBtn.classList.add('is-tapped');
-        if (tapAnimTimer) clearTimeout(tapAnimTimer);
-        tapAnimTimer = setTimeout(() => {
-          els.jongSecretBtn.classList.remove('is-tapped');
-        }, 180);
+        if (motionAllowed()) {
+          els.jongSecretBtn.classList.add('is-tapped');
+          clearTimeout(tapAnimTimer);
+          tapAnimTimer = setTimeout(() => {
+            els.jongSecretBtn.classList.remove('is-tapped');
+          }, 180);
+        }
 
         const now = Date.now();
         if (now - lastTapAt > 2500) {
@@ -1520,6 +1623,7 @@
 
     document.addEventListener('keydown', (e) => {
       const target = e.target;
+      if (e.defaultPrevented || e.repeat || e.isComposing || getOpenModal()) return;
       if (
         target &&
         (target.tagName === 'INPUT' ||
@@ -1570,11 +1674,15 @@
     shuffleGroups();
     renderHeroAndSiteInfo();
     renderOfficialStrip();
+    renderOfficialTabs();
     renderCategoryChips();
+    syncPressedButtons(els.platformControl, 'platform', state.platform);
+    syncPressedButtons(els.sortControl, 'sort', state.sort);
     renderUpdateLogs();
     renderDirectory();
     bindEvents();
     initChibiConfetti();
+    initClickEffects();
     initIntroSlash();
     initKiramekiFever();
     handleHashDeepLink();
