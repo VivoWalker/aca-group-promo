@@ -611,10 +611,93 @@ a {
     drop-shadow(4px 5px 0 rgba(17, 17, 20, 0.28));
   transition: transform 0.24s var(--ease-snap);
   transform-origin: bottom center;
+  animation: chibiIdleFloat 3.4s ease-in-out infinite;
+}
+
+.chibi-slot:nth-child(2) .chibi-sticker {
+  animation-duration: 3.9s;
+  animation-delay: -1.1s;
+}
+
+.chibi-slot:nth-child(3) .chibi-sticker {
+  animation-duration: 3.6s;
+  animation-delay: -2.2s;
 }
 
 .chibi-slot:hover .chibi-sticker {
+  animation: none;
   transform: scale(1.06) rotate(-2deg);
+}
+
+@keyframes chibiIdleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.mascot-quip {
+  position: absolute;
+  bottom: calc(100% - 12px);
+  left: 50%;
+  transform: translate(-50%, 6px) scale(0.84) skewX(-8deg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 8;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  box-shadow: 2px 2px 0 var(--kirameki);
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+  transition: opacity 0.16s ease, transform 0.2s var(--ease-snap);
+}
+
+.mascot-quip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 8px;
+  height: 8px;
+  background: var(--surface);
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.mascot-quip.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1) skewX(-8deg);
+}
+
+.chibi-slot:first-child .mascot-quip {
+  left: 12%;
+  transform: translate(0, 6px) scale(0.84) skewX(-8deg);
+}
+
+.chibi-slot:first-child .mascot-quip.is-visible {
+  transform: translate(0, 0) scale(1) skewX(-8deg);
+}
+
+.chibi-slot:first-child .mascot-quip::after {
+  left: 26%;
+}
+
+.chibi-slot:last-child .mascot-quip {
+  left: auto;
+  right: 10%;
+  transform: translate(0, 6px) scale(0.84) skewX(-8deg);
+}
+
+.chibi-slot:last-child .mascot-quip.is-visible {
+  transform: translate(0, 0) scale(1) skewX(-8deg);
+}
+
+.chibi-slot:last-child .mascot-quip::after {
+  left: 72%;
 }
 
 .chibi-plate {
@@ -1335,23 +1418,56 @@ a {
 }
 
 .submit-chibis {
+  position: relative;
   display: flex;
   align-items: flex-end;
   flex-shrink: 0;
   margin-top: -54px;
   margin-bottom: -14px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.submit-chibis .mascot-quip {
+  bottom: calc(100% - 4px);
+  left: 0;
+  transform: translate(0, 6px) scale(0.84) skewX(-8deg);
+  box-shadow: 2px 2px 0 var(--yellow);
+}
+
+.submit-chibis .mascot-quip::after {
+  left: 44px;
+}
+
+.submit-chibis .mascot-quip.is-visible {
+  transform: translate(0, 0) scale(1) skewX(-8deg);
 }
 
 .submit-chibis img {
   width: 136px;
   height: auto;
   object-fit: contain;
+  transform-origin: bottom center;
   filter:
     drop-shadow(2px 0 0 #FFFFFF)
     drop-shadow(-2px 0 0 #FFFFFF)
     drop-shadow(0 2px 0 #FFFFFF)
     drop-shadow(0 -2px 0 #FFFFFF)
     drop-shadow(3px 4px 0 rgba(17, 17, 20, 0.35));
+  transition: transform 0.24s var(--ease-snap);
+  animation: nozomiCheerSway 2.8s ease-in-out infinite;
+}
+
+.submit-chibis:hover img {
+  animation: none;
+  transform: scale(1.07) rotate(-2deg);
+}
+
+@keyframes nozomiCheerSway {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-4px) rotate(2deg); }
 }
 
 .submit-chibis img + img {
@@ -2253,6 +2369,12 @@ a {
     display: none !important;
   }
 
+  .chibi-sticker,
+  .submit-chibis img {
+    animation: none !important;
+  }
+
+  .comic-sfx,
   .chibi-confetti-canvas {
     display: none;
   }
@@ -2440,6 +2562,48 @@ a {
 @keyframes tickerScroll {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* ==========================================================================
+   Feature #5: Comic Onomatopoeia Popups
+   ========================================================================== */
+.comic-sfx {
+  position: fixed;
+  z-index: 2100;
+  pointer-events: none;
+  font-family: var(--font-cond);
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(16px, 2.2vw, 22px);
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: var(--sfx-color, var(--yellow));
+  -webkit-text-stroke: 1.5px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 2px 2px 0 var(--ink);
+  white-space: nowrap;
+  user-select: none;
+  transform: translate(-50%, -100%) rotate(var(--sfx-tilt, -6deg));
+  animation: comicSfxPop 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes comicSfxPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -40%) scale(0.55) rotate(var(--sfx-tilt, -6deg));
+  }
+  22% {
+    opacity: 1;
+    transform: translate(-50%, -115%) scale(1.16) rotate(var(--sfx-tilt, -6deg));
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -155%) scale(1) rotate(var(--sfx-tilt, -6deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -195%) scale(0.92) rotate(var(--sfx-tilt, -6deg));
+  }
 }
 
 @supports (view-transition-name: none) {

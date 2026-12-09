@@ -43,6 +43,7 @@
     emptyState: document.getElementById('emptyState'),
     resetFiltersBtn: document.getElementById('resetFiltersBtn'),
     emptyOfficialBtn: document.getElementById('emptyOfficialBtn'),
+    submitNozomiBtn: document.getElementById('submitNozomiBtn'),
 
     detailOverlay: document.getElementById('detailOverlay'),
     detailModal: document.getElementById('detailModal'),
@@ -288,6 +289,43 @@
     `;
   }
 
+  const MASCOT_QUIPS = {
+    weber: ['百合最高！📖', '今天安利哪本百合？', '点我领总群二维码~'],
+    johanna: ['薄荷巧克力最棒🍨', '欢迎港大新生来找我！', '学生证/Offer 截图就行~'],
+    dora: ['……？', '你在找哪个同好群？', '点我扫码进总群！'],
+    nozomi: ['\\\\ ACA // 应援打 call！', '快来投稿你的神仙群！', 'KIRAMEKI ★ 全力应援！']
+  };
+  const mascotQuipState = new WeakMap();
+
+  function showMascotQuip(slotEl, adminId, autoHideMs = 0) {
+    if (!slotEl) return;
+    const bubble = slotEl.querySelector('.mascot-quip');
+    const lines = MASCOT_QUIPS[adminId];
+    if (!bubble || !lines || !lines.length) return;
+
+    const prev = mascotQuipState.get(slotEl) || { idx: -1, timer: null };
+    if (prev.timer) clearTimeout(prev.timer);
+    const nextIdx = (prev.idx + 1) % lines.length;
+    bubble.textContent = lines[nextIdx];
+    bubble.classList.add('is-visible');
+
+    let timer = null;
+    if (autoHideMs > 0) {
+      timer = setTimeout(() => {
+        bubble.classList.remove('is-visible');
+      }, autoHideMs);
+    }
+    mascotQuipState.set(slotEl, { idx: nextIdx, timer });
+  }
+
+  function hideMascotQuip(slotEl) {
+    if (!slotEl) return;
+    const prev = mascotQuipState.get(slotEl);
+    if (prev && prev.timer) clearTimeout(prev.timer);
+    const bubble = slotEl.querySelector('.mascot-quip');
+    if (bubble) bubble.classList.remove('is-visible');
+  }
+
   function renderOfficialStrip() {
     const frag = document.createDocumentFragment();
     officialAdmins.forEach((admin) => {
@@ -296,6 +334,10 @@
       btn.className = 'chibi-slot';
       btn.setAttribute('data-admin-id', admin.id);
       btn.setAttribute('aria-label', `点击获取群管 ${admin.name} 的微信二维码`);
+
+      const quip = document.createElement('span');
+      quip.className = 'mascot-quip';
+      quip.setAttribute('aria-hidden', 'true');
 
       const img = document.createElement('img');
       img.className = 'chibi-sticker';
@@ -317,9 +359,14 @@
       plateInner.appendChild(arrow);
 
       plate.appendChild(plateInner);
+      btn.appendChild(quip);
       btn.appendChild(img);
       btn.appendChild(plate);
 
+      btn.addEventListener('mouseenter', () => showMascotQuip(btn, admin.id, 0));
+      btn.addEventListener('focus', () => showMascotQuip(btn, admin.id, 0));
+      btn.addEventListener('mouseleave', () => hideMascotQuip(btn));
+      btn.addEventListener('blur', () => hideMascotQuip(btn));
       btn.addEventListener('click', () => openOfficialModal(admin.id, false, btn));
       frag.appendChild(btn);
     });
@@ -978,6 +1025,14 @@
       openOfficialModal(officialAdmins[0].id, true, els.openPosterBtn);
     });
 
+    if (els.submitNozomiBtn) {
+      els.submitNozomiBtn.addEventListener('mouseenter', () => showMascotQuip(els.submitNozomiBtn, 'nozomi', 0));
+      els.submitNozomiBtn.addEventListener('focus', () => showMascotQuip(els.submitNozomiBtn, 'nozomi', 0));
+      els.submitNozomiBtn.addEventListener('mouseleave', () => hideMascotQuip(els.submitNozomiBtn));
+      els.submitNozomiBtn.addEventListener('blur', () => hideMascotQuip(els.submitNozomiBtn));
+      els.submitNozomiBtn.addEventListener('click', () => showMascotQuip(els.submitNozomiBtn, 'nozomi', 1800));
+    }
+
     els.officialPosterToggle.addEventListener('click', () => {
       state.posterView = !state.posterView;
       syncOfficialModalContent();
@@ -1017,6 +1072,38 @@
     } else if (!els.detailOverlay.hidden) {
       closeAllModals(false, false);
     }
+  }
+
+  // ===== Comic Onomatopoeia Popups =====
+  function spawnComicSfx(x, y, text, color) {
+    if (!text || reducedMotionQuery.matches) return;
+    const active = document.querySelectorAll('.comic-sfx');
+    if (active.length >= 4) {
+      active[0].remove();
+    }
+
+    const sfx = document.createElement('span');
+    sfx.className = 'comic-sfx';
+    sfx.setAttribute('aria-hidden', 'true');
+    sfx.textContent = text;
+
+    const clampedX = Math.max(48, Math.min(window.innerWidth - 48, x));
+    const clampedY = Math.max(44, Math.min(window.innerHeight - 24, y));
+    const tilt = ((Math.random() - 0.5) * 18).toFixed(1);
+    sfx.style.left = `${clampedX}px`;
+    sfx.style.top = `${clampedY}px`;
+    sfx.style.setProperty('--sfx-tilt', `${tilt}deg`);
+    if (color) sfx.style.setProperty('--sfx-color', color);
+
+    document.body.appendChild(sfx);
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      sfx.remove();
+    };
+    sfx.addEventListener('animationend', cleanup, { once: true });
+    setTimeout(cleanup, 700);
   }
 
   // ===== Chibi Confetti Click Burst =====
@@ -1232,7 +1319,7 @@
     }
 
     document.addEventListener('click', (e) => {
-      const btn = e.target.closest('.skew-btn, .card-cta, .chibi-slot, .cat-tab, .hud-btn, .official-tab');
+      const btn = e.target.closest('.skew-btn, .card-cta, .chibi-slot, .cat-tab, .hud-btn, .official-tab, .submit-chibis');
       if (!btn) return;
       if (btn.classList.contains('modal-close') || btn.id === 'searchClear' || btn.disabled) return;
 
@@ -1246,6 +1333,35 @@
 
       const preferredId = btn.dataset.adminId || null;
       spawnChibiBurst(originX, originY, preferredId);
+
+      const isFever = document.body.classList.contains('fever-mode');
+      let sfxText = isFever ? 'KIRAMEKI★' : 'DON!!';
+      let sfxColor = isFever ? '#FFC933' : '#FFD100';
+
+      if (btn.dataset.sort === 'random') {
+        sfxText = 'SHUFFLE!!';
+        sfxColor = '#FFD100';
+      } else if (btn.dataset.sort === 'newest') {
+        sfxText = 'NEW!!';
+        sfxColor = '#00C2E0';
+      } else if (preferredId === 'weber') {
+        sfxText = 'YURI★';
+        sfxColor = '#FF4D8D';
+      } else if (preferredId === 'johanna') {
+        sfxText = 'YUM!!';
+        sfxColor = '#34D399';
+      } else if (preferredId === 'dora') {
+        sfxText = '???';
+        sfxColor = '#A78BFA';
+      } else if (preferredId === 'nozomi' || btn.classList.contains('submit-chibis')) {
+        sfxText = 'ACA!!';
+        sfxColor = '#E62020';
+      } else if (btn.classList.contains('card-cta') || btn.id === 'openPosterBtn' || btn.id === 'emptyOfficialBtn' || (btn.classList.contains('skew-btn') && !isFever)) {
+        sfxText = isFever ? 'KIRAMEKI★' : 'GO!!';
+        sfxColor = isFever ? '#FFC933' : '#FF6B00';
+      }
+
+      spawnComicSfx(originX, originY - 12, sfxText, sfxColor);
     });
   }
 
