@@ -930,6 +930,12 @@ a {
   box-shadow: 4px 4px 0 var(--cyan);
 }
 
+@media (pointer: coarse) {
+  .search-input {
+    font-size: 16px;
+  }
+}
+
 .search-clear {
   position: absolute;
   right: 5px;
@@ -1013,12 +1019,12 @@ a {
 
 .hud-btn.active[data-platform="微信群"] {
   background: var(--wechat);
-  color: #FFFFFF;
+  color: var(--ink);
 }
 
 .hud-btn.active[data-platform="QQ群"] {
   background: var(--qq);
-  color: #FFFFFF;
+  color: var(--ink);
 }
 
 .hud-btn.active[data-sort="random"] {
@@ -1114,7 +1120,7 @@ a {
   padding: 0 14px 0 10px;
   font-size: 11.5px;
   font-weight: 800;
-  color: #FFFFFF;
+  color: var(--ink);
   clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
 }
 
@@ -1752,7 +1758,7 @@ a {
   transform: skewX(-12deg);
   font-size: 12px;
   font-weight: 800;
-  color: #FFFFFF;
+  color: var(--ink);
 }
 
 .detail-platform-pill .unskew {
