@@ -627,7 +627,7 @@ a {
   transition: transform 0.24s var(--ease-snap);
 }
 
-.chibi-slot:hover {
+.chibi-slot:is(:hover, :focus-visible) {
   transform: translateY(-7px);
 }
 
@@ -658,14 +658,13 @@ a {
   animation-delay: -2.2s;
 }
 
-.chibi-slot:hover .chibi-sticker {
-  animation: none;
+.chibi-slot:is(:hover, :focus-visible) .chibi-sticker {
   transform: scale(1.06) rotate(-2deg);
 }
 
 @keyframes chibiIdleFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
 }
 
 .mascot-quip {
@@ -1494,14 +1493,13 @@ a {
   animation: nozomiCheerSway 2.8s ease-in-out infinite;
 }
 
-.submit-chibis:hover img {
-  animation: none;
+.submit-chibis:is(:hover, :focus-visible) img {
   transform: scale(1.07) rotate(-2deg);
 }
 
 @keyframes nozomiCheerSway {
-  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
-  50% { transform: translateY(-4px) rotate(2deg); }
+  0%, 100% { translate: 0 0; rotate: -1.5deg; }
+  50% { translate: 0 -4px; rotate: 2deg; }
 }
 
 .submit-chibis img + img {
@@ -2589,7 +2587,10 @@ a {
 
 .ticker-group {
   display: inline-flex;
+  flex: none;
   align-items: center;
+  justify-content: space-around;
+  min-width: 100vw;
   gap: 14px;
   padding-right: 14px;
   font-family: var(--font-cond);

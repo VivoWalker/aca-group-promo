@@ -83,9 +83,25 @@
   const modalOverlays = [els.detailOverlay, els.officialOverlay, els.updateLogOverlay];
   const backgroundControls = document.querySelectorAll('.stage-hero, .hud-nav, .main-content, .page-footer, #feverExitBtn');
 
+  function motionAllowed() {
+    return !reducedMotionQuery.matches && !document.hidden;
+  }
+
+  function onMotionInterrupted(callback) {
+    const stop = () => {
+      if (!motionAllowed()) callback();
+    };
+    if (reducedMotionQuery.addEventListener) {
+      reducedMotionQuery.addEventListener('change', stop);
+    } else {
+      reducedMotionQuery.addListener(stop);
+    }
+    document.addEventListener('visibilitychange', stop);
+  }
+
   function canUseViewTransition() {
     return typeof document.startViewTransition === 'function' &&
-      !reducedMotionQuery.matches && els.introCurtain.hidden && els.feverCutin.hidden;
+      motionAllowed() && els.introCurtain.hidden && els.feverCutin.hidden;
   }
 
   function cancelViewTransition(keepDirectoryUpdate = true) {
@@ -369,6 +385,31 @@
     if (bubble) bubble.classList.remove('is-visible');
   }
 
+  function bindMascotQuip(slot, adminId) {
+    const bubble = slot.querySelector('.mascot-quip');
+    let pointerOver = false;
+
+    const reveal = () => {
+      if (!bubble.classList.contains('is-visible')) showMascotQuip(slot, adminId);
+    };
+    slot.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'touch') return;
+      pointerOver = true;
+      reveal();
+    });
+    slot.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'touch') return;
+      pointerOver = false;
+      if (!slot.matches(':focus-visible')) hideMascotQuip(slot);
+    });
+    slot.addEventListener('focus', () => {
+      if (slot.matches(':focus-visible')) reveal();
+    });
+    slot.addEventListener('blur', () => {
+      if (!pointerOver) hideMascotQuip(slot);
+    });
+  }
+
   function renderOfficialStrip() {
     const frag = document.createDocumentFragment();
     officialAdmins.forEach((admin) => {
@@ -406,10 +447,7 @@
       btn.appendChild(img);
       btn.appendChild(plate);
 
-      btn.addEventListener('mouseenter', () => showMascotQuip(btn, admin.id, 0));
-      btn.addEventListener('focus', () => showMascotQuip(btn, admin.id, 0));
-      btn.addEventListener('mouseleave', () => hideMascotQuip(btn));
-      btn.addEventListener('blur', () => hideMascotQuip(btn));
+      bindMascotQuip(btn, admin.id);
       btn.addEventListener('click', () => openOfficialModal(admin.id, false, btn));
       frag.appendChild(btn);
     });
@@ -654,11 +692,6 @@
       ctaInner.appendChild(ctaSpan);
       cta.appendChild(ctaInner);
 
-      cta.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openDetailModal(group.id, true, cta);
-      });
-
       card.addEventListener('click', () => {
         openDetailModal(group.id, true, cta);
       });
@@ -710,7 +743,7 @@
     const controls = [...overlay.querySelectorAll('button:not(:disabled), a[href], [tabindex="0"]')]
       .filter((element) => element.getClientRects().length);
     const first = controls[0];
-    const last = controls.at(-1);
+    const last = controls[controls.length - 1];
     if (!controls.includes(document.activeElement) || document.activeElement === (event.shiftKey ? first : last)) {
       event.preventDefault();
       (event.shiftKey ? last : first)?.focus();
@@ -1036,13 +1069,18 @@
       if (nextSort !== 'random' && nextSort === state.sort) return;
       if (nextSort === 'random') {
         shuffleGroups();
-        els.sortRandomBtn.classList.remove('is-shuffling');
-        void els.sortRandomBtn.offsetWidth;
-        els.sortRandomBtn.classList.add('is-shuffling');
+        if (motionAllowed()) {
+          els.sortRandomBtn.classList.remove('is-shuffling');
+          void els.sortRandomBtn.offsetWidth;
+          els.sortRandomBtn.classList.add('is-shuffling');
+        }
       }
       state.sort = nextSort;
       syncPressedButtons(els.sortControl, 'sort', state.sort);
       transitionDirectory();
+    });
+    els.sortRandomBtn.addEventListener('animationend', (event) => {
+      if (event.animationName === 'diceSpin') els.sortRandomBtn.classList.remove('is-shuffling');
     });
 
     els.categoryChips.addEventListener('click', (e) => {
@@ -1075,10 +1113,7 @@
     });
 
     if (els.submitNozomiBtn) {
-      els.submitNozomiBtn.addEventListener('mouseenter', () => showMascotQuip(els.submitNozomiBtn, 'nozomi', 0));
-      els.submitNozomiBtn.addEventListener('focus', () => showMascotQuip(els.submitNozomiBtn, 'nozomi', 0));
-      els.submitNozomiBtn.addEventListener('mouseleave', () => hideMascotQuip(els.submitNozomiBtn));
-      els.submitNozomiBtn.addEventListener('blur', () => hideMascotQuip(els.submitNozomiBtn));
+      bindMascotQuip(els.submitNozomiBtn, 'nozomi');
       els.submitNozomiBtn.addEventListener('click', () => showMascotQuip(els.submitNozomiBtn, 'nozomi', 1800));
     }
 
@@ -1134,7 +1169,7 @@
 
   // ===== Comic Onomatopoeia Popups =====
   function spawnComicSfx(x, y, text, color) {
-    if (!text || reducedMotionQuery.matches) return;
+    if (!text || !motionAllowed()) return;
     const active = document.querySelectorAll('.comic-sfx');
     if (active.length >= 4) {
       active[0].remove();
@@ -1145,23 +1180,23 @@
     sfx.setAttribute('aria-hidden', 'true');
     sfx.textContent = text;
 
-    const clampedX = Math.max(48, Math.min(window.innerWidth - 48, x));
-    const clampedY = Math.max(44, Math.min(window.innerHeight - 24, y));
+    document.body.appendChild(sfx);
+    const edge = Math.min(sfx.offsetWidth * 0.6 + 6, window.innerWidth / 2);
+    const clampedX = Math.max(edge, Math.min(window.innerWidth - edge, x));
+    const topEdge = Math.min(sfx.offsetHeight * 2 + 10, window.innerHeight / 2);
+    const clampedY = Math.max(topEdge, Math.min(window.innerHeight - 24, y));
     const tilt = ((Math.random() - 0.5) * 18).toFixed(1);
     sfx.style.left = `${clampedX}px`;
     sfx.style.top = `${clampedY}px`;
     sfx.style.setProperty('--sfx-tilt', `${tilt}deg`);
     if (color) sfx.style.setProperty('--sfx-color', color);
 
-    document.body.appendChild(sfx);
-    let cleaned = false;
     const cleanup = () => {
-      if (cleaned) return;
-      cleaned = true;
+      clearTimeout(timer);
       sfx.remove();
     };
+    const timer = setTimeout(cleanup, 700);
     sfx.addEventListener('animationend', cleanup, { once: true });
-    setTimeout(cleanup, 700);
   }
 
   // ===== Chibi Confetti Click Burst =====
@@ -1224,7 +1259,7 @@
     }
 
     function spawnChibiBurst(originX, originY, preferredId) {
-      if (reducedMotionQuery.matches) return;
+      if (!motionAllowed()) return;
 
       const isFever = document.body.classList.contains('fever-mode');
       const chibiCount = isFever ? 13 : 10;
@@ -1287,13 +1322,19 @@
         });
       }
 
-      if (!rafId) {
+      if (rafId === null) {
         lastTime = performance.now();
         rafId = requestAnimationFrame(tick);
       }
     }
 
     triggerConfettiBurst = spawnChibiBurst;
+    onMotionInterrupted(() => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = null;
+      particles.length = 0;
+      ctx.clearRect(0, 0, viewW, viewH);
+    });
 
     function drawSparkle(size, color) {
       ctx.beginPath();
@@ -1384,10 +1425,19 @@
       }
     }
 
+  }
+
+  function initClickEffects() {
+    onMotionInterrupted(() => {
+      activeViewTransition?.transition.skipTransition();
+      els.sortRandomBtn.classList.remove('is-shuffling');
+      document.querySelectorAll('.comic-sfx').forEach((effect) => effect.remove());
+    });
+
     document.addEventListener('click', (e) => {
+      if (!motionAllowed() || !(e.target instanceof Element)) return;
       const btn = e.target.closest('.skew-btn, .card-cta, .chibi-slot, .cat-tab, .hud-btn, .official-tab, .submit-chibis');
-      if (!btn) return;
-      if (btn.classList.contains('modal-close') || btn.id === 'searchClear' || btn.disabled) return;
+      if (!btn || btn.disabled) return;
 
       let originX = e.clientX;
       let originY = e.clientY;
@@ -1398,7 +1448,6 @@
       }
 
       const preferredId = btn.dataset.adminId || null;
-      spawnChibiBurst(originX, originY, preferredId);
 
       const isFever = document.body.classList.contains('fever-mode');
       let sfxText = isFever ? 'KIRAMEKI★' : 'DON!!';
@@ -1427,7 +1476,16 @@
         sfxColor = isFever ? '#FFC933' : '#FF6B00';
       }
 
-      spawnComicSfx(originX, originY - 12, sfxText, sfxColor);
+      const play = () => {
+        triggerConfettiBurst?.(originX, originY, preferredId);
+        spawnComicSfx(originX, originY - 12, sfxText, sfxColor);
+      };
+      const transition = activeViewTransition?.transition;
+      if (transition) {
+        transition.ready.then(play, play);
+      } else {
+        play();
+      }
     });
   }
 
@@ -1438,9 +1496,23 @@
     });
   }
 
+  function playOverlayEffect(overlay, fallbackMs) {
+    const finish = () => {
+      clearTimeout(timer);
+      overlay.removeEventListener('animationend', finish);
+      overlay.classList.remove('is-playing');
+      overlay.hidden = true;
+    };
+    overlay.addEventListener('animationend', finish);
+    overlay.hidden = false;
+    overlay.classList.add('is-playing');
+    const timer = setTimeout(finish, fallbackMs);
+    return finish;
+  }
+
   // ===== Opening Manga Slash Curtain =====
   function initIntroSlash() {
-    if (!els.introCurtain || reducedMotionQuery.matches) return;
+    if (!els.introCurtain || !motionAllowed()) return;
     const forceIntro = new URLSearchParams(window.location.search).get('intro') === '1';
     if (!forceIntro && window.location.hash.startsWith('#group=')) return;
 
@@ -1453,19 +1525,13 @@
       if (!forceIntro) return;
     }
 
-    els.introCurtain.hidden = false;
-    void els.introCurtain.offsetWidth;
-    els.introCurtain.classList.add('is-playing');
-    setTimeout(() => {
-      els.introCurtain.classList.remove('is-playing');
-      els.introCurtain.hidden = true;
-    }, 800);
+    onMotionInterrupted(playOverlayEffect(els.introCurtain, 850));
   }
 
   // ===== Secret 燦 · Kirameki Fever Mode =====
   function initKiramekiFever() {
     let feverActive = false;
-    let cutinTimer = null;
+    let stopCutin = null;
     let tapCount = 0;
     let lastTapAt = 0;
     let tapAnimTimer = null;
@@ -1485,11 +1551,25 @@
     let konamiIdx = 0;
     let lastKeyAt = 0;
 
+    onMotionInterrupted(() => {
+      stopCutin?.();
+      stopCutin = null;
+      clearTimeout(tapAnimTimer);
+      els.jongSecretBtn?.classList.remove('is-tapped');
+    });
+
     function setFeverMode(active, opts = {}) {
+      cancelViewTransition();
       feverActive = Boolean(active);
       document.body.classList.toggle('fever-mode', feverActive);
       if (els.feverExitBtn) {
+        const wasFocused = document.activeElement === els.feverExitBtn;
         els.feverExitBtn.hidden = !feverActive;
+        if (!feverActive && wasFocused) {
+          const crest = els.jongSecretBtn?.getBoundingClientRect();
+          const crestVisible = crest && crest.top >= 0 && crest.bottom <= window.innerHeight;
+          (crestVisible ? els.jongSecretBtn : els.searchInput).focus({ preventScroll: true });
+        }
       }
 
       const themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -1505,31 +1585,12 @@
         }
       } catch (_) {}
 
-      if (cutinTimer) {
-        clearTimeout(cutinTimer);
-        cutinTimer = null;
-      }
-
-      if (els.feverCutin) {
-        if (feverActive && opts.cutin && !reducedMotionQuery.matches) {
-          els.feverCutin.classList.remove('is-playing');
-          els.feverCutin.hidden = false;
-          void els.feverCutin.offsetWidth;
-          els.feverCutin.classList.add('is-playing');
-          cutinTimer = setTimeout(() => {
-            els.feverCutin.classList.remove('is-playing');
-            els.feverCutin.hidden = true;
-            cutinTimer = null;
-          }, 950);
-        } else {
-          els.feverCutin.classList.remove('is-playing');
-          els.feverCutin.hidden = true;
-        }
-      }
-
-      if (feverActive && opts.cutin && triggerConfettiBurst) {
-        triggerConfettiBurst(window.innerWidth * 0.28, window.innerHeight * 0.42);
-        triggerConfettiBurst(window.innerWidth * 0.72, window.innerHeight * 0.42);
+      stopCutin?.();
+      stopCutin = null;
+      if (feverActive && opts.cutin && motionAllowed()) {
+        if (els.feverCutin) stopCutin = playOverlayEffect(els.feverCutin, 1000);
+        triggerConfettiBurst?.(window.innerWidth * 0.28, window.innerHeight * 0.42);
+        triggerConfettiBurst?.(window.innerWidth * 0.72, window.innerHeight * 0.42);
       }
 
       if (!opts.silent) {
@@ -1539,11 +1600,13 @@
 
     if (els.jongSecretBtn) {
       els.jongSecretBtn.addEventListener('click', () => {
-        els.jongSecretBtn.classList.add('is-tapped');
-        if (tapAnimTimer) clearTimeout(tapAnimTimer);
-        tapAnimTimer = setTimeout(() => {
-          els.jongSecretBtn.classList.remove('is-tapped');
-        }, 180);
+        if (motionAllowed()) {
+          els.jongSecretBtn.classList.add('is-tapped');
+          clearTimeout(tapAnimTimer);
+          tapAnimTimer = setTimeout(() => {
+            els.jongSecretBtn.classList.remove('is-tapped');
+          }, 180);
+        }
 
         const now = Date.now();
         if (now - lastTapAt > 2500) {
@@ -1572,6 +1635,7 @@
 
     document.addEventListener('keydown', (e) => {
       const target = e.target;
+      if (e.defaultPrevented || e.repeat || e.isComposing || getOpenModal()) return;
       if (
         target &&
         (target.tagName === 'INPUT' ||
@@ -1630,6 +1694,7 @@
     renderDirectory();
     bindEvents();
     initChibiConfetti();
+    initClickEffects();
     initIntroSlash();
     initKiramekiFever();
     handleHashDeepLink();
