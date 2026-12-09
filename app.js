@@ -723,7 +723,9 @@
           },
           () => {
             srcCover.style.viewTransitionName = '';
-            srcCard.style.viewTransitionName = `group-card-${closingId}`;
+            if (state.activeGroupId !== closingId && srcCard.isConnected) {
+              srcCard.style.viewTransitionName = `group-card-${closingId}`;
+            }
           }
         );
         return;
