@@ -23,6 +23,7 @@
 
   // ===== DOM References =====
   const els = {
+    introCurtain: document.getElementById('introCurtain'),
     topUpdateTag: document.getElementById('topUpdateTag'),
     topSubmitLink: document.getElementById('topSubmitLink'),
     bannerSubmitLink: document.getElementById('bannerSubmitLink'),
@@ -1255,6 +1256,30 @@
     });
   }
 
+  // ===== Opening Manga Slash Curtain =====
+  function initIntroSlash() {
+    if (!els.introCurtain || reducedMotionQuery.matches) return;
+    const forceIntro = new URLSearchParams(window.location.search).get('intro') === '1';
+    if (!forceIntro && window.location.hash.startsWith('#group=')) return;
+
+    try {
+      if (!forceIntro && sessionStorage.getItem('acahku_intro_seen') === '1') {
+        return;
+      }
+      sessionStorage.setItem('acahku_intro_seen', '1');
+    } catch (_) {
+      if (!forceIntro) return;
+    }
+
+    els.introCurtain.hidden = false;
+    void els.introCurtain.offsetWidth;
+    els.introCurtain.classList.add('is-playing');
+    setTimeout(() => {
+      els.introCurtain.classList.remove('is-playing');
+      els.introCurtain.hidden = true;
+    }, 800);
+  }
+
   // ===== Init =====
   function init() {
     shuffleGroups();
@@ -1265,6 +1290,7 @@
     renderDirectory();
     bindEvents();
     initChibiConfetti();
+    initIntroSlash();
     handleHashDeepLink();
     if (document.readyState === 'complete') {
       setTimeout(preloadOfficialQrs, 800);
