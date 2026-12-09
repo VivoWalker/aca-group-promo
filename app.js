@@ -6,7 +6,7 @@
 
   const { site, officialAdmins, categories, groups, updateLogs } = data;
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let vtBusy = false;
+  let activeViewTransition = null;
   let triggerConfettiBurst = null;
 
   // ===== State =====
@@ -50,7 +50,6 @@
     submitNozomiBtn: document.getElementById('submitNozomiBtn'),
 
     detailOverlay: document.getElementById('detailOverlay'),
-    detailModal: document.getElementById('detailModal'),
     detailClose: document.getElementById('detailClose'),
     detailCoverWrap: document.getElementById('detailCoverWrap'),
     detailBadges: document.getElementById('detailBadges'),
@@ -83,33 +82,71 @@
   };
 
   function canUseViewTransition() {
-    return typeof document.startViewTransition === 'function' && !reducedMotionQuery.matches;
+    return typeof document.startViewTransition === 'function' &&
+      !reducedMotionQuery.matches && els.introCurtain.hidden && els.feverCutin.hidden;
   }
 
-  function runViewTransition(domUpdateFn, onFinally) {
-    if (!canUseViewTransition() || vtBusy) {
-      domUpdateFn();
-      if (typeof onFinally === 'function') onFinally();
+  function cancelViewTransition(keepDirectoryUpdate = true) {
+    if (!activeViewTransition) return false;
+    const { transition, finish, completeDirectoryUpdate } = activeViewTransition;
+    transition.skipTransition();
+    finish();
+    if (keepDirectoryUpdate) completeDirectoryUpdate?.();
+    return true;
+  }
+
+  function runViewTransition(update, { prepare, afterUpdate, cleanup, opensDetail = false, isDirectory = false }) {
+    const interrupted = cancelViewTransition(!isDirectory);
+    if (interrupted || !canUseViewTransition()) {
+      update(false);
       return;
     }
-    vtBusy = true;
-    let vt;
+
+    prepare();
+    let updated = false;
+    function applyUpdate(animated) {
+      if (updated) return;
+      updated = true;
+      update(animated);
+    }
+
+    const job = {
+      opensDetail,
+      completeDirectoryUpdate: isDirectory ? () => applyUpdate(false) : null,
+      finish() {
+        if (activeViewTransition !== job) return;
+        activeViewTransition = null;
+        cleanup();
+      }
+    };
+    activeViewTransition = job;
+
     try {
-      vt = document.startViewTransition(() => {
-        domUpdateFn();
+      job.transition = document.startViewTransition(() => {
+        // A skipped transition still calls its update callback later.
+        if (activeViewTransition !== job) return;
+        applyUpdate(true);
+        afterUpdate?.();
       });
     } catch (_) {
-      vtBusy = false;
-      domUpdateFn();
-      if (typeof onFinally === 'function') onFinally();
+      job.finish();
+      applyUpdate(false);
       return;
     }
-    Promise.resolve(vt.finished)
-      .catch(() => {})
-      .finally(() => {
-        vtBusy = false;
-        if (typeof onFinally === 'function') onFinally();
-      });
+    job.transition.ready.catch(() => {});
+    job.transition.finished.then(job.finish, (error) => {
+      job.finish();
+      console.error(error);
+    });
+  }
+
+  function transitionDirectory() {
+    const root = document.documentElement;
+    runViewTransition(() => renderDirectory(false), {
+      isDirectory: true,
+      prepare: () => root.classList.add('is-transitioning-directory'),
+      cleanup: () => root.classList.remove('is-transitioning-directory')
+    });
   }
 
   // ===== Inline SVG Helpers =====
@@ -488,7 +525,7 @@
       const card = document.createElement('article');
       card.className = `intel-card${group.isNew ? ' is-new' : ''}${animateCards ? '' : ' no-enter-anim'}`;
       card.dataset.groupId = group.id;
-      card.style.viewTransitionName = `group-card-${group.id}`;
+      card.style.setProperty('--card-transition-name', `group-card-${group.id}`);
       if (animateCards) {
         card.style.animationDelay = `${Math.min(idx * 25, 220)}ms`;
       }
@@ -678,70 +715,85 @@
     }
   }
 
-  function closeAllModals(restoreFocus = true, useTransition = true) {
+  function hideAllModals(restoreFocus) {
     const hadDetail = !els.detailOverlay.hidden;
-    const closingId = state.activeGroupId;
+    qrLoadTokens.detail += 1;
+    qrLoadTokens.official += 1;
+    els.detailOverlay.hidden = true;
+    els.detailOverlay.classList.remove('no-enter-anim');
+    els.officialOverlay.hidden = true;
+    els.updateLogOverlay.hidden = true;
+    state.activeGroupId = null;
 
-    const finishClose = () => {
-      qrLoadTokens.detail += 1;
-      qrLoadTokens.official += 1;
-      els.detailOverlay.hidden = true;
-      els.officialOverlay.hidden = true;
-      els.updateLogOverlay.hidden = true;
-      els.detailModal.classList.remove('vt-morphing');
-      els.detailCoverWrap.style.viewTransitionName = '';
-      state.activeGroupId = null;
-
-      if (hadDetail && window.location.hash.startsWith('#group=')) {
-        try {
-          history.replaceState(null, '', window.location.pathname + window.location.search);
-        } catch (_) {
-          window.location.hash = '';
-        }
-      }
-
-      syncScrollLock();
-
-      if (restoreFocus && state.lastFocusedEl && typeof state.lastFocusedEl.focus === 'function') {
-        state.lastFocusedEl.focus();
-        state.lastFocusedEl = null;
-      }
-    };
-
-    if (hadDetail && useTransition && canUseViewTransition() && !vtBusy && closingId && !els.cardGrid.hidden) {
-      const srcCard = els.cardGrid.querySelector(`.intel-card[data-group-id="${CSS.escape(closingId)}"]`);
-      const srcCover = srcCard ? srcCard.querySelector('.card-cover') : null;
-      if (srcCard && srcCover) {
-        srcCard.style.viewTransitionName = '';
-        els.detailModal.classList.add('vt-morphing');
-        els.detailCoverWrap.style.viewTransitionName = 'active-group-cover';
-        runViewTransition(
-          () => {
-            els.detailCoverWrap.style.viewTransitionName = '';
-            finishClose();
-            srcCover.style.viewTransitionName = 'active-group-cover';
-          },
-          () => {
-            srcCover.style.viewTransitionName = '';
-            if (state.activeGroupId !== closingId && srcCard.isConnected) {
-              srcCard.style.viewTransitionName = `group-card-${closingId}`;
-            }
-          }
-        );
-        return;
+    if (hadDetail && window.location.hash.startsWith('#group=')) {
+      try {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      } catch (_) {
+        window.location.hash = '';
       }
     }
 
-    finishClose();
+    syncScrollLock();
+
+    if (restoreFocus && state.lastFocusedEl && typeof state.lastFocusedEl.focus === 'function') {
+      state.lastFocusedEl.focus();
+      state.lastFocusedEl = null;
+    }
+  }
+
+  function getCardCoverForMorph(groupId) {
+    // The mobile layout puts the cover after the QR and description, below the fold.
+    if (window.matchMedia('(max-width: 720px)').matches || els.cardGrid.hidden || !canUseViewTransition()) {
+      return null;
+    }
+    const cover = els.cardGrid.querySelector(`[data-group-id="${CSS.escape(groupId)}"] .card-cover`);
+    if (!cover) return null;
+    const rect = cover.getBoundingClientRect();
+    const hudBottom = els.categoryChips.closest('.hud-nav').getBoundingClientRect().bottom;
+    return rect.top >= Math.max(0, hudBottom) && rect.bottom <= window.innerHeight ? cover : null;
+  }
+
+  function morphDetailCover(fromCover, toCover, update, opensDetail = false) {
+    runViewTransition(update, {
+      opensDetail,
+      prepare() {
+        fromCover.style.viewTransitionName = 'active-group-cover';
+      },
+      afterUpdate() {
+        fromCover.style.viewTransitionName = '';
+        toCover.style.viewTransitionName = 'active-group-cover';
+      },
+      cleanup() {
+        fromCover.style.viewTransitionName = '';
+        toCover.style.viewTransitionName = '';
+      }
+    });
+  }
+
+  function closeAllModals(restoreFocus = true) {
+    const interrupted = cancelViewTransition();
+    if (!anyModalOpen()) return;
+
+    const cardCover = !interrupted && state.activeGroupId ? getCardCoverForMorph(state.activeGroupId) : null;
+    if (cardCover) {
+      const detailRect = els.detailCoverWrap.getBoundingClientRect();
+      const scrollRect = els.detailCoverWrap.parentElement.getBoundingClientRect();
+      if (detailRect.top >= scrollRect.top && detailRect.bottom <= scrollRect.bottom) {
+        morphDetailCover(els.detailCoverWrap, cardCover, () => hideAllModals(restoreFocus));
+        return;
+      }
+    }
+    hideAllModals(restoreFocus);
   }
 
   // ===== Group Detail + QR Modal =====
   function openDetailModal(groupId, updateUrlHash, triggerEl, useTransition = true) {
     const group = groups.find((g) => g.id === groupId);
     if (!group) return;
+    const interrupted = cancelViewTransition();
 
-    const populateDetail = () => {
-      closeAllModals(false, false);
+    const populateDetail = (isMorphing = false) => {
+      hideAllModals(false);
       state.lastFocusedEl = triggerEl || document.activeElement;
       state.activeGroupId = group.id;
 
@@ -823,6 +875,7 @@
       els.detailDownloadBtn.onclick = () => downloadImage(group.qr, `${group.name}_QR`);
       els.detailCopyBtn.onclick = () => copyShareLink(group.id);
 
+      els.detailOverlay.classList.toggle('no-enter-anim', isMorphing);
       els.detailOverlay.hidden = false;
       const detailScroll = els.detailOverlay.querySelector('.modal-scroll');
       if (detailScroll) detailScroll.scrollTop = 0;
@@ -842,32 +895,12 @@
       els.detailClose.focus();
     };
 
-    const srcCard =
-      useTransition && canUseViewTransition() && !vtBusy && els.detailOverlay.hidden && !els.cardGrid.hidden
-        ? els.cardGrid.querySelector(`.intel-card[data-group-id="${CSS.escape(groupId)}"]`)
-        : null;
-    const srcCover = srcCard ? srcCard.querySelector('.card-cover') : null;
-
-    if (srcCard && srcCover) {
-      srcCard.style.viewTransitionName = '';
-      srcCover.style.viewTransitionName = 'active-group-cover';
-      runViewTransition(
-        () => {
-          srcCover.style.viewTransitionName = '';
-          populateDetail();
-          els.detailModal.classList.add('vt-morphing');
-          els.detailCoverWrap.style.viewTransitionName = 'active-group-cover';
-        },
-        () => {
-          els.detailCoverWrap.style.viewTransitionName = '';
-          els.detailModal.classList.remove('vt-morphing');
-          srcCard.style.viewTransitionName = `group-card-${groupId}`;
-        }
-      );
-      return;
+    const sourceCover = useTransition && !interrupted && !anyModalOpen() ? getCardCoverForMorph(groupId) : null;
+    if (sourceCover) {
+      morphDetailCover(sourceCover, els.detailCoverWrap, populateDetail, true);
+    } else {
+      populateDetail();
     }
-
-    populateDetail();
   }
 
   // ===== Official Admin Modal =====
@@ -929,7 +962,8 @@
   }
 
   function openOfficialModal(adminId, showPoster, triggerEl) {
-    closeAllModals(false, false);
+    cancelViewTransition();
+    hideAllModals(false);
     state.lastFocusedEl = triggerEl || document.activeElement;
     state.activeAdminId = adminId || officialAdmins[0].id;
     state.posterView = Boolean(showPoster);
@@ -944,7 +978,8 @@
 
   // ===== Update Log Modal =====
   function openUpdateLogModal(triggerEl) {
-    closeAllModals(false, false);
+    cancelViewTransition();
+    hideAllModals(false);
     state.lastFocusedEl = triggerEl || document.activeElement;
     els.updateLogOverlay.hidden = false;
     const logScroll = els.updateLogOverlay.querySelector('.modal-scroll');
@@ -956,16 +991,17 @@
   // ===== Event Bindings =====
   function bindEvents() {
     els.searchInput.addEventListener('input', () => {
+      cancelViewTransition(false);
       state.query = els.searchInput.value;
       els.searchClear.hidden = state.query.length === 0;
-      renderDirectory();
+      renderDirectory(false);
     });
 
     els.searchClear.addEventListener('click', () => {
       state.query = '';
       els.searchInput.value = '';
       els.searchClear.hidden = true;
-      runViewTransition(() => renderDirectory(false));
+      transitionDirectory();
       els.searchInput.focus();
     });
 
@@ -976,7 +1012,7 @@
       els.platformControl.querySelectorAll('.hud-btn').forEach((b) => {
         b.classList.toggle('active', b === btn);
       });
-      runViewTransition(() => renderDirectory(false));
+      transitionDirectory();
     });
 
     els.sortControl.addEventListener('click', (e) => {
@@ -993,7 +1029,7 @@
       els.sortControl.querySelectorAll('.hud-btn').forEach((b) => {
         b.classList.toggle('active', b === btn);
       });
-      runViewTransition(() => renderDirectory(false));
+      transitionDirectory();
     });
 
     els.categoryChips.addEventListener('click', (e) => {
@@ -1005,7 +1041,7 @@
         c.classList.toggle('active', active);
         c.setAttribute('aria-selected', active ? 'true' : 'false');
       });
-      runViewTransition(() => renderDirectory(false));
+      transitionDirectory();
     });
 
     els.resetFiltersBtn.addEventListener('click', () => {
@@ -1017,10 +1053,8 @@
       els.platformControl.querySelectorAll('.hud-btn').forEach((b) => {
         b.classList.toggle('active', b.dataset.platform === 'all');
       });
-      runViewTransition(() => {
-        renderCategoryChips();
-        renderDirectory(false);
-      });
+      renderCategoryChips();
+      transitionDirectory();
     });
 
     els.emptyOfficialBtn.addEventListener('click', () => {
@@ -1060,7 +1094,7 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && anyModalOpen()) {
+      if (e.key === 'Escape' && (anyModalOpen() || activeViewTransition?.opensDetail)) {
         closeAllModals(true);
       }
     });
@@ -1076,7 +1110,8 @@
         openDetailModal(id, false, null, false);
       }
     } else if (!els.detailOverlay.hidden) {
-      closeAllModals(false, false);
+      cancelViewTransition();
+      hideAllModals(false);
     }
   }
 

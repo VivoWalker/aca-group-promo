@@ -1064,7 +1064,7 @@ a {
   overflow: hidden;
   cursor: pointer;
   transition: transform 0.22s var(--ease-snap), box-shadow 0.22s var(--ease-snap);
-  animation: cardSlashIn 0.34s var(--ease-snap) both;
+  animation: cardSlashIn 0.34s var(--ease-snap) backwards;
 }
 
 .intel-card.no-enter-anim {
@@ -1625,7 +1625,8 @@ a {
   animation: modalPopIn 0.22s var(--ease-snap);
 }
 
-.modal-panel.vt-morphing {
+.modal-overlay.no-enter-anim,
+.modal-overlay.no-enter-anim .modal-panel {
   animation: none;
 }
 
@@ -2383,6 +2384,7 @@ a {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
@@ -2922,12 +2924,16 @@ body.fever-mode .submit-stage {
 }
 
 @supports (view-transition-name: none) {
-  .hud-nav {
+  .is-transitioning-directory .hud-nav {
     view-transition-name: hud-nav;
   }
 
-  .chibi-confetti-canvas {
-    view-transition-name: none;
+  .is-transitioning-directory .intel-card {
+    view-transition-name: var(--card-transition-name);
+  }
+
+  ::view-transition {
+    pointer-events: none;
   }
 
   ::view-transition-group(*) {
