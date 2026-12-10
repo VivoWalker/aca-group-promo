@@ -2669,6 +2669,10 @@ a {
    Feature #4: Opening Diagonal Slash Curtain & Kinetic Manga Ticker
    ========================================================================== */
 .intro-curtain {
+  --intro-seam-offset: min(8%, 16vh);
+  --intro-seam-top: calc(50% + var(--intro-seam-offset));
+  --intro-seam-bottom: calc(50% - var(--intro-seam-offset));
+  --intro-panel-travel: calc(var(--intro-seam-top) + 2px);
   position: fixed;
   inset: 0;
   z-index: 3000;
@@ -2685,44 +2689,68 @@ a {
 }
 
 .intro-panel-left {
-  clip-path: polygon(0 0, 58% 0, 42% 100%, 0 100%);
+  --intro-panel-offset: calc(0px - var(--intro-panel-travel));
+  clip-path: polygon(
+    0 0,
+    calc(var(--intro-seam-top) + 1px) 0,
+    calc(var(--intro-seam-bottom) + 1px) 100%,
+    0 100%
+  );
   background: linear-gradient(145deg, #E01A22 0%, #B81118 100%);
 }
 
 .intro-panel-right {
-  clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%);
+  --intro-panel-offset: var(--intro-panel-travel);
+  clip-path: polygon(var(--intro-seam-top) 0, 100% 0, 100% 100%, var(--intro-seam-bottom) 100%);
   background: linear-gradient(145deg, #1E1B8A 0%, #2D2AC2 100%);
 }
 
 .intro-slash-beam {
   position: absolute;
-  width: 10px;
-  height: 150%;
-  background: var(--yellow);
-  box-shadow: 0 0 0 3px #111114;
-  transform: rotate(10deg) scaleY(0);
-  transform-origin: center;
+  inset: 0;
+  clip-path: inset(50% 0);
+  opacity: 0;
   z-index: 2;
+}
+
+.intro-slash-beam::before,
+.intro-slash-beam::after {
+  --intro-beam-half-width: 8px;
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #111114;
+  clip-path: polygon(
+    calc(var(--intro-seam-top) - var(--intro-beam-half-width)) 0,
+    calc(var(--intro-seam-top) + var(--intro-beam-half-width)) 0,
+    calc(var(--intro-seam-bottom) + var(--intro-beam-half-width)) 100%,
+    calc(var(--intro-seam-bottom) - var(--intro-beam-half-width)) 100%
+  );
+}
+
+.intro-slash-beam::after {
+  --intro-beam-half-width: 5px;
+  background: var(--yellow);
 }
 
 .intro-crest {
   position: relative;
   z-index: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
   opacity: 0;
   transform: scale(0.86);
 }
 
 .intro-logos {
-  display: inline-flex;
+  --intro-logo-slot: clamp(40px, min(20vw, 34vh), 72px);
+  display: grid;
+  grid-template-columns: var(--intro-logo-slot) auto var(--intro-logo-slot);
   align-items: center;
+  justify-items: center;
   gap: 14px;
 }
 
 .intro-logos img {
+  height: auto;
   object-fit: contain;
   filter:
     drop-shadow(2px 0 0 #FFFFFF)
@@ -2742,6 +2770,11 @@ a {
 }
 
 .intro-tag {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 24px);
   padding: 4px 16px;
   background: #111114;
   color: var(--yellow);
@@ -2750,47 +2783,39 @@ a {
   font-family: var(--font-cond);
   font-style: italic;
   font-weight: 800;
-  font-size: 16px;
+  font-size: clamp(12px, 4.1vw, 16px);
   letter-spacing: 0.1em;
-  transform: skewX(-12deg);
+  text-align: center;
+  transform: translateX(-50%) skewX(-12deg);
 }
 
-.intro-curtain.is-playing .intro-panel-left {
-  animation: introCurtainLeft 0.76s var(--ease-snap) forwards;
-}
-
-.intro-curtain.is-playing .intro-panel-right {
-  animation: introCurtainRight 0.76s var(--ease-snap) forwards;
+.intro-curtain.is-playing .intro-panel {
+  animation: introCurtainOpen var(--intro-duration) cubic-bezier(0.45, 0, 0.25, 1) forwards;
 }
 
 .intro-curtain.is-playing .intro-slash-beam {
-  animation: introBeamFlash 0.76s var(--ease-snap) forwards;
+  animation: introBeamFlash var(--intro-duration) ease-out forwards;
 }
 
 .intro-curtain.is-playing .intro-crest {
-  animation: introCrestPop 0.76s var(--ease-snap) forwards;
+  animation: introCrestPop var(--intro-duration) var(--ease-snap) forwards;
 }
 
-@keyframes introCurtainLeft {
-  0%, 55% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-110%, 0, 0); }
-}
-
-@keyframes introCurtainRight {
-  0%, 55% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(110%, 0, 0); }
+@keyframes introCurtainOpen {
+  0%, 44% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(var(--intro-panel-offset), 0, 0); }
 }
 
 @keyframes introBeamFlash {
-  0% { transform: rotate(10deg) scaleY(0); opacity: 0; }
-  28%, 54% { transform: rotate(10deg) scaleY(1); opacity: 1; }
-  85%, 100% { transform: rotate(10deg) scaleY(1.1); opacity: 0; }
+  0% { clip-path: inset(50% 0); opacity: 0; }
+  24%, 42% { clip-path: inset(0); opacity: 1; }
+  56%, 100% { clip-path: inset(0); opacity: 0; }
 }
 
 @keyframes introCrestPop {
   0% { opacity: 0; transform: scale(0.84); }
-  26%, 54% { opacity: 1; transform: scale(1); }
-  88%, 100% { opacity: 0; transform: scale(1.06); }
+  24%, 53% { opacity: 1; transform: scale(1); }
+  82%, 100% { opacity: 0; transform: scale(1.04); }
 }
 
 .ticker-strip {

@@ -1526,16 +1526,24 @@
   }
 
   function playOverlayEffect(overlay, fallbackMs) {
+    let timer;
+    const armFallback = () => {
+      clearTimeout(timer);
+      timer = setTimeout(finish, fallbackMs);
+    };
     const finish = () => {
       clearTimeout(timer);
+      overlay.removeEventListener('animationstart', armFallback);
       overlay.removeEventListener('animationend', finish);
       overlay.classList.remove('is-playing');
       overlay.hidden = true;
     };
+    // Layout can delay the first animated frame after the overlay is shown.
+    overlay.addEventListener('animationstart', armFallback, { once: true });
     overlay.addEventListener('animationend', finish);
     overlay.hidden = false;
     overlay.classList.add('is-playing');
-    const timer = setTimeout(finish, fallbackMs);
+    armFallback();
     return finish;
   }
 
@@ -1555,7 +1563,9 @@
       if (!forceIntro) return;
     }
 
-    onMotionInterrupted(playOverlayEffect(els.introCurtain, 850));
+    const duration = 1200;
+    els.introCurtain.style.setProperty('--intro-duration', `${duration}ms`);
+    onMotionInterrupted(playOverlayEffect(els.introCurtain, duration + 150));
   }
 
   // ===== Secret 燦 · Kirameki Fever Mode =====
