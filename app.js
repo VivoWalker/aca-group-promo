@@ -5,19 +5,31 @@
   if (!data) return;
 
   const { site, officialAdmins, categories, groups, updateLogs } = data;
+  const zhConv = window.ACA_ZH || {
+    toTraditional: (s) => String(s ?? ''),
+    toSimplified: (s) => String(s ?? '')
+  };
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const compactHudQuery = window.matchMedia('(max-width: 720px), (pointer: coarse) and (max-height: 500px)');
   const coarsePointerQuery = window.matchMedia('(pointer: coarse)');
+  const isWeChatBrowser = /MicroMessenger/i.test(navigator.userAgent);
+  document.documentElement.classList.toggle('is-wechat-browser', isWeChatBrowser);
+
+  const BASE_TITLE = '港大 ACG 同好群指南 · 香港大学动漫联盟 ACAHKU';
+  const BASE_DESC = '香港大学动漫联盟（ACAHKU）官方同好群目录：按兴趣圈层与关键词快速发现港大校内二游、番剧、轻小说、音游、偶像、板绘、COS 与跑团社群，支持扫码直达与官方总群引导。';
+
   let activeViewTransition = null;
   let triggerConfettiBurst = null;
 
   // ===== State =====
   const state = {
+    lang: 'hans',
     category: 'all',
     platform: 'all',
     sort: 'random',
     query: '',
     randomOrder: new Map(),
+    detailNavIds: [],
     activeGroupId: null,
     activeAdminId: officialAdmins[0].id,
     posterView: false,
@@ -30,6 +42,8 @@
     jongSecretBtn: document.getElementById('jongSecretBtn'),
     feverCutin: document.getElementById('feverCutin'),
     feverExitBtn: document.getElementById('feverExitBtn'),
+    langToggleBtn: document.getElementById('langToggleBtn'),
+    langToggleLabel: document.getElementById('langToggleLabel'),
     topUpdateTag: document.getElementById('topUpdateTag'),
     topSubmitLink: document.getElementById('topSubmitLink'),
     bannerSubmitLink: document.getElementById('bannerSubmitLink'),
@@ -62,8 +76,14 @@
     detailMeta: document.getElementById('detailMeta'),
     detailQrFrame: document.querySelector('#detailOverlay .qr-frame'),
     detailQrTip: document.getElementById('detailQrTip'),
+    detailCopyQqBtn: document.getElementById('detailCopyQqBtn'),
+    detailCopyQqLabel: document.getElementById('detailCopyQqLabel'),
     detailDownloadBtn: document.getElementById('detailDownloadBtn'),
     detailCopyBtn: document.getElementById('detailCopyBtn'),
+    detailNavBar: document.getElementById('detailNavBar'),
+    detailPrevBtn: document.getElementById('detailPrevBtn'),
+    detailNextBtn: document.getElementById('detailNextBtn'),
+    detailNavPos: document.getElementById('detailNavPos'),
 
     officialOverlay: document.getElementById('officialOverlay'),
     officialClose: document.getElementById('officialClose'),
@@ -85,6 +105,98 @@
   };
   const modalOverlays = [els.detailOverlay, els.officialOverlay, els.updateLogOverlay];
   const backgroundControls = document.querySelectorAll('.stage-hero, .hud-nav, .main-content, .page-footer, #feverExitBtn');
+
+  function detectInitialLang() {
+    const param = (new URLSearchParams(window.location.search).get('lang') || '').toLowerCase();
+    if (['hant', 'zh-hant', 'tc', 'hk', 'tw'].includes(param)) return 'hant';
+    if (['hans', 'zh-hans', 'sc', 'cn'].includes(param)) return 'hans';
+    try {
+      const saved = localStorage.getItem('acahku_lang');
+      if (saved === 'hant' || saved === 'hans') return saved;
+    } catch (_) {}
+    const locales = navigator.languages?.length ? navigator.languages : [navigator.language || ''];
+    for (const rawLoc of locales) {
+      const loc = String(rawLoc || '').toLowerCase();
+      if (!loc) continue;
+      if (loc.startsWith('zh-hk') || loc.startsWith('zh-tw') || loc.startsWith('zh-mo') || loc.includes('hant')) {
+        return 'hant';
+      }
+      if (loc.startsWith('zh-cn') || loc.startsWith('zh-sg') || loc.includes('hans')) {
+        return 'hans';
+      }
+    }
+    return 'hans';
+  }
+
+  function zh(text) {
+    const s = text == null ? '' : String(text);
+    return state.lang === 'hant' ? zhConv.toTraditional(s) : s;
+  }
+
+  function normSearch(text) {
+    return zhConv.toSimplified(String(text || '')).toLowerCase();
+  }
+
+  const DYNAMIC_CONTAINER_IDS = new Set([
+    'heroStats', 'officialAdminStrip', 'categoryChips', 'resultReadout', 'cardGrid',
+    'detailBadges', 'detailTitle', 'detailTags', 'detailDesc', 'detailMeta',
+    'detailQrTip', 'detailCopyQqLabel', 'detailNavPos', 'officialTabs',
+    'officialAdminHandle', 'officialPosterToggleLabel', 'updateLogList', 'toast', 'langToggleBtn'
+  ]);
+  const staticTextNodes = [];
+  const staticAttrNodes = [];
+  const I18N_ATTRS = ['placeholder', 'aria-label', 'title', 'data-loading-text'];
+
+  function isExcludedFromStaticI18n(node) {
+    let cur = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    while (cur && cur !== document.body) {
+      if (
+        cur.tagName === 'SCRIPT' ||
+        cur.tagName === 'STYLE' ||
+        cur.tagName === 'SVG' ||
+        cur.hasAttribute('data-no-convert') ||
+        DYNAMIC_CONTAINER_IDS.has(cur.id)
+      ) {
+        return true;
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  }
+
+  function snapshotStaticDom() {
+    if (!document.body) return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const val = node.nodeValue;
+      if (!val || !/[\u4e00-\u9fff]/.test(val)) continue;
+      if (!isExcludedFromStaticI18n(node)) {
+        staticTextNodes.push({ node, source: val });
+      }
+    }
+    document.body.querySelectorAll('*').forEach((el) => {
+      if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'SVG') return;
+      if (isExcludedFromStaticI18n(el)) return;
+      I18N_ATTRS.forEach((attr) => {
+        const val = el.getAttribute(attr);
+        if (val && /[\u4e00-\u9fff]/.test(val)) {
+          staticAttrNodes.push({ el, attr, source: val });
+        }
+      });
+    });
+  }
+
+  function syncPageTitle() {
+    if (state.activeGroupId && els.detailOverlay && !els.detailOverlay.hidden) {
+      const activeGroup = groups.find((g) => g.id === state.activeGroupId);
+      if (activeGroup) {
+        document.title = `${zh(activeGroup.name)} · ${zh(BASE_TITLE)}`;
+        return;
+      }
+    }
+    document.title = zh(BASE_TITLE);
+  }
 
   function motionAllowed() {
     return !reducedMotionQuery.matches && !document.hidden;
@@ -241,7 +353,7 @@
 
     const title = document.createElement('span');
     title.className = 'zine-title';
-    title.textContent = group.name;
+    title.textContent = zh(group.name);
 
     wrap.appendChild(code);
     wrap.appendChild(sub);
@@ -259,7 +371,17 @@
     }, 2400);
   }
 
-  function downloadImage(src, baseName) {
+  function downloadImage(src, baseName, qrFrameEl) {
+    if (isWeChatBrowser) {
+      if (qrFrameEl) {
+        qrFrameEl.classList.remove('is-wx-hint');
+        void qrFrameEl.offsetWidth;
+        qrFrameEl.classList.add('is-wx-hint');
+        setTimeout(() => qrFrameEl.classList.remove('is-wx-hint'), 1000);
+      }
+      showToast(zh('微信内请直接长按上方图片识别或保存到相册'));
+      return;
+    }
     const path = new URL(src, document.baseURI).pathname;
     const ext = path.match(/\.([a-z\d]+)$/i)?.[1] || 'jpg';
     const a = document.createElement('a');
@@ -272,21 +394,23 @@
     a.remove();
   }
 
-  async function copyShareLink(groupId) {
-    const baseUrl = window.location.href.split('#')[0];
-    const shareUrl = `${baseUrl}#group=${encodeURIComponent(groupId)}`;
-
+  async function copyText(text, successMsg, failMsg) {
     let copied = false;
     if (navigator.clipboard?.writeText) {
       try {
-        await navigator.clipboard.writeText(shareUrl);
+        await navigator.clipboard.writeText(text);
         copied = true;
       } catch (_) {
         // Some embedded browsers require the selection-based fallback.
       }
     }
-    if (!copied) copied = fallbackCopy(shareUrl);
-    showToast(copied ? '已复制该群直达链接！' : '复制失败，请手动复制地址栏链接');
+    if (!copied) copied = fallbackCopy(text);
+    showToast(copied ? successMsg : failMsg);
+  }
+
+  function copyShareLink(groupId) {
+    const shareUrl = `${window.location.origin}${window.location.pathname}#group=${encodeURIComponent(groupId)}`;
+    copyText(shareUrl, zh('已复制该群直达链接！'), zh('复制失败，请手动复制地址栏链接'));
   }
 
   function fallbackCopy(text) {
@@ -323,7 +447,7 @@
 
     els.heroStats.innerHTML = `
       <span class="stat-chip"><span class="unskew"><strong>${groups.length}</strong> CIRCLES</span></span>
-      <span class="stat-chip"><span class="unskew">微信 <strong>${wechatCount}</strong> / QQ <strong>${qqCount}</strong></span></span>
+      <span class="stat-chip"><span class="unskew">${zh('微信')} <strong>${wechatCount}</strong> / QQ <strong>${qqCount}</strong></span></span>
       <span class="stat-chip stat-chip-coral"><span class="unskew">UPDATED <strong>${site.lastUpdatedLabel}</strong></span></span>
     `;
   }
@@ -345,7 +469,7 @@
     const prev = mascotQuipState.get(slotEl) || { idx: -1, timer: null };
     if (prev.timer) clearTimeout(prev.timer);
     const nextIdx = (prev.idx + 1) % lines.length;
-    bubble.textContent = lines[nextIdx];
+    bubble.textContent = zh(lines[nextIdx]);
     bubble.classList.add('is-visible');
 
     let timer = null;
@@ -391,13 +515,14 @@
   }
 
   function renderOfficialStrip() {
+    els.officialAdminStrip.innerHTML = '';
     const frag = document.createDocumentFragment();
     officialAdmins.forEach((admin) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'chibi-slot';
       btn.setAttribute('data-admin-id', admin.id);
-      btn.setAttribute('aria-label', `点击获取群管 ${admin.name} 的微信二维码`);
+      btn.setAttribute('aria-label', zh(`点击获取群管 ${admin.name} 的微信二维码`));
 
       const quip = document.createElement('span');
       quip.className = 'mascot-quip';
@@ -406,7 +531,7 @@
       const img = document.createElement('img');
       img.className = 'chibi-sticker';
       img.src = admin.avatar;
-      img.alt = `${admin.name} Q版看板娘`;
+      img.alt = zh(`${admin.name} Q版看板娘`);
       img.loading = 'eager';
 
       const plate = document.createElement('span');
@@ -435,6 +560,7 @@
   }
 
   function renderCategoryChips() {
+    els.categoryChips.innerHTML = '';
     const frag = document.createDocumentFragment();
     categories.forEach((cat) => {
       const count =
@@ -451,7 +577,7 @@
       inner.className = 'unskew';
 
       const label = document.createElement('span');
-      label.textContent = cat.label;
+      label.textContent = zh(cat.label);
 
       const badge = document.createElement('span');
       badge.className = 'cat-count';
@@ -475,6 +601,7 @@
   }
 
   function renderUpdateLogs() {
+    els.updateLogList.innerHTML = '';
     const frag = document.createDocumentFragment();
     updateLogs.forEach((item) => {
       const li = document.createElement('li');
@@ -487,7 +614,7 @@
 
       const text = document.createElement('span');
       text.className = 'update-text';
-      text.textContent = item.text;
+      text.textContent = zh(item.text);
 
       li.appendChild(time);
       li.appendChild(text);
@@ -498,7 +625,7 @@
 
   // ===== Filtering & Directory Grid =====
   function getFilteredGroups() {
-    const rawQuery = state.query.trim().toLowerCase();
+    const rawQuery = normSearch(state.query.trim());
     const tokens = rawQuery ? rawQuery.split(/\s+/) : [];
 
     const filtered = groups.filter((g) => {
@@ -509,9 +636,7 @@
         return false;
       }
       if (tokens.length > 0) {
-        const haystack = [g.name, g.admin, g.platform, g.desc, g.tags.join(' '), g.keywords || '']
-          .join(' ')
-          .toLowerCase();
+        const haystack = normSearch([g.name, g.admin, g.platform, g.desc, g.tags.join(' '), g.keywords || ''].join(' '));
         return tokens.every((tk) => haystack.includes(tk));
       }
       return true;
@@ -532,12 +657,57 @@
     return filtered;
   }
 
+  function applyTagFilter(rawTag, { fromModal = false } = {}) {
+    const isSame = normSearch(state.query.trim()) === normSearch(rawTag);
+    state.query = isSame ? '' : zh(rawTag);
+    if (!isSame && state.category !== 'all') {
+      state.category = 'all';
+      syncPressedButtons(els.categoryChips, 'category', 'all');
+    }
+    els.searchInput.value = state.query;
+    els.searchClear.hidden = state.query.length === 0;
+
+    if (fromModal) {
+      closeAllModals({ restoreFocus: false });
+      const hudNav = els.searchInput.closest('.hud-nav');
+      if (hudNav) {
+        const top = hudNav.getBoundingClientRect().top;
+        if (top < 0 || top > window.innerHeight * 0.75) {
+          hudNav.scrollIntoView({ behavior: motionAllowed() ? 'smooth' : 'auto', block: 'start' });
+        }
+      }
+    }
+    transitionDirectory();
+  }
+
+  function createTagButton(tagText, onSelect) {
+    const tag = document.createElement('button');
+    tag.type = 'button';
+    const active = normSearch(state.query.trim()) === normSearch(tagText);
+    tag.className = `card-tag card-tag-btn${active ? ' is-active' : ''}`;
+    tag.dataset.tag = tagText;
+    tag.setAttribute('aria-pressed', String(active));
+    const displayTag = zh(tagText);
+    tag.setAttribute('aria-label', zh(active ? `取消筛选标签 ${displayTag}` : `按标签 #${displayTag} 筛选群聊`));
+
+    const inner = document.createElement('span');
+    inner.className = 'unskew';
+    inner.textContent = `#${displayTag}`;
+    tag.appendChild(inner);
+
+    tag.addEventListener('click', (e) => {
+      e.stopPropagation();
+      onSelect(tagText);
+    });
+    return tag;
+  }
+
   function renderDirectory(animateCards = true) {
     const list = getFilteredGroups();
-    els.resultReadout.textContent = `显示 ${list.length} / ${groups.length} 个群`;
+    els.resultReadout.textContent = zh(`显示 ${list.length} / ${groups.length} 个群`);
     if (els.filterToggle) {
       const count = Number(state.category !== 'all') + Number(state.platform !== 'all') + Number(state.sort !== 'random');
-      els.filterToggle.textContent = count ? `筛选 (${count})` : '筛选';
+      els.filterToggle.textContent = zh(count ? `筛选 (${count})` : '筛选');
     }
 
     if (list.length === 0) {
@@ -568,7 +738,7 @@
       platformTag.className = `obi-platform ${group.platform === 'QQ群' ? 'qq' : 'wechat'}`;
       platformTag.appendChild(platformIcon(group.platform));
       const pLabel = document.createElement('span');
-      pLabel.textContent = group.platform;
+      pLabel.textContent = zh(group.platform);
       platformTag.appendChild(pLabel);
 
       const obiRight = document.createElement('div');
@@ -596,7 +766,7 @@
       if (group.banner) {
         const img = document.createElement('img');
         img.src = group.banner;
-        img.alt = `${group.name} 封面`;
+        img.alt = zh(`${group.name} 封面`);
         img.loading = idx < 6 ? 'eager' : 'lazy';
         if (group.bannerPos) {
           img.style.objectPosition = group.bannerPos;
@@ -616,19 +786,13 @@
 
       const title = document.createElement('h3');
       title.className = 'card-title';
-      title.textContent = group.name;
+      title.textContent = zh(group.name);
 
       const tagsWrap = document.createElement('div');
       tagsWrap.className = 'card-tags';
       const visibleTags = group.tags.slice(0, 3);
       visibleTags.forEach((tagText) => {
-        const tag = document.createElement('span');
-        tag.className = 'card-tag';
-        const inner = document.createElement('span');
-        inner.className = 'unskew';
-        inner.textContent = `#${tagText}`;
-        tag.appendChild(inner);
-        tagsWrap.appendChild(tag);
+        tagsWrap.appendChild(createTagButton(tagText, (t) => applyTagFilter(t, { fromModal: false })));
       });
       if (group.tags.length > 3) {
         const more = document.createElement('span');
@@ -642,7 +806,7 @@
 
       const desc = document.createElement('p');
       desc.className = 'card-desc';
-      desc.textContent = group.desc.replace(/\n+/g, ' ');
+      desc.textContent = zh(group.desc.replace(/\n+/g, ' '));
 
       body.appendChild(title);
       body.appendChild(tagsWrap);
@@ -659,20 +823,20 @@
       adminLabel.textContent = 'ADMIN';
       const adminName = document.createElement('span');
       adminName.className = 'card-admin-name';
-      adminName.textContent = group.admin;
+      adminName.textContent = zh(group.admin);
       adminWrap.appendChild(adminLabel);
       adminWrap.appendChild(adminName);
 
       const cta = document.createElement('button');
       cta.type = 'button';
       cta.className = 'card-cta';
-      cta.setAttribute('aria-label', `查看「${group.name}」详情并扫码进群`);
+      cta.setAttribute('aria-label', zh(`查看「${group.name}」详情并扫码进群`));
 
       const ctaInner = document.createElement('span');
       ctaInner.className = 'unskew';
       ctaInner.appendChild(qrSvgIcon());
       const ctaSpan = document.createElement('span');
-      ctaSpan.textContent = '扫码进群';
+      ctaSpan.textContent = zh('扫码进群');
       ctaInner.appendChild(ctaSpan);
       cta.appendChild(ctaInner);
 
@@ -747,7 +911,7 @@
     const retry = document.createElement('button');
     retry.type = 'button';
     retry.className = 'qr-retry';
-    retry.textContent = '图片加载失败，点击重试';
+    retry.textContent = zh('图片加载失败，点击重试');
     retry.hidden = true;
     retry.onclick = () => {
       frameEl.focus({ preventScroll: true });
@@ -792,6 +956,7 @@
     modalOverlays.forEach((overlay) => { overlay.hidden = true; });
     els.detailOverlay.classList.remove('no-enter-anim');
     state.activeGroupId = null;
+    syncPageTitle();
   }
 
   function replaceGroupHash(hash) {
@@ -833,7 +998,7 @@
     });
   }
 
-  function closeAllModals({ fromHash = false } = {}) {
+  function closeAllModals({ fromHash = false, restoreFocus = true } = {}) {
     const interrupted = cancelViewTransition();
     if (!getOpenModal()) return;
 
@@ -843,10 +1008,14 @@
       hideAllModals();
       if (shouldClearHash && window.location.hash === closingHash) replaceGroupHash('');
       syncModalState();
-      restoreModalFocus();
+      if (restoreFocus) {
+        restoreModalFocus();
+      } else {
+        state.lastFocusedEl = null;
+      }
     };
 
-    const cardCover = !fromHash && !interrupted && state.activeGroupId
+    const cardCover = !fromHash && !interrupted && restoreFocus && state.activeGroupId
       ? getCardCoverForMorph(state.activeGroupId)
       : null;
     if (cardCover) {
@@ -861,96 +1030,174 @@
   }
 
   // ===== Group Detail + QR Modal =====
+  function syncDetailNavBar(groupId) {
+    if (!els.detailNavBar) return;
+    const navIds = state.detailNavIds;
+    const idx = navIds.indexOf(groupId);
+    if (navIds.length <= 1 || idx === -1) {
+      els.detailNavBar.hidden = true;
+      return;
+    }
+    els.detailNavBar.hidden = false;
+    const total = navIds.length;
+    els.detailNavPos.textContent = `${idx + 1} / ${total}`;
+
+    const prevGroup = groups.find((g) => g.id === navIds[(idx - 1 + total) % total]);
+    const nextGroup = groups.find((g) => g.id === navIds[(idx + 1) % total]);
+    if (els.detailPrevBtn && prevGroup) {
+      els.detailPrevBtn.setAttribute('aria-label', zh(`查看上一个群：${prevGroup.name}`));
+      els.detailPrevBtn.setAttribute('title', `${zh('上一个群')}：${zh(prevGroup.name)} (←)`);
+    }
+    if (els.detailNextBtn && nextGroup) {
+      els.detailNextBtn.setAttribute('aria-label', zh(`查看下一个群：${nextGroup.name}`));
+      els.detailNextBtn.setAttribute('title', `${zh('下一个群')}：${zh(nextGroup.name)} (→)`);
+    }
+  }
+
+  function renderDetailContent(group) {
+    // Cover
+    els.detailCoverWrap.innerHTML = '';
+    if (group.banner) {
+      const img = document.createElement('img');
+      img.src = group.banner;
+      img.alt = zh(`${group.name} 头图`);
+      img.addEventListener('error', () => {
+        if (img.parentElement === els.detailCoverWrap) {
+          img.replaceWith(buildZineCover(group));
+        }
+      });
+      els.detailCoverWrap.appendChild(img);
+    } else {
+      els.detailCoverWrap.appendChild(buildZineCover(group));
+    }
+
+    // Badges
+    els.detailBadges.innerHTML = '';
+    const pPill = document.createElement('span');
+    pPill.className = `detail-platform-pill ${group.platform === 'QQ群' ? 'qq' : 'wechat'}`;
+    const pInner = document.createElement('span');
+    pInner.className = 'unskew';
+    pInner.appendChild(platformIcon(group.platform));
+    const pText = document.createElement('span');
+    pText.textContent = zh(group.platform);
+    pInner.appendChild(pText);
+    pPill.appendChild(pInner);
+    els.detailBadges.appendChild(pPill);
+
+    const noPill = document.createElement('span');
+    noPill.className = 'detail-no-pill';
+    noPill.textContent = `NO.${group.no}`;
+    els.detailBadges.appendChild(noPill);
+
+    if (group.isNew) {
+      const newPill = document.createElement('span');
+      newPill.className = 'detail-new-pill';
+      newPill.textContent = 'NEW!';
+      els.detailBadges.appendChild(newPill);
+    }
+
+    // Title & Clickable Tags
+    els.detailTitle.textContent = zh(group.name);
+    els.detailTags.innerHTML = '';
+    group.tags.forEach((t) => {
+      els.detailTags.appendChild(createTagButton(t, (tag) => applyTagFilter(tag, { fromModal: true })));
+    });
+
+    // Full Description & Meta
+    els.detailDesc.textContent = zh(group.desc);
+    els.detailMeta.innerHTML = '';
+    const adminMeta = document.createElement('span');
+    adminMeta.append(document.createTextNode(zh('群主：')));
+    const adminStrong = document.createElement('strong');
+    adminStrong.textContent = zh(group.admin);
+    adminMeta.appendChild(adminStrong);
+
+    const dateMeta = document.createElement('span');
+    dateMeta.textContent = zh(`收录日期：${group.addedAt}`);
+
+    els.detailMeta.appendChild(adminMeta);
+    els.detailMeta.appendChild(dateMeta);
+
+    const hasQqNumber = group.platform === 'QQ群' && Boolean(group.qqNumber);
+    if (hasQqNumber) {
+      const qqMeta = document.createElement('span');
+      qqMeta.append(document.createTextNode(zh('QQ 群号：')));
+      const qqStrong = document.createElement('strong');
+      qqStrong.textContent = group.qqNumber;
+      qqMeta.appendChild(qqStrong);
+      els.detailMeta.appendChild(qqMeta);
+    }
+
+    if (els.detailCopyQqBtn) {
+      els.detailCopyQqBtn.hidden = !hasQqNumber;
+      if (hasQqNumber) {
+        els.detailCopyQqLabel.textContent = zh(`复制群号 ${group.qqNumber}`);
+        els.detailCopyQqBtn.onclick = () => copyText(
+          group.qqNumber,
+          zh(`已复制 QQ 群号：${group.qqNumber}`),
+          zh('复制失败，请手动复制群号')
+        );
+      } else {
+        els.detailCopyQqBtn.onclick = null;
+      }
+    }
+
+    // QR Image & Actions
+    loadQrIntoFrame(els.detailQrFrame, 'detailQrImg', group.qr, zh(`${group.name} 入群二维码`), 'detail', group.qrSize);
+    if (group.platform === 'QQ群') {
+      els.detailQrTip.textContent = isWeChatBrowser
+        ? zh('微信内请长按保存上方二维码后，用手机 QQ 扫一扫或直接复制群号加入')
+        : hasQqNumber
+          ? zh('使用手机 QQ 扫一扫上方二维码，或直接点击下方按钮复制群号加入')
+          : zh('使用手机 QQ 扫一扫上方二维码入群（移动端可保存图片后扫码）');
+    } else {
+      els.detailQrTip.textContent = isWeChatBrowser
+        ? zh('微信内直接长按上方群主二维码即可识别添加入群')
+        : zh('微信扫一扫上方群主二维码添加入群（手机端可直接长按识别）');
+    }
+
+    els.detailDownloadBtn.onclick = () => downloadImage(group.qr, `${group.name}_QR`, els.detailQrFrame);
+    els.detailCopyBtn.onclick = () => copyShareLink(group.id);
+
+    syncDetailNavBar(group.id);
+  }
+
+  function stepDetailModal(delta) {
+    if (els.detailOverlay.hidden || !state.activeGroupId) return;
+    if (state.detailNavIds.length <= 1) return;
+    const idx = state.detailNavIds.indexOf(state.activeGroupId);
+    if (idx === -1) return;
+    const total = state.detailNavIds.length;
+    const nextId = state.detailNavIds[(idx + delta + total) % total];
+    const nextGroup = groups.find((g) => g.id === nextId);
+    if (!nextGroup) return;
+
+    state.activeGroupId = nextGroup.id;
+    renderDetailContent(nextGroup);
+    els.detailOverlay.querySelector('.modal-scroll').scrollTop = 0;
+    replaceGroupHash(`#group=${encodeURIComponent(nextGroup.id)}`);
+    syncPageTitle();
+
+    const cardCta = els.cardGrid.querySelector(`[data-group-id="${CSS.escape(nextGroup.id)}"] .card-cta`);
+    if (cardCta) state.lastFocusedEl = cardCta;
+  }
+
   function openDetailModal(groupId, updateUrlHash, triggerEl, useTransition = true) {
     const group = groups.find((g) => g.id === groupId);
     if (!group) return;
     const interrupted = cancelViewTransition();
 
+    const filteredIds = getFilteredGroups().map((g) => g.id);
+    state.detailNavIds = filteredIds.includes(group.id) ? filteredIds : groups.map((g) => g.id);
+
     const populateDetail = (isMorphing = false) => {
       hideAllModals();
       state.activeGroupId = group.id;
-
-      // Cover
-      els.detailCoverWrap.innerHTML = '';
-      if (group.banner) {
-        const img = document.createElement('img');
-        img.src = group.banner;
-        img.alt = `${group.name} 头图`;
-        img.addEventListener('error', () => {
-          if (img.parentElement === els.detailCoverWrap) {
-            img.replaceWith(buildZineCover(group));
-          }
-        });
-        els.detailCoverWrap.appendChild(img);
-      } else {
-        els.detailCoverWrap.appendChild(buildZineCover(group));
-      }
-
-      // Badges
-      els.detailBadges.innerHTML = '';
-      const pPill = document.createElement('span');
-      pPill.className = `detail-platform-pill ${group.platform === 'QQ群' ? 'qq' : 'wechat'}`;
-      const pInner = document.createElement('span');
-      pInner.className = 'unskew';
-      pInner.appendChild(platformIcon(group.platform));
-      const pText = document.createElement('span');
-      pText.textContent = group.platform;
-      pInner.appendChild(pText);
-      pPill.appendChild(pInner);
-      els.detailBadges.appendChild(pPill);
-
-      const noPill = document.createElement('span');
-      noPill.className = 'detail-no-pill';
-      noPill.textContent = `NO.${group.no}`;
-      els.detailBadges.appendChild(noPill);
-
-      if (group.isNew) {
-        const newPill = document.createElement('span');
-        newPill.className = 'detail-new-pill';
-        newPill.textContent = 'NEW!';
-        els.detailBadges.appendChild(newPill);
-      }
-
-      // Title & Tags
-      els.detailTitle.textContent = group.name;
-      els.detailTags.innerHTML = '';
-      group.tags.forEach((t) => {
-        const tag = document.createElement('span');
-        tag.className = 'card-tag';
-        const inner = document.createElement('span');
-        inner.className = 'unskew';
-        inner.textContent = `#${t}`;
-        tag.appendChild(inner);
-        els.detailTags.appendChild(tag);
-      });
-
-      // Full Description & Meta
-      els.detailDesc.textContent = group.desc;
-      els.detailMeta.innerHTML = '';
-      const adminMeta = document.createElement('span');
-      adminMeta.innerHTML = '群主：';
-      const adminStrong = document.createElement('strong');
-      adminStrong.textContent = group.admin;
-      adminMeta.appendChild(adminStrong);
-
-      const dateMeta = document.createElement('span');
-      dateMeta.textContent = `收录日期：${group.addedAt}`;
-
-      els.detailMeta.appendChild(adminMeta);
-      els.detailMeta.appendChild(dateMeta);
-
-      // QR Image & Actions
-      loadQrIntoFrame(els.detailQrFrame, 'detailQrImg', group.qr, `${group.name} 入群二维码`, 'detail', group.qrSize);
-      els.detailQrTip.textContent =
-        group.platform === 'QQ群'
-          ? '使用手机 QQ 扫一扫上方二维码入群（移动端可保存图片后扫码）'
-          : '微信扫一扫上方二维码加入（手机端可直接长按识别）';
-
-      els.detailDownloadBtn.onclick = () => downloadImage(group.qr, `${group.name}_QR`);
-      els.detailCopyBtn.onclick = () => copyShareLink(group.id);
+      renderDetailContent(group);
 
       els.detailOverlay.classList.toggle('no-enter-anim', isMorphing);
       showModal(els.detailOverlay, els.detailClose, triggerEl);
+      syncPageTitle();
 
       if (updateUrlHash) {
         replaceGroupHash(`#group=${encodeURIComponent(group.id)}`);
@@ -967,6 +1214,7 @@
 
   // ===== Official Admin Modal =====
   function renderOfficialTabs() {
+    els.officialTabs.innerHTML = '';
     officialAdmins.forEach((admin) => {
       const tab = document.createElement('button');
       tab.type = 'button';
@@ -1002,21 +1250,21 @@
 
     if (state.posterView) {
       els.officialQrBox.classList.add('poster-view');
-      loadQrIntoFrame(els.officialQrFrame, 'officialQrImg', site.posterThumb, 'ACAHKU 微信总群招新完整海报', 'official', site.posterSize);
-      els.officialAdminHandle.innerHTML = '完整招新海报 · 如在手机端长按不便，可选择上方群管切回<strong>单人二维码</strong>';
-      els.officialPosterToggleLabel.textContent = '切回单人二维码';
-      els.officialDownloadBtn.onclick = () => downloadImage(site.posterFull, 'ACAHKU_微信群招新海报');
+      loadQrIntoFrame(els.officialQrFrame, 'officialQrImg', site.posterThumb, zh('ACAHKU 微信总群招新完整海报'), 'official', site.posterSize);
+      els.officialAdminHandle.innerHTML = `${zh('完整招新海报 · 如在手机端长按不便，可选择上方群管切回')}<strong>${zh('单人二维码')}</strong>`;
+      els.officialPosterToggleLabel.textContent = zh('切回单人二维码');
+      els.officialDownloadBtn.onclick = () => downloadImage(site.posterFull, 'ACAHKU_微信群招新海报', els.officialQrFrame);
     } else {
       els.officialQrBox.classList.remove('poster-view');
-      loadQrIntoFrame(els.officialQrFrame, 'officialQrImg', admin.qr, `群管 ${admin.name} 的微信二维码`, 'official', admin.qrSize);
+      loadQrIntoFrame(els.officialQrFrame, 'officialQrImg', admin.qr, zh(`群管 ${admin.name} 的微信二维码`), 'official', admin.qrSize);
       els.officialAdminHandle.innerHTML = '';
-      const prefix = document.createTextNode(`群管 ${admin.name} · 微信名：`);
+      const prefix = document.createTextNode(zh(`群管 ${admin.name} · 微信名：`));
       const handleStrong = document.createElement('strong');
       handleStrong.textContent = admin.handle;
       els.officialAdminHandle.appendChild(prefix);
       els.officialAdminHandle.appendChild(handleStrong);
-      els.officialPosterToggleLabel.textContent = '查看原版海报';
-      els.officialDownloadBtn.onclick = () => downloadImage(admin.qr, `ACAHKU_${admin.name}_QR`);
+      els.officialPosterToggleLabel.textContent = zh('查看原版海报');
+      els.officialDownloadBtn.onclick = () => downloadImage(admin.qr, `ACAHKU_${admin.name}_QR`, els.officialQrFrame);
     }
   }
 
@@ -1035,6 +1283,55 @@
     cancelViewTransition();
     hideAllModals(true);
     showModal(els.updateLogOverlay, els.updateLogClose, triggerEl);
+  }
+
+  // ===== Language Switch (Simplified <-> Traditional) =====
+  function applyLanguage(lang, { persist = false, announce = false, animateCards = false } = {}) {
+    cancelViewTransition();
+    state.lang = lang === 'hant' ? 'hant' : 'hans';
+    document.documentElement.lang = state.lang === 'hant' ? 'zh-Hant' : 'zh-CN';
+
+    staticTextNodes.forEach(({ node, source }) => {
+      node.nodeValue = zh(source);
+    });
+    staticAttrNodes.forEach(({ el, attr, source }) => {
+      el.setAttribute(attr, zh(source));
+    });
+    document.querySelector('meta[name="description"]')?.setAttribute('content', zh(BASE_DESC));
+
+    if (els.langToggleLabel) {
+      els.langToggleLabel.textContent = state.lang === 'hant' ? '简' : '繁';
+    }
+    if (els.langToggleBtn) {
+      els.langToggleBtn.setAttribute('aria-label', state.lang === 'hant' ? '切换为简体中文' : '切換為繁體中文');
+      els.langToggleBtn.setAttribute('aria-pressed', String(state.lang === 'hant'));
+    }
+
+    renderHeroAndSiteInfo();
+    renderOfficialStrip();
+    renderOfficialTabs();
+    renderCategoryChips();
+    renderUpdateLogs();
+    renderDirectory(animateCards);
+
+    if (!els.officialOverlay.hidden) {
+      syncOfficialModalContent();
+    }
+    if (!els.detailOverlay.hidden && state.activeGroupId) {
+      const activeGroup = groups.find((g) => g.id === state.activeGroupId);
+      if (activeGroup) renderDetailContent(activeGroup);
+    }
+
+    syncPageTitle();
+
+    if (persist) {
+      try {
+        localStorage.setItem('acahku_lang', state.lang);
+      } catch (_) {}
+    }
+    if (announce) {
+      showToast(state.lang === 'hant' ? '已切換為繁體中文' : '已切换为简体中文');
+    }
   }
 
   // ===== Event Bindings =====
@@ -1064,6 +1361,13 @@
 
   function bindEvents() {
     bindFilterPanel();
+
+    if (els.langToggleBtn) {
+      els.langToggleBtn.addEventListener('click', () => {
+        applyLanguage(state.lang === 'hant' ? 'hans' : 'hant', { persist: true, announce: true });
+      });
+    }
+
     els.searchInput.addEventListener('input', () => {
       cancelViewTransition(false);
       state.query = els.searchInput.value;
@@ -1142,6 +1446,49 @@
       els.submitNozomiBtn.addEventListener('click', () => showMascotQuip(els.submitNozomiBtn, 'nozomi', 1800));
     }
 
+    if (els.detailPrevBtn) {
+      els.detailPrevBtn.addEventListener('click', () => stepDetailModal(-1));
+    }
+    if (els.detailNextBtn) {
+      els.detailNextBtn.addEventListener('click', () => stepDetailModal(1));
+    }
+
+    const detailPanel = els.detailOverlay.querySelector('.modal-panel');
+    if (detailPanel) {
+      let swipe = null;
+      detailPanel.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) {
+          swipe = null;
+          return;
+        }
+        const t = e.touches[0];
+        if (t.clientX < 28 || t.clientX > window.innerWidth - 28) {
+          swipe = null;
+          return;
+        }
+        swipe = { x: t.clientX, y: t.clientY, time: Date.now() };
+      }, { passive: true });
+
+      detailPanel.addEventListener('touchend', (e) => {
+        if (!swipe || e.changedTouches.length !== 1) {
+          swipe = null;
+          return;
+        }
+        const t = e.changedTouches[0];
+        const dx = t.clientX - swipe.x;
+        const dy = t.clientY - swipe.y;
+        const dt = Date.now() - swipe.time;
+        swipe = null;
+        if (Math.abs(dx) >= 60 && Math.abs(dy) < 45 && Math.abs(dx) > Math.abs(dy) * 1.6 && dt < 600) {
+          stepDetailModal(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      detailPanel.addEventListener('touchcancel', () => {
+        swipe = null;
+      }, { passive: true });
+    }
+
     els.officialPosterToggle.addEventListener('click', () => {
       state.posterView = !state.posterView;
       syncOfficialModalContent();
@@ -1169,6 +1516,13 @@
         closeAllModals();
       } else if (e.key === 'Tab' && modal) {
         keepTabInModal(e, modal);
+      } else if (
+        !els.detailOverlay.hidden &&
+        !e.altKey && !e.ctrlKey && !e.metaKey && !e.isComposing &&
+        (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
+      ) {
+        e.preventDefault();
+        stepDetailModal(e.key === 'ArrowLeft' ? -1 : 1);
       } else if (e.key === 'Escape' && filterPanelOpen() && document.activeElement?.closest('.hud-nav')) {
         e.preventDefault();
         els.filterToggle.setAttribute('aria-expanded', 'false');
@@ -1466,7 +1820,7 @@
     document.addEventListener('click', (e) => {
       if (!motionAllowed() || isTouchActivation(e) || !(e.target instanceof Element)) return;
       const btn = e.target.closest('.skew-btn, .card-cta, .chibi-slot, .cat-tab, .hud-btn, .official-tab, .submit-chibis');
-      if (!btn || btn.disabled) return;
+      if (!btn || btn.disabled || btn.id === 'langToggleBtn') return;
 
       let originX = e.clientX;
       let originY = e.clientY;
@@ -1634,7 +1988,7 @@
       }
 
       if (!opts.silent) {
-        showToast(feverActive ? '★ 燦 · KIRAMEKI FEVER 模式已开启！' : '已切换回 動 × 燦 日常模式');
+        showToast(zh(feverActive ? '★ 燦 · KIRAMEKI FEVER 模式已开启！' : '已切换回 動 × 燦 日常模式'));
       }
     }
 
@@ -1721,17 +2075,39 @@
     }
   }
 
+  function applyUrlFilterParams() {
+    const params = new URLSearchParams(window.location.search);
+    const cat = params.get('cat');
+    if (cat && categories.some((c) => c.id === cat)) {
+      state.category = cat;
+    }
+    const platform = params.get('platform');
+    if (platform === 'wechat' || platform === '微信' || platform === '微信群') {
+      state.platform = '微信群';
+    } else if (platform === 'qq' || platform === 'QQ' || platform === 'QQ群') {
+      state.platform = 'QQ群';
+    }
+    const q = params.get('q');
+    if (q) {
+      state.query = q;
+      els.searchInput.value = q;
+      els.searchClear.hidden = false;
+    }
+    const sort = params.get('sort');
+    if (sort === 'newest' || sort === 'random') {
+      state.sort = sort;
+    }
+  }
+
   // ===== Init =====
   function init() {
     shuffleGroups();
-    renderHeroAndSiteInfo();
-    renderOfficialStrip();
-    renderOfficialTabs();
-    renderCategoryChips();
+    snapshotStaticDom();
+    state.lang = detectInitialLang();
+    applyUrlFilterParams();
+    applyLanguage(state.lang, { persist: false, announce: false, animateCards: true });
     syncPressedButtons(els.platformControl, 'platform', state.platform);
     syncPressedButtons(els.sortControl, 'sort', state.sort);
-    renderUpdateLogs();
-    renderDirectory();
     bindEvents();
     initChibiConfetti();
     initClickEffects();
