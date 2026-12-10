@@ -6,6 +6,8 @@
 
   const { site, officialAdmins, categories, groups, updateLogs } = data;
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const compactHudQuery = window.matchMedia('(max-width: 720px), (pointer: coarse) and (max-height: 500px)');
+  const coarsePointerQuery = window.matchMedia('(pointer: coarse)');
   let activeViewTransition = null;
   let triggerConfettiBurst = null;
 
@@ -37,6 +39,7 @@
 
     searchInput: document.getElementById('searchInput'),
     searchClear: document.getElementById('searchClear'),
+    filterToggle: document.getElementById('filterToggle'),
     platformControl: document.getElementById('platformControl'),
     sortControl: document.getElementById('sortControl'),
     sortRandomBtn: document.getElementById('sortRandomBtn'),
@@ -101,7 +104,12 @@
 
   function canUseViewTransition() {
     return typeof document.startViewTransition === 'function' &&
-      motionAllowed() && els.introCurtain.hidden && els.feverCutin.hidden;
+      motionAllowed() && !coarsePointerQuery.matches && els.introCurtain.hidden && els.feverCutin.hidden;
+  }
+
+  function isTouchActivation(event) {
+    return event.pointerType === 'touch' ||
+      (!event.pointerType && event.detail > 0 && coarsePointerQuery.matches);
   }
 
   function cancelViewTransition(keepDirectoryUpdate = true) {
@@ -527,6 +535,10 @@
   function renderDirectory(animateCards = true) {
     const list = getFilteredGroups();
     els.resultReadout.textContent = `显示 ${list.length} / ${groups.length} 个群`;
+    if (els.filterToggle) {
+      const count = Number(state.category !== 'all') + Number(state.platform !== 'all') + Number(state.sort !== 'random');
+      els.filterToggle.textContent = count ? `筛选 (${count})` : '筛选';
+    }
 
     if (list.length === 0) {
       els.cardGrid.innerHTML = '';
@@ -1026,7 +1038,32 @@
   }
 
   // ===== Event Bindings =====
+  function filterPanelOpen() {
+    return compactHudQuery.matches && els.filterToggle?.getAttribute('aria-expanded') === 'true';
+  }
+
+  function bindFilterPanel() {
+    if (!els.filterToggle) return;
+    els.filterToggle.addEventListener('click', () => {
+      els.filterToggle.setAttribute('aria-expanded', String(!filterPanelOpen()));
+    });
+    els.searchInput.addEventListener('focus', () => {
+      if (filterPanelOpen()) els.filterToggle.setAttribute('aria-expanded', 'false');
+    });
+    els.searchInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.isComposing && compactHudQuery.matches) {
+        els.searchInput.blur();
+      }
+    });
+    document.addEventListener('click', (event) => {
+      if (filterPanelOpen() && event.target instanceof Element && !event.target.closest('.hud-nav')) {
+        els.filterToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
   function bindEvents() {
+    bindFilterPanel();
     els.searchInput.addEventListener('input', () => {
       cancelViewTransition(false);
       state.query = els.searchInput.value;
@@ -1057,7 +1094,7 @@
       if (nextSort !== 'random' && nextSort === state.sort) return;
       if (nextSort === 'random') {
         shuffleGroups();
-        if (motionAllowed()) {
+        if (motionAllowed() && !isTouchActivation(e)) {
           els.sortRandomBtn.classList.remove('is-shuffling');
           void els.sortRandomBtn.offsetWidth;
           els.sortRandomBtn.classList.add('is-shuffling');
@@ -1132,6 +1169,10 @@
         closeAllModals();
       } else if (e.key === 'Tab' && modal) {
         keepTabInModal(e, modal);
+      } else if (e.key === 'Escape' && filterPanelOpen() && document.activeElement?.closest('.hud-nav')) {
+        e.preventDefault();
+        els.filterToggle.setAttribute('aria-expanded', 'false');
+        els.filterToggle.focus();
       }
     });
 
@@ -1423,7 +1464,7 @@
     });
 
     document.addEventListener('click', (e) => {
-      if (!motionAllowed() || !(e.target instanceof Element)) return;
+      if (!motionAllowed() || isTouchActivation(e) || !(e.target instanceof Element)) return;
       const btn = e.target.closest('.skew-btn, .card-cta, .chibi-slot, .cat-tab, .hud-btn, .official-tab, .submit-chibis');
       if (!btn || btn.disabled) return;
 
@@ -1485,16 +1526,24 @@
   }
 
   function playOverlayEffect(overlay, fallbackMs) {
+    let timer;
+    const armFallback = () => {
+      clearTimeout(timer);
+      timer = setTimeout(finish, fallbackMs);
+    };
     const finish = () => {
       clearTimeout(timer);
+      overlay.removeEventListener('animationstart', armFallback);
       overlay.removeEventListener('animationend', finish);
       overlay.classList.remove('is-playing');
       overlay.hidden = true;
     };
+    // Layout can delay the first animated frame after the overlay is shown.
+    overlay.addEventListener('animationstart', armFallback, { once: true });
     overlay.addEventListener('animationend', finish);
     overlay.hidden = false;
     overlay.classList.add('is-playing');
-    const timer = setTimeout(finish, fallbackMs);
+    armFallback();
     return finish;
   }
 
@@ -1502,6 +1551,7 @@
   function initIntroSlash() {
     if (!els.introCurtain || !motionAllowed()) return;
     const forceIntro = new URLSearchParams(window.location.search).get('intro') === '1';
+    if (!forceIntro && coarsePointerQuery.matches) return;
     if (!forceIntro && window.location.hash.startsWith('#group=')) return;
 
     try {
@@ -1513,7 +1563,9 @@
       if (!forceIntro) return;
     }
 
-    onMotionInterrupted(playOverlayEffect(els.introCurtain, 850));
+    const duration = 1200;
+    els.introCurtain.style.setProperty('--intro-duration', `${duration}ms`);
+    onMotionInterrupted(playOverlayEffect(els.introCurtain, duration + 150));
   }
 
   // ===== Secret 燦 · Kirameki Fever Mode =====

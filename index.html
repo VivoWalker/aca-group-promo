@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261210c">
+<link rel="stylesheet" href="styles.css?v=20261210e">
 </head>
 <body>
 
@@ -147,20 +147,19 @@
 <!-- Zone 2: Sticky Anime HUD Discovery Strip -->
 <nav class="hud-nav" aria-label="群聊搜索与筛选">
   <div class="hud-inner">
-    <div class="hud-cat-row">
-      <div class="hud-cat-scroll" id="categoryChips" role="group" aria-label="兴趣圈层"></div>
-      <div class="result-readout" id="resultReadout" aria-live="polite"></div>
+    <div class="search-box">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" class="search-input" id="searchInput" enterkeyhint="search" placeholder="搜索群聊或关键词" aria-label="搜索群聊">
+      <button type="button" class="search-clear" id="searchClear" aria-label="清空搜索" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
+    <button type="button" class="hud-filter-toggle" id="filterToggle" aria-expanded="false" aria-controls="hudFilters">筛选</button>
 
-    <div class="hud-controls-row">
-      <div class="search-box">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="search" class="search-input" id="searchInput" placeholder="搜索群名、作品、标签或群主（如 方舟 / 邦邦 / 音游 / COC）" aria-label="搜索群聊">
-        <button type="button" class="search-clear" id="searchClear" aria-label="清空搜索" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+    <div class="hud-filters" id="hudFilters">
+      <div class="hud-cat-row">
+        <div class="hud-cat-scroll" id="categoryChips" role="group" aria-label="兴趣圈层"></div>
       </div>
-
       <div class="hud-controls-right">
         <div class="hud-switch" id="platformControl" role="group" aria-label="平台筛选">
           <button type="button" class="hud-btn active" data-platform="all"><span class="unskew">ALL</span></button>
@@ -184,6 +183,7 @@
         </div>
       </div>
     </div>
+    <div class="result-readout" id="resultReadout" aria-live="polite"></div>
   </div>
 </nav>
 
@@ -377,6 +377,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="groups.js?v=20261210c"></script>
-<script src="app.js?v=20261210c"></script>
+<script src="app.js?v=20261210e"></script>
 </body>
 </html>
