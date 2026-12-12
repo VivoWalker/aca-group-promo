@@ -1395,7 +1395,28 @@
     });
   }
 
+  function bindCardPress() {
+    let pressed = null;
+    function release() {
+      pressed?.classList.remove('is-pressed');
+      pressed = null;
+    }
+    els.cardGrid.addEventListener('pointerdown', (event) => {
+      release();
+      if (!event.isPrimary || event.pointerType !== 'touch' || !motionAllowed()) return;
+      if (event.target.closest('.card-tag-btn')) return;
+      pressed = event.target.closest('.intel-card');
+      pressed?.classList.add('is-pressed');
+    });
+    // The browser cancels the pointer when native scrolling or pinch zoom takes over.
+    els.cardGrid.addEventListener('pointercancel', release);
+    els.cardGrid.addEventListener('pointerup', release);
+    els.cardGrid.addEventListener('lostpointercapture', release);
+    onMotionInterrupted(release);
+  }
+
   function bindEvents() {
+    bindCardPress();
     bindFilterPanel();
 
     if (els.langToggleBtn) {

@@ -2871,6 +2871,43 @@ a {
   }
 }
 
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .intel-card {
+    transition: transform 160ms var(--ease-snap), box-shadow 160ms ease-out;
+  }
+
+  .intel-card.is-pressed {
+    transform: translate(2px, 2px) scale(0.985);
+    box-shadow: 1px 1px 0 var(--ink);
+    transition-duration: 75ms;
+    transition-delay: 45ms;
+  }
+
+  .hud-filter-toggle::after {
+    transition: transform 200ms ease-out;
+  }
+
+  .hud-filter-toggle[aria-expanded="true"] + .hud-filters > * {
+    animation: filterReveal 190ms ease-out backwards;
+  }
+
+  .hud-filter-toggle[aria-expanded="true"] + .hud-filters > .hud-controls-right {
+    animation-delay: 35ms;
+  }
+
+  .modal-panel {
+    animation: touchPanelIn 280ms cubic-bezier(.2, .9, .3, 1.08);
+  }
+}
+
+@keyframes filterReveal {
+  from { opacity: 0; transform: translateY(-10px); }
+}
+
+@keyframes touchPanelIn {
+  from { transform: translateY(32px); }
+}
+
 @media (pointer: coarse) and (max-width: 480px) {
   .brand-home-link,
   .brand-jong-btn {
