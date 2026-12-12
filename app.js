@@ -66,6 +66,9 @@
     filterDescription: document.getElementById('filterDescription'),
     clearFiltersBtn: document.getElementById('clearFiltersBtn'),
     cardGrid: document.getElementById('cardGrid'),
+    emptyHint: document.getElementById('emptyHint'),
+    broaderHint: document.getElementById('broaderHint'),
+    broadenBtn: document.getElementById('broadenBtn'),
     emptyState: document.getElementById('emptyState'),
     resetFiltersBtn: document.getElementById('resetFiltersBtn'),
     emptyOfficialBtn: document.getElementById('emptyOfficialBtn'),
@@ -648,16 +651,16 @@
     return query.startsWith('#') ? query.slice(1).trim() : '';
   }
 
-  function getFilteredGroups() {
+  function getFilteredGroups({ category = state.category, platform = state.platform } = {}) {
     const rawQuery = normSearch(state.query.trim());
     const exactTag = selectedTag();
     const tokens = rawQuery ? rawQuery.split(/\s+/) : [];
 
     const filtered = groups.filter((g) => {
-      if (state.category !== 'all' && !g.categories.includes(state.category)) {
+      if (category !== 'all' && !g.categories.includes(category)) {
         return false;
       }
-      if (state.platform !== 'all' && g.platform !== state.platform) {
+      if (platform !== 'all' && g.platform !== platform) {
         return false;
       }
       if (exactTag) return g.tags.some((tag) => normSearch(tag) === exactTag);
@@ -736,6 +739,14 @@
     els.filterDescription.textContent = zh([...criteria, `${list.length} 个群`].join(' · '));
 
     if (list.length === 0) {
+      const restricted = state.category !== 'all' || state.platform !== 'all';
+      const matches = restricted && state.query.trim()
+        ? getFilteredGroups({ category: 'all', platform: 'all' }).length : 0;
+      els.emptyHint.hidden = matches > 0;
+      els.resetFiltersBtn.hidden = matches > 0;
+      els.broaderHint.hidden = !matches;
+      els.broadenBtn.hidden = !matches;
+      els.broaderHint.textContent = zh(`不限圈层和平台时，有 ${matches} 个群符合搜索条件。`);
       els.cardGrid.innerHTML = '';
       els.cardGrid.hidden = true;
       els.emptyState.hidden = false;
@@ -1447,20 +1458,24 @@
     });
 
     function resetFilters(event) {
-      state.sort = 'random';
-      syncPressedButtons(els.sortControl, 'sort', state.sort);
       state.category = 'all';
       state.platform = 'all';
-      state.query = '';
-      els.searchInput.value = '';
-      els.searchClear.hidden = true;
+      const keepSearch = event.currentTarget === els.broadenBtn;
+      if (!keepSearch) {
+        state.sort = 'random';
+        syncPressedButtons(els.sortControl, 'sort', state.sort);
+        state.query = '';
+        els.searchInput.value = '';
+        els.searchClear.hidden = true;
+      }
       syncPressedButtons(els.platformControl, 'platform', state.platform);
       syncPressedButtons(els.categoryChips, 'category', state.category);
       els.categoryChips.scrollLeft = 0;
-      const target = isTouchActivation(event) ? els.hudNav : els.searchInput;
+      const target = keepSearch || isTouchActivation(event) ? els.hudNav : els.searchInput;
       target.focus({ preventScroll: true });
       transitionDirectory();
     }
+    els.broadenBtn.addEventListener('click', resetFilters);
     els.resetFiltersBtn.addEventListener('click', resetFilters);
     els.clearFiltersBtn.addEventListener('click', resetFilters);
 
@@ -1851,7 +1866,7 @@
     document.addEventListener('click', (e) => {
       if (!motionAllowed() || isTouchActivation(e) || !(e.target instanceof Element)) return;
       const btn = e.target.closest('.skew-btn, .card-cta, .chibi-slot, .cat-tab, .hud-btn, .official-tab, .submit-chibis');
-      if (!btn || btn.disabled || btn.id === 'langToggleBtn') return;
+      if (!btn || btn.disabled || btn.matches('#langToggleBtn, #heroStats button, #broadenBtn, #resetFiltersBtn')) return;
 
       let originX = e.clientX;
       let originY = e.clientY;
