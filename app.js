@@ -51,6 +51,7 @@
     officialAdminStrip: document.getElementById('officialAdminStrip'),
     openPosterBtn: document.getElementById('openPosterBtn'),
 
+    hudNav: document.querySelector('.hud-nav'),
     searchInput: document.getElementById('searchInput'),
     searchClear: document.getElementById('searchClear'),
     filterToggle: document.getElementById('filterToggle'),
@@ -446,10 +447,17 @@
     const qqCount = groups.filter((g) => g.platform === 'QQ群').length;
 
     els.heroStats.innerHTML = `
-      <span class="stat-chip"><span class="unskew"><strong>${groups.length}</strong> CIRCLES</span></span>
+      <button type="button" class="skew-btn skew-btn-cobalt"><span class="unskew">
+        ${zh(`浏览 ${groups.length} 个群`)}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
+      </span></button>
       <span class="stat-chip"><span class="unskew">${zh('微信')} <strong>${wechatCount}</strong> / QQ <strong>${qqCount}</strong></span></span>
       <span class="stat-chip stat-chip-coral"><span class="unskew">UPDATED <strong>${site.lastUpdatedLabel}</strong></span></span>
     `;
+    els.heroStats.querySelector('button').addEventListener('click', () => {
+      els.hudNav.focus({ preventScroll: true });
+      els.hudNav.scrollIntoView({ behavior: motionAllowed() ? 'smooth' : 'instant' });
+    });
   }
 
   const MASCOT_QUIPS = {

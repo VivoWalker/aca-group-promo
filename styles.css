@@ -596,6 +596,10 @@ a {
   gap: 6px;
 }
 
+.chibi-stage-top .skew-btn-mini {
+  flex-shrink: 0;
+}
+
 .chibi-stage-top {
   display: flex;
   align-items: flex-start;
@@ -1016,6 +1020,14 @@ a {
 .search-input:focus {
   outline: none;
   box-shadow: 4px 4px 0 var(--cyan);
+}
+
+@media (max-width: 359px) {
+  .brand-text,
+  .stage-actions .skew-btn svg,
+  .chibi-stage-top .skew-btn-mini svg {
+    display: none;
+  }
 }
 
 @media (pointer: coarse) {
@@ -2673,6 +2685,7 @@ a {
     gap: 18px;
   }
 
+  .brand-name-full,
   .topbar-btn-label-full {
     display: none;
   }
@@ -2716,7 +2729,7 @@ a {
     flex-shrink: 0;
   }
 
-  .brand-name-full {
+  .stat-chip-coral {
     display: none;
   }
 
