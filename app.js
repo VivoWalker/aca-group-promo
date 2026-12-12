@@ -61,6 +61,10 @@
     categoryChips: document.getElementById('categoryChips'),
     resultReadout: document.getElementById('resultReadout'),
 
+    main: document.querySelector('.main-content'),
+    filterSummary: document.getElementById('filterSummary'),
+    filterDescription: document.getElementById('filterDescription'),
+    clearFiltersBtn: document.getElementById('clearFiltersBtn'),
     cardGrid: document.getElementById('cardGrid'),
     emptyState: document.getElementById('emptyState'),
     resetFiltersBtn: document.getElementById('resetFiltersBtn'),
@@ -135,7 +139,7 @@
   }
 
   function normSearch(text) {
-    return zhConv.toSimplified(String(text || '')).toLowerCase();
+    return zhConv.toSimplified(String(text || '').normalize('NFKC')).toLowerCase();
   }
 
   const DYNAMIC_CONTAINER_IDS = new Set([
@@ -279,7 +283,14 @@
     });
   }
 
+  function alignDirectory() {
+    // Sticky navigation stays at y=0 even when the first result is far above it.
+    const delta = els.main.getBoundingClientRect().top - els.hudNav.getBoundingClientRect().height;
+    if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+  }
+
   function transitionDirectory() {
+    alignDirectory();
     const root = document.documentElement;
     runViewTransition(() => renderDirectory(false), {
       isDirectory: true,
@@ -632,8 +643,14 @@
   }
 
   // ===== Filtering & Directory Grid =====
+  function selectedTag() {
+    const query = normSearch(state.query.trim());
+    return query.startsWith('#') ? query.slice(1).trim() : '';
+  }
+
   function getFilteredGroups() {
     const rawQuery = normSearch(state.query.trim());
+    const exactTag = selectedTag();
     const tokens = rawQuery ? rawQuery.split(/\s+/) : [];
 
     const filtered = groups.filter((g) => {
@@ -643,8 +660,9 @@
       if (state.platform !== 'all' && g.platform !== state.platform) {
         return false;
       }
+      if (exactTag) return g.tags.some((tag) => normSearch(tag) === exactTag);
       if (tokens.length > 0) {
-        const haystack = normSearch([g.name, g.admin, g.platform, g.desc, g.tags.join(' '), g.keywords || ''].join(' '));
+        const haystack = normSearch([g.name, g.admin, g.platform, g.qqNumber, g.desc, g.tags.join(' '), g.keywords || ''].join(' '));
         return tokens.every((tk) => haystack.includes(tk));
       }
       return true;
@@ -666,8 +684,8 @@
   }
 
   function applyTagFilter(rawTag, { fromModal = false } = {}) {
-    const isSame = normSearch(state.query.trim()) === normSearch(rawTag);
-    state.query = isSame ? '' : zh(rawTag);
+    const isSame = selectedTag() === normSearch(rawTag);
+    state.query = isSame ? '' : '#' + zh(rawTag);
     if (!isSame && state.category !== 'all') {
       state.category = 'all';
       syncPressedButtons(els.categoryChips, 'category', 'all');
@@ -675,23 +693,15 @@
     els.searchInput.value = state.query;
     els.searchClear.hidden = state.query.length === 0;
 
-    if (fromModal) {
-      closeAllModals({ restoreFocus: false });
-      const hudNav = els.searchInput.closest('.hud-nav');
-      if (hudNav) {
-        const top = hudNav.getBoundingClientRect().top;
-        if (top < 0 || top > window.innerHeight * 0.75) {
-          hudNav.scrollIntoView({ behavior: motionAllowed() ? 'smooth' : 'auto', block: 'start' });
-        }
-      }
-    }
+    if (fromModal) closeAllModals({ restoreFocus: false });
+    els.main.focus({ preventScroll: true });
     transitionDirectory();
   }
 
   function createTagButton(tagText, onSelect) {
     const tag = document.createElement('button');
     tag.type = 'button';
-    const active = normSearch(state.query.trim()) === normSearch(tagText);
+    const active = selectedTag() === normSearch(tagText);
     tag.className = `card-tag card-tag-btn${active ? ' is-active' : ''}`;
     tag.dataset.tag = tagText;
     tag.setAttribute('aria-pressed', String(active));
@@ -717,6 +727,13 @@
       const count = Number(state.category !== 'all') + Number(state.platform !== 'all') + Number(state.sort !== 'random');
       els.filterToggle.textContent = zh(count ? `筛选 (${count})` : '筛选');
     }
+
+    const criteria = [];
+    if (state.category !== 'all') criteria.push(categories.find((c) => c.id === state.category).label);
+    if (state.platform !== 'all') criteria.push(state.platform);
+    if (state.sort === 'newest') criteria.push('最新收录');
+    els.filterSummary.hidden = !criteria.length && !state.query.trim();
+    els.filterDescription.textContent = zh([...criteria, `${list.length} 个群`].join(' · '));
 
     if (list.length === 0) {
       els.cardGrid.innerHTML = '';
@@ -1378,6 +1395,7 @@
 
     els.searchInput.addEventListener('input', () => {
       cancelViewTransition(false);
+      alignDirectory();
       state.query = els.searchInput.value;
       els.searchClear.hidden = state.query.length === 0;
       renderDirectory(false);
@@ -1428,7 +1446,9 @@
       transitionDirectory();
     });
 
-    els.resetFiltersBtn.addEventListener('click', () => {
+    function resetFilters(event) {
+      state.sort = 'random';
+      syncPressedButtons(els.sortControl, 'sort', state.sort);
       state.category = 'all';
       state.platform = 'all';
       state.query = '';
@@ -1437,9 +1457,12 @@
       syncPressedButtons(els.platformControl, 'platform', state.platform);
       syncPressedButtons(els.categoryChips, 'category', state.category);
       els.categoryChips.scrollLeft = 0;
+      const target = isTouchActivation(event) ? els.hudNav : els.searchInput;
+      target.focus({ preventScroll: true });
       transitionDirectory();
-      els.searchInput.focus();
-    });
+    }
+    els.resetFiltersBtn.addEventListener('click', resetFilters);
+    els.clearFiltersBtn.addEventListener('click', resetFilters);
 
     els.emptyOfficialBtn.addEventListener('click', () => {
       openOfficialModal(officialAdmins[0].id, false, els.emptyOfficialBtn);

@@ -1164,6 +1164,33 @@ a {
   padding: 18px 24px 52px;
 }
 
+.filter-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -10px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.filter-summary span {
+  border-left: 4px solid var(--cyan);
+  padding-left: 8px;
+}
+
+.filter-summary button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  font-size: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .card-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
