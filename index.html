@@ -13,7 +13,7 @@
 <meta property="og:description" content="香港大学动漫联盟（ACAHKU）官方同好群目录：按兴趣圈层与关键词快速发现港大校内二游、番剧、轻小说、音游、偶像、板绘、COS 与跑团社群，支持扫码直达与官方总群引导。">
 <meta property="og:image" content="assets/og-cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="styles.css?v=20261210f">
+<link rel="stylesheet" href="styles.css?v=20261210i">
 </head>
 <body>
 
@@ -96,7 +96,7 @@
           <span class="eyebrow-text">ACAHKU // HKU 校园同好目录 2026</span>
         </div>
         <h1 class="stage-title" id="heroHeading">港大 ACG <span class="title-mark">同好群指南</span></h1>
-        <p class="stage-subtitle">按圈层筛选或搜索关键词，一秒直达你的校内同好小圈子。点开任意情报卡即可查看完整群宣并扫码加群。</p>
+        <p class="stage-subtitle">搜作品、群名或标签，点开卡片扫码加群。</p>
         <div class="stage-stats" id="heroStats"></div>
       </div>
 
@@ -145,7 +145,7 @@
 </div>
 
 <!-- Zone 2: Sticky Anime HUD Discovery Strip -->
-<nav class="hud-nav" aria-label="群聊搜索与筛选">
+<nav class="hud-nav" tabindex="-1" aria-label="群聊搜索与筛选">
   <div class="hud-inner">
     <div class="search-box">
       <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -188,15 +188,21 @@
 </nav>
 
 <!-- Zone 3 & 4: Intel Card Grid, Empty State & Submission Banner -->
-<main class="main-content">
+<main class="main-content" tabindex="-1">
+  <div class="filter-summary" id="filterSummary" hidden>
+    <span id="filterDescription"></span>
+    <button type="button" id="clearFiltersBtn">清除筛选</button>
+  </div>
   <section class="card-grid" id="cardGrid" aria-label="群聊情报列表"></section>
 
   <!-- Empty State with Break-Out Nozomi -->
   <section class="empty-state" id="emptyState" hidden>
     <img src="assets/thumbs/mascot-nozomi-sad.webp" alt="にょろーん 委屈中的 ACA 看板娘 Nozomi" class="empty-mascot" width="196" height="188" loading="lazy">
-    <h2 class="empty-title">にょろーん… 没找到匹配的同好群</h2>
-    <p class="empty-desc">换个简称或作品名再搜一次，或者直接进官方总群问问看，也欢迎自己建群来这里宣群！</p>
+    <h2 class="empty-title">没找到符合条件的群</h2>
+    <p class="empty-desc" id="emptyHint">换个简称或作品名再搜一次，或者直接进官方总群问问看，也欢迎自己建群来这里宣群！</p>
+    <p class="empty-desc" id="broaderHint" hidden></p>
     <div class="empty-actions">
+      <button type="button" class="skew-btn skew-btn-cobalt" id="broadenBtn" hidden><span class="unskew">保留关键词，查看匹配群</span></button>
       <button type="button" class="skew-btn skew-btn-cobalt" id="resetFiltersBtn"><span class="unskew">重置全部筛选</span></button>
       <button type="button" class="skew-btn skew-btn-white" id="emptyOfficialBtn"><span class="unskew">进入官方总群</span></button>
       <a href="https://forms.gle/VQiFwsMTEMakTfrw9" target="_blank" rel="noopener" class="skew-btn skew-btn-yellow"><span class="unskew">去投稿新群</span></a>
@@ -396,6 +402,6 @@
 
 <script src="zh-convert.js?v=20261210f"></script>
 <script src="groups.js?v=20261210f"></script>
-<script src="app.js?v=20261210f"></script>
+<script src="app.js?v=20261210i"></script>
 </body>
 </html>

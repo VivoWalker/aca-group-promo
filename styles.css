@@ -596,6 +596,10 @@ a {
   gap: 6px;
 }
 
+.chibi-stage-top .skew-btn-mini {
+  flex-shrink: 0;
+}
+
 .chibi-stage-top {
   display: flex;
   align-items: flex-start;
@@ -1018,6 +1022,14 @@ a {
   box-shadow: 4px 4px 0 var(--cyan);
 }
 
+@media (max-width: 359px) {
+  .brand-text,
+  .stage-actions .skew-btn svg,
+  .chibi-stage-top .skew-btn-mini svg {
+    display: none;
+  }
+}
+
 @media (pointer: coarse) {
   .search-input {
     font-size: 16px;
@@ -1150,6 +1162,33 @@ a {
   max-width: var(--container-max);
   margin: 0 auto;
   padding: 18px 24px 52px;
+}
+
+.filter-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -10px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.filter-summary span {
+  border-left: 4px solid var(--cyan);
+  padding-left: 8px;
+}
+
+.filter-summary button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  font-size: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .card-grid {
@@ -2673,6 +2712,7 @@ a {
     gap: 18px;
   }
 
+  .brand-name-full,
   .topbar-btn-label-full {
     display: none;
   }
@@ -2716,7 +2756,7 @@ a {
     flex-shrink: 0;
   }
 
-  .brand-name-full {
+  .stat-chip-coral {
     display: none;
   }
 

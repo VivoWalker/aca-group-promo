@@ -51,6 +51,7 @@
     officialAdminStrip: document.getElementById('officialAdminStrip'),
     openPosterBtn: document.getElementById('openPosterBtn'),
 
+    hudNav: document.querySelector('.hud-nav'),
     searchInput: document.getElementById('searchInput'),
     searchClear: document.getElementById('searchClear'),
     filterToggle: document.getElementById('filterToggle'),
@@ -60,7 +61,14 @@
     categoryChips: document.getElementById('categoryChips'),
     resultReadout: document.getElementById('resultReadout'),
 
+    main: document.querySelector('.main-content'),
+    filterSummary: document.getElementById('filterSummary'),
+    filterDescription: document.getElementById('filterDescription'),
+    clearFiltersBtn: document.getElementById('clearFiltersBtn'),
     cardGrid: document.getElementById('cardGrid'),
+    emptyHint: document.getElementById('emptyHint'),
+    broaderHint: document.getElementById('broaderHint'),
+    broadenBtn: document.getElementById('broadenBtn'),
     emptyState: document.getElementById('emptyState'),
     resetFiltersBtn: document.getElementById('resetFiltersBtn'),
     emptyOfficialBtn: document.getElementById('emptyOfficialBtn'),
@@ -134,7 +142,7 @@
   }
 
   function normSearch(text) {
-    return zhConv.toSimplified(String(text || '')).toLowerCase();
+    return zhConv.toSimplified(String(text || '').normalize('NFKC')).toLowerCase();
   }
 
   const DYNAMIC_CONTAINER_IDS = new Set([
@@ -278,7 +286,14 @@
     });
   }
 
+  function alignDirectory() {
+    // Sticky navigation stays at y=0 even when the first result is far above it.
+    const delta = els.main.getBoundingClientRect().top - els.hudNav.getBoundingClientRect().height;
+    if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+  }
+
   function transitionDirectory() {
+    alignDirectory();
     const root = document.documentElement;
     runViewTransition(() => renderDirectory(false), {
       isDirectory: true,
@@ -446,10 +461,17 @@
     const qqCount = groups.filter((g) => g.platform === 'QQ群').length;
 
     els.heroStats.innerHTML = `
-      <span class="stat-chip"><span class="unskew"><strong>${groups.length}</strong> CIRCLES</span></span>
+      <button type="button" class="skew-btn skew-btn-cobalt"><span class="unskew">
+        ${zh(`浏览 ${groups.length} 个群`)}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
+      </span></button>
       <span class="stat-chip"><span class="unskew">${zh('微信')} <strong>${wechatCount}</strong> / QQ <strong>${qqCount}</strong></span></span>
       <span class="stat-chip stat-chip-coral"><span class="unskew">UPDATED <strong>${site.lastUpdatedLabel}</strong></span></span>
     `;
+    els.heroStats.querySelector('button').addEventListener('click', () => {
+      els.hudNav.focus({ preventScroll: true });
+      els.hudNav.scrollIntoView({ behavior: motionAllowed() ? 'smooth' : 'instant' });
+    });
   }
 
   const MASCOT_QUIPS = {
@@ -624,19 +646,26 @@
   }
 
   // ===== Filtering & Directory Grid =====
-  function getFilteredGroups() {
+  function selectedTag() {
+    const query = normSearch(state.query.trim());
+    return query.startsWith('#') ? query.slice(1).trim() : '';
+  }
+
+  function getFilteredGroups({ category = state.category, platform = state.platform } = {}) {
     const rawQuery = normSearch(state.query.trim());
+    const exactTag = selectedTag();
     const tokens = rawQuery ? rawQuery.split(/\s+/) : [];
 
     const filtered = groups.filter((g) => {
-      if (state.category !== 'all' && !g.categories.includes(state.category)) {
+      if (category !== 'all' && !g.categories.includes(category)) {
         return false;
       }
-      if (state.platform !== 'all' && g.platform !== state.platform) {
+      if (platform !== 'all' && g.platform !== platform) {
         return false;
       }
+      if (exactTag) return g.tags.some((tag) => normSearch(tag) === exactTag);
       if (tokens.length > 0) {
-        const haystack = normSearch([g.name, g.admin, g.platform, g.desc, g.tags.join(' '), g.keywords || ''].join(' '));
+        const haystack = normSearch([g.name, g.admin, g.platform, g.qqNumber, g.desc, g.tags.join(' '), g.keywords || ''].join(' '));
         return tokens.every((tk) => haystack.includes(tk));
       }
       return true;
@@ -658,8 +687,8 @@
   }
 
   function applyTagFilter(rawTag, { fromModal = false } = {}) {
-    const isSame = normSearch(state.query.trim()) === normSearch(rawTag);
-    state.query = isSame ? '' : zh(rawTag);
+    const isSame = selectedTag() === normSearch(rawTag);
+    state.query = isSame ? '' : '#' + zh(rawTag);
     if (!isSame && state.category !== 'all') {
       state.category = 'all';
       syncPressedButtons(els.categoryChips, 'category', 'all');
@@ -667,23 +696,15 @@
     els.searchInput.value = state.query;
     els.searchClear.hidden = state.query.length === 0;
 
-    if (fromModal) {
-      closeAllModals({ restoreFocus: false });
-      const hudNav = els.searchInput.closest('.hud-nav');
-      if (hudNav) {
-        const top = hudNav.getBoundingClientRect().top;
-        if (top < 0 || top > window.innerHeight * 0.75) {
-          hudNav.scrollIntoView({ behavior: motionAllowed() ? 'smooth' : 'auto', block: 'start' });
-        }
-      }
-    }
+    if (fromModal) closeAllModals({ restoreFocus: false });
+    els.main.focus({ preventScroll: true });
     transitionDirectory();
   }
 
   function createTagButton(tagText, onSelect) {
     const tag = document.createElement('button');
     tag.type = 'button';
-    const active = normSearch(state.query.trim()) === normSearch(tagText);
+    const active = selectedTag() === normSearch(tagText);
     tag.className = `card-tag card-tag-btn${active ? ' is-active' : ''}`;
     tag.dataset.tag = tagText;
     tag.setAttribute('aria-pressed', String(active));
@@ -710,7 +731,22 @@
       els.filterToggle.textContent = zh(count ? `筛选 (${count})` : '筛选');
     }
 
+    const criteria = [];
+    if (state.category !== 'all') criteria.push(categories.find((c) => c.id === state.category).label);
+    if (state.platform !== 'all') criteria.push(state.platform);
+    if (state.sort === 'newest') criteria.push('最新收录');
+    els.filterSummary.hidden = !criteria.length && !state.query.trim();
+    els.filterDescription.textContent = zh([...criteria, `${list.length} 个群`].join(' · '));
+
     if (list.length === 0) {
+      const restricted = state.category !== 'all' || state.platform !== 'all';
+      const matches = restricted && state.query.trim()
+        ? getFilteredGroups({ category: 'all', platform: 'all' }).length : 0;
+      els.emptyHint.hidden = matches > 0;
+      els.resetFiltersBtn.hidden = matches > 0;
+      els.broaderHint.hidden = !matches;
+      els.broadenBtn.hidden = !matches;
+      els.broaderHint.textContent = zh(`不限圈层和平台时，有 ${matches} 个群符合搜索条件。`);
       els.cardGrid.innerHTML = '';
       els.cardGrid.hidden = true;
       els.emptyState.hidden = false;
@@ -1370,6 +1406,7 @@
 
     els.searchInput.addEventListener('input', () => {
       cancelViewTransition(false);
+      alignDirectory();
       state.query = els.searchInput.value;
       els.searchClear.hidden = state.query.length === 0;
       renderDirectory(false);
@@ -1420,18 +1457,27 @@
       transitionDirectory();
     });
 
-    els.resetFiltersBtn.addEventListener('click', () => {
+    function resetFilters(event) {
       state.category = 'all';
       state.platform = 'all';
-      state.query = '';
-      els.searchInput.value = '';
-      els.searchClear.hidden = true;
+      const keepSearch = event.currentTarget === els.broadenBtn;
+      if (!keepSearch) {
+        state.sort = 'random';
+        syncPressedButtons(els.sortControl, 'sort', state.sort);
+        state.query = '';
+        els.searchInput.value = '';
+        els.searchClear.hidden = true;
+      }
       syncPressedButtons(els.platformControl, 'platform', state.platform);
       syncPressedButtons(els.categoryChips, 'category', state.category);
       els.categoryChips.scrollLeft = 0;
+      const target = keepSearch || isTouchActivation(event) ? els.hudNav : els.searchInput;
+      target.focus({ preventScroll: true });
       transitionDirectory();
-      els.searchInput.focus();
-    });
+    }
+    els.broadenBtn.addEventListener('click', resetFilters);
+    els.resetFiltersBtn.addEventListener('click', resetFilters);
+    els.clearFiltersBtn.addEventListener('click', resetFilters);
 
     els.emptyOfficialBtn.addEventListener('click', () => {
       openOfficialModal(officialAdmins[0].id, false, els.emptyOfficialBtn);
@@ -1820,7 +1866,7 @@
     document.addEventListener('click', (e) => {
       if (!motionAllowed() || isTouchActivation(e) || !(e.target instanceof Element)) return;
       const btn = e.target.closest('.skew-btn, .card-cta, .chibi-slot, .cat-tab, .hud-btn, .official-tab, .submit-chibis');
-      if (!btn || btn.disabled || btn.id === 'langToggleBtn') return;
+      if (!btn || btn.disabled || btn.matches('#langToggleBtn, #heroStats button, #broadenBtn, #resetFiltersBtn')) return;
 
       let originX = e.clientX;
       let originY = e.clientY;
