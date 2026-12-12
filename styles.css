@@ -3062,6 +3062,27 @@ a {
   animation: introCrestPop var(--intro-duration) var(--ease-snap) forwards;
 }
 
+@media (pointer: coarse) {
+  .intro-curtain.is-playing {
+    pointer-events: auto;
+    touch-action: manipulation;
+  }
+
+  .intro-curtain.is-playing .intro-slash-beam {
+    clip-path: none;
+    animation-name: introBeamFade;
+  }
+
+  .intel-card {
+    animation: none;
+  }
+}
+
+@keyframes introBeamFade {
+  0%, 56%, 100% { opacity: 0; }
+  24%, 42% { opacity: 1; }
+}
+
 @keyframes introCurtainOpen {
   0%, 44% { transform: translate3d(0, 0, 0); }
   100% { transform: translate3d(var(--intro-panel-offset), 0, 0); }

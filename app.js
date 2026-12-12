@@ -1951,7 +1951,6 @@
   function initIntroSlash() {
     if (!els.introCurtain || !motionAllowed()) return;
     const forceIntro = new URLSearchParams(window.location.search).get('intro') === '1';
-    if (!forceIntro && coarsePointerQuery.matches) return;
     if (!forceIntro && window.location.hash.startsWith('#group=')) return;
 
     try {
@@ -1963,9 +1962,13 @@
       if (!forceIntro) return;
     }
 
-    const duration = 1200;
+    const duration = coarsePointerQuery.matches ? 1000 : 1200;
     els.introCurtain.style.setProperty('--intro-duration', `${duration}ms`);
-    onMotionInterrupted(playOverlayEffect(els.introCurtain, duration + 150));
+    const finish = playOverlayEffect(els.introCurtain, duration + 150);
+    onMotionInterrupted(finish);
+    if (coarsePointerQuery.matches) {
+      els.introCurtain.addEventListener('click', finish, { once: true });
+    }
   }
 
   // ===== Secret 燦 · Kirameki Fever Mode =====
