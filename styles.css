@@ -1881,7 +1881,7 @@ a {
   padding: 22px 24px 24px;
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: max-content auto 1fr;
   column-gap: 24px;
   row-gap: 14px;
   align-items: start;
@@ -2585,6 +2585,20 @@ a {
   }
 }
 
+@media (pointer: coarse) and (min-width: 721px) and (max-height: 500px) {
+  .detail-scroll {
+    grid-template-rows: auto max-content 1fr;
+  }
+
+  .detail-head {
+    grid-row: 1;
+  }
+
+  .detail-cover-wrap {
+    grid-row: 2;
+  }
+}
+
 @media (max-width: 720px), (pointer: coarse) and (max-height: 500px) {
   .hud-inner {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -2832,6 +2846,16 @@ a {
     min-height: 30px;
   }
 
+  /* Keep navigation stationary when the next group has a shorter description. */
+  .detail-modal {
+    height: 100%;
+  }
+
+  .detail-scroll {
+    flex: 1;
+    align-content: start;
+  }
+
   .detail-nav-bar {
     padding: 8px 12px;
   }
@@ -2869,6 +2893,43 @@ a {
   .modal-panel {
     animation: none;
   }
+}
+
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .intel-card {
+    transition: transform 160ms var(--ease-snap), box-shadow 160ms ease-out;
+  }
+
+  .intel-card.is-pressed {
+    transform: translate(2px, 2px) scale(0.985);
+    box-shadow: 1px 1px 0 var(--ink);
+    transition-duration: 75ms;
+    transition-delay: 45ms;
+  }
+
+  .hud-filter-toggle::after {
+    transition: transform 200ms ease-out;
+  }
+
+  .hud-filter-toggle[aria-expanded="true"] + .hud-filters > * {
+    animation: filterReveal 190ms ease-out backwards;
+  }
+
+  .hud-filter-toggle[aria-expanded="true"] + .hud-filters > .hud-controls-right {
+    animation-delay: 35ms;
+  }
+
+  .modal-panel {
+    animation: touchPanelIn 280ms cubic-bezier(.2, .9, .3, 1.08);
+  }
+}
+
+@keyframes filterReveal {
+  from { opacity: 0; transform: translateY(-10px); }
+}
+
+@keyframes touchPanelIn {
+  from { transform: translateY(32px); }
 }
 
 @media (pointer: coarse) and (max-width: 480px) {
@@ -3060,6 +3121,27 @@ a {
 
 .intro-curtain.is-playing .intro-crest {
   animation: introCrestPop var(--intro-duration) var(--ease-snap) forwards;
+}
+
+@media (pointer: coarse) {
+  .intro-curtain.is-playing {
+    pointer-events: auto;
+    touch-action: manipulation;
+  }
+
+  .intro-curtain.is-playing .intro-slash-beam {
+    clip-path: none;
+    animation-name: introBeamFade;
+  }
+
+  .intel-card {
+    animation: none;
+  }
+}
+
+@keyframes introBeamFade {
+  0%, 56%, 100% { opacity: 0; }
+  24%, 42% { opacity: 1; }
 }
 
 @keyframes introCurtainOpen {

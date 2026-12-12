@@ -6,8 +6,8 @@ window.ACA_DATA = {
     posterThumb: 'assets/thumbs/official-poster.webp',
     posterSize: [1080, 1528],
     posterFull: '素材/Wechat promotion poster.jpg',
-    lastUpdatedLabel: '2026.12.10',
-    lastUpdatedShort: '12/10'
+    lastUpdatedLabel: '2026.12.12',
+    lastUpdatedShort: '12/12'
   },
 
   officialAdmins: [
@@ -313,6 +313,16 @@ window.ACA_DATA = {
   ],
 
   updateLogs: [
+    {
+      time: '2026-12-12 08:35',
+      iso: '2026-12-12T08:35:00+08:00',
+      text: '手机端恢复一秒开屏动画，轻点即可跳过。按下卡片、展开筛选和打开弹窗时都有动效反馈。左右滑动切群时，内容顺着手势滑入，导航保持原位。修复了横屏时封面遮挡群介绍的问题。'
+    },
+    {
+      time: '2026-12-12 08:29',
+      iso: '2026-12-12T08:29:00+08:00',
+      text: '首页可一键进入群聊目录。搜索支持全角字符和 QQ 群号，点击标签可精确筛选。更改条件后自动回到首条结果。若其他圈层或平台有匹配群，可保留关键词和排序，扩大搜索范围。'
+    },
     {
       time: '2026-12-10 16:30',
       iso: '2026-12-10T16:30:00+08:00',
