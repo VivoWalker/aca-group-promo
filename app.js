@@ -18,6 +18,7 @@
   const BASE_TITLE = '港大 ACG 同好群指南 · 香港大学动漫联盟 ACAHKU';
   const BASE_DESC = '香港大学动漫联盟（ACAHKU）官方同好群目录：按兴趣圈层与关键词快速发现港大校内二游、番剧、轻小说、音游、偶像、板绘、COS 与跑团社群，支持扫码直达与官方总群引导。';
 
+  let detailSlide = null;
   let activeViewTransition = null;
   let triggerConfettiBurst = null;
 
@@ -74,6 +75,7 @@
     emptyOfficialBtn: document.getElementById('emptyOfficialBtn'),
     submitNozomiBtn: document.getElementById('submitNozomiBtn'),
 
+    detailScroll: document.querySelector('#detailOverlay .detail-scroll'),
     detailOverlay: document.getElementById('detailOverlay'),
     detailClose: document.getElementById('detailClose'),
     detailCoverWrap: document.getElementById('detailCoverWrap'),
@@ -987,6 +989,7 @@
     if (clearGroupHash && state.activeGroupId && window.location.hash.startsWith('#group=')) {
       replaceGroupHash('');
     }
+    cancelDetailSlide();
     qrLoadTokens.detail += 1;
     qrLoadTokens.official += 1;
     modalOverlays.forEach((overlay) => { overlay.hidden = true; });
@@ -1198,6 +1201,11 @@
     syncDetailNavBar(group.id);
   }
 
+  function cancelDetailSlide() {
+    detailSlide?.cancel();
+    detailSlide = null;
+  }
+
   function stepDetailModal(delta) {
     if (els.detailOverlay.hidden || !state.activeGroupId) return;
     if (state.detailNavIds.length <= 1) return;
@@ -1210,7 +1218,14 @@
 
     state.activeGroupId = nextGroup.id;
     renderDetailContent(nextGroup);
-    els.detailOverlay.querySelector('.modal-scroll').scrollTop = 0;
+    cancelDetailSlide();
+    els.detailScroll.scrollTop = 0;
+    if (coarsePointerQuery.matches && motionAllowed() && els.detailScroll.animate) {
+      detailSlide = els.detailScroll.animate([
+        { transform: `translateX(${delta * 36}px)`, opacity: 0.55 },
+        { transform: 'translateX(0)', opacity: 1 }
+      ], { duration: 230, easing: 'cubic-bezier(.2,.7,.3,1)' });
+    }
     replaceGroupHash(`#group=${encodeURIComponent(nextGroup.id)}`);
     syncPageTitle();
 
@@ -1520,11 +1535,13 @@
       els.detailNextBtn.addEventListener('click', () => stepDetailModal(1));
     }
 
-    const detailPanel = els.detailOverlay.querySelector('.modal-panel');
+    onMotionInterrupted(cancelDetailSlide);
+    const detailPanel = els.detailScroll;
     if (detailPanel) {
       let swipe = null;
       detailPanel.addEventListener('touchstart', (e) => {
-        if (e.touches.length !== 1) {
+        if (e.touches.length !== 1 || state.detailNavIds.length < 2 ||
+            e.target.closest('button, a, .qr-frame') || window.visualViewport?.scale > 1) {
           swipe = null;
           return;
         }
@@ -1533,11 +1550,11 @@
           swipe = null;
           return;
         }
-        swipe = { x: t.clientX, y: t.clientY, time: Date.now() };
+        swipe = { x: t.clientX, y: t.clientY, time: Date.now(), scrollTop: detailPanel.scrollTop };
       }, { passive: true });
 
       detailPanel.addEventListener('touchend', (e) => {
-        if (!swipe || e.changedTouches.length !== 1) {
+        if (!swipe || e.changedTouches.length !== 1 || Math.abs(detailPanel.scrollTop - swipe.scrollTop) > 5) {
           swipe = null;
           return;
         }
