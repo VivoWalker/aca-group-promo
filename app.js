@@ -75,6 +75,8 @@
     emptyOfficialBtn: document.getElementById('emptyOfficialBtn'),
     submitNozomiBtn: document.getElementById('submitNozomiBtn'),
 
+    circleCutin: document.getElementById('circleCutin'),
+    cutinNumber: document.getElementById('cutinNumber'),
     detailScroll: document.querySelector('#detailOverlay .detail-scroll'),
     detailOverlay: document.getElementById('detailOverlay'),
     detailClose: document.getElementById('detailClose'),
@@ -989,6 +991,7 @@
     if (clearGroupHash && state.activeGroupId && window.location.hash.startsWith('#group=')) {
       replaceGroupHash('');
     }
+    els.circleCutin.hidden = true;
     cancelDetailSlide();
     qrLoadTokens.detail += 1;
     qrLoadTokens.official += 1;
@@ -1218,6 +1221,7 @@
 
     state.activeGroupId = nextGroup.id;
     renderDetailContent(nextGroup);
+    els.circleCutin.hidden = true;
     cancelDetailSlide();
     els.detailScroll.scrollTop = 0;
     if (coarsePointerQuery.matches && motionAllowed() && els.detailScroll.animate) {
@@ -1247,6 +1251,10 @@
       renderDetailContent(group);
 
       els.detailOverlay.classList.toggle('no-enter-anim', isMorphing);
+      if (triggerEl && motionAllowed()) {
+        els.cutinNumber.textContent = group.no;
+        els.circleCutin.hidden = false;
+      }
       showModal(els.detailOverlay, els.detailClose, triggerEl);
       syncPageTitle();
 
@@ -1535,7 +1543,13 @@
       els.detailNextBtn.addEventListener('click', () => stepDetailModal(1));
     }
 
-    onMotionInterrupted(cancelDetailSlide);
+    els.circleCutin.addEventListener('animationend', (event) => {
+      if (event.animationName === 'circleSweep') els.circleCutin.hidden = true;
+    });
+    onMotionInterrupted(() => {
+      els.circleCutin.hidden = true;
+      cancelDetailSlide();
+    });
     const detailPanel = els.detailScroll;
     if (detailPanel) {
       let swipe = null;
