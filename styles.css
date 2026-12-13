@@ -1872,6 +1872,138 @@ a {
 }
 
 /* Detail + QR Modal */
+/* A single comic strip in the existing dialog bar. */
+.detail-modal .modal-bar {
+  position: relative;
+}
+
+#detailClose {
+  position: relative;
+}
+
+.circle-cutin {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+  display: grid;
+  place-items: center;
+  padding-right: 86px;
+  background:
+    linear-gradient(112deg, transparent 14%, var(--yellow) 14% 15%, var(--ink) 15% 19%, transparent 19% 68%, var(--ink) 68% 71%, var(--yellow) 71% 72%, transparent 72%),
+    radial-gradient(#11111455 1px, transparent 1.5px) 0 0 / 5px 5px,
+    var(--cyan);
+}
+
+.circle-cutin::before,
+.circle-cutin::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  clip-path: polygon(0 6%, 36% 15%, 0 18%, 0 24%, 72% 7%, 100% 0, 100% 16%, 71% 23%, 100% 24%, 100% 79%, 52% 84%, 100% 87%, 100% 100%, 30% 85%, 0 96%, 0 84%, 26% 70%, 0 74%);
+}
+
+.circle-cutin::after {
+  background: var(--yellow);
+  clip-path: polygon(0 38%, 22% 42%, 0 45%, 0 61%, 26% 58%, 0 69%, 0 38%,
+    100% 29%, 68% 39%, 100% 37%, 100% 59%, 76% 55%, 100% 68%, 100% 29%);
+}
+
+.cutin-art {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  min-height: 0;
+  color: white;
+  font: italic 800 clamp(24px, 7vw, 38px)/1 var(--font-cond);
+  text-shadow: 3px 3px var(--cyan);
+  transform: rotate(-4deg);
+}
+
+.cutin-art img {
+  width: auto;
+  height: 136%;
+  transform: translateY(-6%) rotate(-8deg);
+}
+
+.cutin-art::before,
+.cutin-art::after {
+  content: '';
+  position: absolute;
+  width: 0.65em;
+  aspect-ratio: 1;
+  background: var(--yellow);
+  clip-path: polygon(50% 0, 60% 38%, 100% 50%, 60% 62%, 50% 100%, 40% 62%, 0 50%, 40% 38%);
+}
+
+.cutin-art::before {
+  left: -4%;
+  top: 10%;
+}
+
+.cutin-art::after {
+  right: -10%;
+  bottom: 5%;
+  background: white;
+}
+
+.cutin-art b {
+  font-weight: 800;
+  font-size: 1.2em;
+  color: var(--yellow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .circle-cutin {
+    --lead: 65ms;
+    animation: circleSweep 920ms var(--lead) both;
+  }
+
+  .no-enter-anim .circle-cutin {
+    --lead: 340ms;
+  }
+
+  .cutin-art {
+    animation: circlePunch 780ms var(--lead) var(--ease-snap) both;
+  }
+
+  .cutin-art::before,
+  .cutin-art::after {
+    animation: circleGleam 540ms calc(var(--lead) + 180ms) both;
+  }
+
+  .circle-cutin::after {
+    animation: circleStreak 680ms var(--lead) ease-out both;
+  }
+}
+
+@keyframes circleSweep {
+  0% { visibility: visible; clip-path: polygon(0 0, 0 0, -8% 100%, -8% 100%); }
+  22%, 74% { visibility: visible; clip-path: polygon(0 0, 108% 0, 100% 100%, -8% 100%); }
+  100% { visibility: hidden; clip-path: polygon(108% 0, 108% 0, 100% 100%, 100% 100%); }
+}
+
+@keyframes circlePunch {
+  0% { transform: translateX(-60%) scale(.65) rotate(-12deg); }
+  36% { transform: translateX(3%) scale(1.08) rotate(-3deg); }
+  100% { transform: rotate(-4deg); }
+}
+
+@keyframes circleGleam {
+  0%, 100% { transform: scale(0); }
+  40% { transform: scale(1) rotate(90deg); }
+}
+
+@keyframes circleStreak {
+  from { transform: scaleX(1.8); }
+  to { transform: scaleX(1); }
+}
+
 .detail-modal {
   width: min(880px, 100%);
   border-top: 5px solid var(--cyan);
