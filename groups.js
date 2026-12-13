@@ -6,8 +6,8 @@ window.ACA_DATA = {
     posterThumb: 'assets/thumbs/official-poster.webp',
     posterSize: [1080, 1528],
     posterFull: '素材/Wechat promotion poster.jpg',
-    lastUpdatedLabel: '2026.12.12',
-    lastUpdatedShort: '12/12'
+    lastUpdatedLabel: '2026.12.13',
+    lastUpdatedShort: '12/13'
   },
 
   officialAdmins: [
@@ -313,6 +313,11 @@ window.ACA_DATA = {
   ],
 
   updateLogs: [
+    {
+      time: '2026-12-13 19:46',
+      iso: '2026-12-13T19:46:00+08:00',
+      text: '电脑和手机端新增漫画分镜动画。点开群聊卡片，Nozomi 会挥着应援棒，带着群聊编号从标题栏闪亮登场！通过分享链接进入或开启系统「减少动态效果」时会跳过动画。'
+    },
     {
       time: '2026-12-12 08:35',
       iso: '2026-12-12T08:35:00+08:00',
