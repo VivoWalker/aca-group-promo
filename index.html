@@ -13,7 +13,8 @@
 <meta property="og:description" content="香港大学动漫联盟（ACAHKU）官方同好群目录：按兴趣圈层与关键词快速发现港大校内二游、番剧、轻小说、音游、偶像、板绘、COS 与跑团社群，支持扫码直达与官方总群引导。">
 <meta property="og:image" content="assets/og-cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="styles.css?v=20261223g">
+<script src="theme.js?v=20261223t"></script>
+<link rel="stylesheet" href="styles.css?v=20261223t">
 </head>
 <body>
 
@@ -69,6 +70,12 @@
       </div>
 
       <div class="stage-actions">
+        <button type="button" class="skew-btn skew-btn-white skew-btn-theme" id="themeToggleBtn" data-theme-toggle data-no-convert aria-label="切换为深色模式" title="切换为深色模式">
+          <span class="unskew">
+            <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+            <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/></svg>
+          </span>
+        </button>
         <button type="button" class="skew-btn skew-btn-white skew-btn-lang" id="langToggleBtn" data-no-convert aria-label="切換為繁體中文" title="简 / 繁切换">
           <span class="unskew" id="langToggleLabel">繁</span>
         </button>
@@ -76,7 +83,7 @@
           <span class="unskew">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             <span>更新<span class="topbar-btn-label-full">日志</span></span>
-            <span class="skew-tag" id="topUpdateTag">12/13</span>
+            <span class="skew-tag" id="topUpdateTag">12/23</span>
           </span>
         </button>
         <a href="https://forms.gle/VQiFwsMTEMakTfrw9" target="_blank" rel="noopener" class="skew-btn skew-btn-yellow" id="topSubmitLink">
@@ -423,7 +430,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="zh-convert.js?v=20261210f"></script>
-<script src="groups.js?v=20261213a"></script>
+<script src="groups.js?v=20261223t"></script>
 <dialog id="recapAnnouncement" aria-labelledby="recapLaunchTitle">
   <div class="recap-launch-panel">
     <button type="button" class="recap-launch-close" aria-label="关闭年度报告通知">×</button>
@@ -434,6 +441,6 @@
     <button type="button" class="recap-launch-later">稍后再看</button>
   </div>
 </dialog>
-<script src="app.js?v=20261223i"></script>
+<script src="app.js?v=20261223t"></script>
 </body>
 </html>

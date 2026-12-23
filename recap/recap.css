@@ -70,7 +70,7 @@ html {
   background: rgba(250, 248, 244, 0.96);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 2px solid var(--border-ink);
 }
 
 .recap-hud-inner {
@@ -114,12 +114,12 @@ html {
   align-items: center;
   padding: 2px 10px;
   background: var(--wechat);
-  color: var(--ink);
-  border: 2px solid var(--ink);
+  color: var(--ink-dark);
+  border: 2px solid var(--border-ink);
   transform: skewX(-12deg);
   font-size: 11.5px;
   font-weight: 800;
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: 2px 2px 0 var(--shadow-color);
   white-space: nowrap;
 }
 
@@ -156,12 +156,12 @@ html {
   align-items: center;
   height: 30px;
   padding: 0 12px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 2px;
   background: var(--surface);
   color: var(--ink);
   transform: skewX(-12deg);
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: 2px 2px 0 var(--shadow-color);
   font-size: 12.5px;
   font-weight: 800;
   white-space: nowrap;
@@ -182,7 +182,7 @@ html {
   font-weight: 800;
   font-size: 12.5px;
   padding: 0 5px;
-  background: #F1EFEA;
+  background: var(--surface-subtle);
   color: var(--ink);
   border-radius: 2px;
   line-height: 1.35;
@@ -196,14 +196,14 @@ html {
 }
 
 .recap-anchor.is-active {
-  background: var(--coral);
+  background: var(--coral-fill);
   color: #FFFFFF;
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow-color);
 }
 
 .recap-anchor.is-active .anchor-num {
   background: var(--yellow);
-  color: var(--ink);
+  color: var(--ink-dark);
 }
 
 /* ===== Hero Stage ===== */
@@ -239,7 +239,7 @@ html {
 
 .recap-hero-panel {
   background: var(--surface);
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 3px;
   box-shadow: 6px 6px 0 var(--kirameki);
   padding: 20px 22px;
@@ -265,8 +265,8 @@ html {
 .snapshot-pill {
   padding: 2px 9px;
   background: var(--yellow);
-  color: var(--ink);
-  border: 1.5px solid var(--ink);
+  color: var(--ink-dark);
+  border: 1.5px solid var(--border-ink);
   transform: skewX(-12deg);
   font-size: 11.5px;
   font-weight: 800;
@@ -343,7 +343,7 @@ html {
 
 .recap-error-banner {
   background: var(--coral-soft);
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   box-shadow: var(--shadow-ink);
   border-radius: 3px;
   padding: 18px 20px;
@@ -390,7 +390,7 @@ html {
   display: inline-flex;
   align-items: center;
   padding: 2px 10px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--border-ink);
   transform: skewX(-12deg);
   font-size: 12px;
   font-weight: 800;
@@ -408,8 +408,8 @@ html {
 }
 
 .scope-single.is-g2 {
-  background: #E6F8EE;
-  color: #007A3D;
+  background: var(--wechat-soft);
+  color: var(--wechat-ink);
 }
 
 .section-note {
@@ -428,7 +428,7 @@ html {
 /* ===== Cards & Headings ===== */
 .recap-card {
   background: var(--surface);
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 3px;
   box-shadow: var(--shadow-ink);
   padding: 18px 20px;
@@ -486,7 +486,7 @@ html {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11.5px;
   padding: 0 4px;
-  background: #F1EFEA;
+  background: var(--surface-subtle);
   border-radius: 2px;
 }
 
@@ -506,12 +506,12 @@ html {
   justify-content: center;
   height: 32px;
   padding: 0 13px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 2px;
   background: var(--surface);
   color: var(--ink);
   transform: skewX(-12deg);
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: 2px 2px 0 var(--shadow-color);
   font-size: 12.5px;
   font-weight: 800;
   white-space: nowrap;
@@ -533,9 +533,9 @@ html {
 }
 
 .skew-tab.active {
-  background: var(--coral);
+  background: var(--coral-fill);
   color: #FFFFFF;
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow-color);
 }
 
 .group-switcher-compact .skew-tab {
@@ -548,7 +548,7 @@ html {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--border-ink);
   display: inline-block;
   flex-shrink: 0;
 }
@@ -567,8 +567,8 @@ html {
   align-items: center;
   padding: 2px 9px;
   background: var(--yellow);
-  color: var(--ink);
-  border: 1.5px solid var(--ink);
+  color: var(--ink-dark);
+  border: 1.5px solid var(--border-ink);
   transform: skewX(-12deg);
   font-family: var(--font-cond);
   font-style: italic;
@@ -587,7 +587,7 @@ html {
 
 .kpi-card {
   background: var(--surface);
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 3px;
   box-shadow: var(--shadow-ink);
   padding: 16px 18px;
@@ -703,7 +703,7 @@ html {
 
 .peak-weekday {
   padding: 2px 8px;
-  background: var(--ink);
+  background: var(--ink-surface);
   color: var(--yellow);
   transform: skewX(-12deg);
   font-size: 12px;
@@ -719,7 +719,7 @@ html {
 
 .peak-stat {
   background: var(--surface);
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--border-ink);
   padding: 8px 10px;
   border-radius: 2px;
 }
@@ -762,7 +762,7 @@ html {
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 2px;
   background: var(--surface-tint);
   text-align: left;
@@ -773,7 +773,7 @@ html {
   .rank-row:hover {
     background: var(--yellow-soft);
     transform: translate(-2px, -2px);
-    box-shadow: 3px 3px 0 var(--ink);
+    box-shadow: 3px 3px 0 var(--shadow-color);
   }
 }
 
@@ -804,7 +804,7 @@ html {
   width: 34px;
   height: 34px;
   border-radius: 3px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--border-ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -812,7 +812,7 @@ html {
   font-size: 14px;
   color: #FFFFFF;
   flex-shrink: 0;
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: 2px 2px 0 var(--shadow-color);
 }
 
 .rank-main {
@@ -874,7 +874,7 @@ html {
   padding: 9px 12px;
   margin-bottom: 12px;
   background: var(--surface-tint);
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--border-ink);
   border-left: 4px solid var(--coral);
   font-size: 13px;
   min-height: 40px;
@@ -947,7 +947,7 @@ html {
   top: 0;
   z-index: 1;
   background: var(--bg-sky);
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 2px solid var(--border-ink);
   line-height: 32px;
   font-size: 12px;
 }
@@ -978,7 +978,7 @@ html {
 }
 
 .calendar-day[aria-pressed="true"] {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--border-ink);
   outline-offset: 0;
   box-shadow: inset 0 0 0 2px var(--yellow);
 }
@@ -1041,7 +1041,7 @@ html {
 .heat-swatch {
   width: 12px;
   height: 12px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--border-ink);
   border-radius: 1px;
   display: inline-block;
 }
@@ -1091,7 +1091,7 @@ html {
 .daypart-summary {
   padding: 12px 14px;
   background: var(--kirameki-soft);
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--border-ink);
   border-radius: 2px;
   font-size: 12.5px;
   line-height: 1.6;
@@ -1159,7 +1159,7 @@ html {
   margin-top: 10px;
   padding: 9px 12px;
   background: var(--surface-tint);
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--border-ink);
   font-size: 12.5px;
   font-weight: 700;
 }
@@ -1167,8 +1167,8 @@ html {
 .mutual-badge {
   padding: 1px 7px;
   background: var(--wechat);
-  color: var(--ink);
-  border: 1.5px solid var(--ink);
+  color: var(--ink-dark);
+  border: 1.5px solid var(--border-ink);
   transform: skewX(-12deg);
   font-size: 11px;
   font-weight: 800;
@@ -1204,7 +1204,7 @@ html {
   width: 100%;
   height: 36px;
   padding: 0 32px 0 32px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 2px;
   background: var(--surface);
   font-size: 13px;
@@ -1242,14 +1242,14 @@ html {
   gap: 6px;
   height: 36px;
   padding: 0 11px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 2px;
   background: var(--surface);
   font-size: 12.5px;
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: 2px 2px 0 var(--shadow-color);
 }
 
 .mutual-toggle input {
@@ -1273,7 +1273,7 @@ html {
   justify-content: space-between;
   gap: 10px;
   padding: 9px 12px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 2px;
   background: var(--surface-tint);
   text-align: left;
@@ -1284,14 +1284,14 @@ html {
   .pair-row:hover {
     background: var(--yellow-soft);
     transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0 var(--ink);
+    box-shadow: 3px 3px 0 var(--shadow-color);
   }
 }
 
 .pair-row.is-selected {
   background: var(--coral-soft);
   border-color: var(--coral);
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow-color);
 }
 
 .pair-names {
@@ -1345,12 +1345,12 @@ html {
 .page-btn {
   height: 30px;
   padding: 0 12px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 2px;
   background: var(--surface);
   font-size: 12px;
   font-weight: 800;
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: 2px 2px 0 var(--shadow-color);
 }
 
 .page-btn:disabled {
@@ -1362,6 +1362,7 @@ html {
 @media (hover: hover) {
   .page-btn:not(:disabled):hover {
     background: var(--yellow);
+    color: var(--ink-dark);
   }
 }
 
@@ -1381,10 +1382,10 @@ html {
 
 .record-tile {
   padding: 14px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 2px;
   background: var(--surface-tint);
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow-color);
 }
 
 .record-tile-label {
@@ -1436,7 +1437,7 @@ html {
   gap: 10px;
   padding: 7px 10px;
   background: var(--surface-tint);
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--border-ink);
   font-size: 13px;
   font-weight: 700;
 }
@@ -1461,7 +1462,7 @@ html {
   margin-top: 10px;
   padding: 4px 10px;
   background: var(--yellow-soft);
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--border-ink);
   font-size: 12px;
   font-weight: 800;
 }
@@ -1477,7 +1478,7 @@ html {
   margin-bottom: 12px;
   padding: 8px 12px;
   background: var(--yellow-soft);
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   font-size: 13px;
   font-weight: 800;
   display: flex;
@@ -1495,7 +1496,7 @@ html {
 }
 
 .cloud-word {
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--border-ink);
   background: var(--surface-tint);
   color: var(--ink);
   border-radius: 2px;
@@ -1514,12 +1515,12 @@ html {
 .cloud-word.tone-blue { background: var(--kirameki-soft); color: var(--kirameki); border-color: var(--kirameki); }
 .cloud-word.tone-red { background: var(--coral-soft); color: var(--coral); border-color: var(--coral); }
 .cloud-word.tone-yellow { background: var(--yellow-soft); color: var(--ink); }
-.cloud-word.tone-green { background: #E6F8EE; color: #007A3D; border-color: var(--wechat); }
+.cloud-word.tone-green { background: var(--wechat-soft); color: var(--wechat-ink); border-color: var(--wechat); }
 
 .cloud-word.is-selected {
-  background: var(--ink) !important;
+  background: var(--ink-surface) !important;
   color: var(--yellow) !important;
-  border-color: var(--ink) !important;
+  border-color: var(--border-ink) !important;
   box-shadow: 2px 2px 0 var(--coral);
 }
 
@@ -1585,7 +1586,7 @@ html {
   justify-content: space-between;
   gap: 12px;
   padding: 8px 12px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--border-ink);
   background: var(--surface-tint);
   border-radius: 2px;
 }
@@ -1606,13 +1607,13 @@ html {
 .recap-select {
   height: 32px;
   padding: 0 10px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 2px;
   background: var(--surface);
   font-size: 12.5px;
   font-weight: 800;
   color: var(--ink);
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: 2px 2px 0 var(--shadow-color);
   cursor: pointer;
 }
 
@@ -1700,7 +1701,7 @@ html {
   flex-direction: column;
   max-height: 88dvh;
   background: var(--surface);
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-top: 5px solid var(--coral);
   border-radius: 3px;
   box-shadow: var(--shadow-modal);
@@ -1715,7 +1716,7 @@ html {
   gap: 10px 12px;
   padding: 12px 16px;
   background: var(--surface-tint);
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 2px solid var(--border-ink);
   flex-shrink: 0;
 }
 
@@ -1778,7 +1779,7 @@ html {
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 2px;
   background: var(--surface-tint);
   text-align: left;
@@ -1822,7 +1823,7 @@ html {
   gap: 14px;
   padding: 14px 16px;
   background: linear-gradient(145deg, #FFF4F4 0%, #FAF8F4 55%, #EEF0FF 100%);
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 2px;
   margin-bottom: 14px;
 }
@@ -1862,7 +1863,7 @@ html {
 
 .p9-cell {
   padding: 10px 12px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 2px;
   background: var(--surface-tint);
 }
@@ -1887,7 +1888,7 @@ html {
 
 .personal-subcard {
   padding: 12px 14px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--border-ink);
   border-radius: 2px;
   background: var(--bg-sky);
   margin-bottom: 14px;
@@ -1941,7 +1942,7 @@ html {
   align-items: flex-start;
   gap: 2px;
   padding: 9px 10px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 2px;
   background: var(--surface);
   text-align: left;
@@ -1951,6 +1952,7 @@ html {
 @media (hover: hover) {
   .partner-btn:hover {
     background: var(--yellow);
+    color: var(--ink-dark);
   }
 }
 
@@ -2101,6 +2103,11 @@ html {
     font-size: 12px;
   }
 
+  .recap-hud-right .skew-btn-theme {
+    min-width: 34px;
+    padding: 0 7px;
+  }
+
   .skew-tab {
     padding: 0 10px;
     font-size: 12px;
@@ -2211,7 +2218,7 @@ html {
 
 .repeat-quotes li:first-child {
   background: var(--yellow-soft);
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   padding: 10px 8px;
 }
 
@@ -2252,10 +2259,10 @@ html {
   display: flex;
   flex-direction: column;
   padding: 0;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 3px;
   background: var(--surface-tint);
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow-color);
   overflow: hidden;
   text-align: left;
   min-width: 0;
@@ -2296,7 +2303,7 @@ html {
   top: 6px;
   left: 6px;
   padding: 1px 7px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--border-ink);
   border-radius: 2px;
   transform: skewX(-12deg);
   font-family: var(--font-cond);
@@ -2304,20 +2311,20 @@ html {
   font-weight: 800;
   font-size: 12.5px;
   line-height: 1.3;
-  background: var(--ink);
+  background: var(--ink-surface);
   color: #FFFFFF;
 }
 
-.sticker-rank.is-r1 { background: var(--coral); color: #FFFFFF; }
-.sticker-rank.is-r2 { background: var(--kirameki); color: #FFFFFF; }
-.sticker-rank.is-r3 { background: var(--yellow); color: var(--ink); }
+.sticker-rank.is-r1 { background: var(--coral-fill); color: #FFFFFF; }
+.sticker-rank.is-r2 { background: var(--kirameki-fill); color: #FFFFFF; }
+.sticker-rank.is-r3 { background: var(--yellow); color: var(--ink-dark); }
 
 .sticker-anim-tag {
   position: absolute;
   top: 6px;
   right: 6px;
   padding: 1px 5px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--border-ink);
   border-radius: 2px;
   background: rgba(255, 255, 255, 0.92);
   color: var(--ink);
@@ -2372,7 +2379,7 @@ html {
   min-height: 220px;
   padding: 16px;
   background: var(--bg-sky);
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 2px;
   display: flex;
   align-items: center;
@@ -2424,7 +2431,7 @@ html {
 
 /* ===== Genuine SVG Spiral Word Cloud ===== */
 .word-cloud-stage {
-  border: 2px solid var(--ink);
+  border: 2px solid var(--border-ink);
   border-radius: 2px;
   background-color: var(--bg-sky);
   background-image: radial-gradient(rgba(17, 17, 20, 0.085) 1.15px, transparent 1.15px);
@@ -2477,4 +2484,93 @@ html {
   font-size: 11.5px;
   font-weight: 600;
   color: var(--ink-body);
+}
+
+/* ==========================================================================
+   Global Dark Mode Overrides — 2026 WeChat Recap
+   ========================================================================== */
+html[data-theme="dark"] .recap-hud {
+  background: rgba(14, 15, 22, 0.95);
+}
+
+html[data-theme="dark"] .peak-card {
+  background: linear-gradient(155deg, #24161B 0%, #171924 55%, #262112 100%);
+}
+
+html[data-theme="dark"] .personal-hero {
+  background: linear-gradient(145deg, #23151B 0%, #171924 55%, #1A1E3A 100%);
+}
+
+html[data-theme="dark"] .rank-row.is-top3 .rank-num {
+  color: var(--yellow);
+}
+
+html[data-theme="dark"] .calendar-day {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+html[data-theme="dark"] .sticker-anim-tag {
+  background: rgba(14, 15, 22, 0.88);
+  color: var(--ink);
+  border-color: var(--border-ink);
+}
+
+html[data-theme="dark"] .word-cloud-stage {
+  background-image: radial-gradient(rgba(244, 241, 234, 0.085) 1.15px, transparent 1.15px);
+}
+
+html[data-theme="dark"] .wc-item.is-selected text {
+  fill: var(--ink-dark) !important;
+}
+
+html[data-theme="dark"] .net-node-label:hover text {
+  fill: var(--ink-dark);
+}
+
+html[data-theme="dark"] .recap-dialog::backdrop {
+  background: rgba(4, 5, 10, 0.78);
+}
+
+@media print {
+  html[data-theme="dark"] {
+    color-scheme: light;
+    --bg-sky: #FAF8F4;
+    --surface: #FFFFFF;
+    --surface-tint: #FCFBF8;
+    --surface-subtle: #F5F2EC;
+    --cyan: #E01A22;
+    --cyan-soft: #FFEBEB;
+    --cobalt: #16161B;
+    --cobalt-deep: #111114;
+    --kirameki: #2D2AC2;
+    --kirameki-fill: #2D2AC2;
+    --kirameki-deep: #1E1B8A;
+    --kirameki-soft: #EEF0FF;
+    --yellow: #FFD036;
+    --yellow-soft: #FFF7D6;
+    --coral: #E01A22;
+    --coral-fill: #E01A22;
+    --coral-soft: #FFEBEB;
+    --ink: #111114;
+    --ink-body: #33333A;
+    --ink-muted: #666672;
+    --ink-dark: #111114;
+    --ink-surface: #111114;
+    --border-ink: #111114;
+    --shadow-color: #111114;
+    --line-soft: #E5E1D8;
+    --wechat: #00B55B;
+    --wechat-soft: #E6F8EE;
+    --wechat-ink: #007A3D;
+    --qq: #0099FF;
+  }
+
+  html[data-theme="dark"] .peak-card,
+  html[data-theme="dark"] .personal-hero {
+    background: #FFFFFF !important;
+  }
+
+  html[data-theme="dark"] .word-cloud-stage {
+    background-image: radial-gradient(rgba(17, 17, 20, 0.085) 1.15px, transparent 1.15px) !important;
+  }
 }

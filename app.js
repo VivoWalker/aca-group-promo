@@ -45,6 +45,7 @@
     jongSecretBtn: document.getElementById('jongSecretBtn'),
     feverCutin: document.getElementById('feverCutin'),
     feverExitBtn: document.getElementById('feverExitBtn'),
+    themeToggleBtn: document.getElementById('themeToggleBtn'),
     langToggleBtn: document.getElementById('langToggleBtn'),
     langToggleLabel: document.getElementById('langToggleLabel'),
     topUpdateTag: document.getElementById('topUpdateTag'),
@@ -160,7 +161,7 @@
     'detailBadges', 'detailTitle', 'detailTags', 'detailDesc', 'detailMeta',
     'detailQrTip', 'detailCopyQqLabel', 'detailNavPos', 'officialTabs',
     'officialAdminHandle', 'officialPosterToggleLabel', 'officialRecapPane',
-    'updateLogList', 'toast', 'langToggleBtn'
+    'updateLogList', 'toast', 'themeToggleBtn', 'langToggleBtn'
   ]);
   const staticTextNodes = [];
   const staticAttrNodes = [];
@@ -1510,6 +1511,15 @@
     showModal(els.updateLogOverlay, els.updateLogClose, triggerEl);
   }
 
+  function syncThemeToggleA11y() {
+    if (!els.themeToggleBtn) return;
+    const isDark = Boolean(window.ACA_THEME?.isDark?.());
+    const label = zh(isDark ? '切换为浅色模式' : '切换为深色模式');
+    els.themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+    els.themeToggleBtn.setAttribute('aria-label', label);
+    els.themeToggleBtn.setAttribute('title', label);
+  }
+
   // ===== Language Switch (Simplified <-> Traditional) =====
   function applyLanguage(lang, { persist = false, announce = false, animateCards = false } = {}) {
     cancelViewTransition();
@@ -1531,6 +1541,7 @@
       els.langToggleBtn.setAttribute('aria-label', state.lang === 'hant' ? '切换为简体中文' : '切換為繁體中文');
       els.langToggleBtn.setAttribute('aria-pressed', String(state.lang === 'hant'));
     }
+    syncThemeToggleA11y();
 
     renderHeroAndSiteInfo();
     renderOfficialStrip();
@@ -1611,6 +1622,15 @@
   function bindEvents() {
     bindCardPress();
     bindFilterPanel();
+
+    if (els.themeToggleBtn) {
+      els.themeToggleBtn.addEventListener('click', () => {
+        const next = window.ACA_THEME?.toggle('user');
+        syncThemeToggleA11y();
+        showToast(zh(next === 'dark' ? '已切换为深色模式' : '已切换为浅色模式'));
+      });
+    }
+    window.addEventListener('acahku:themechange', syncThemeToggleA11y);
 
     if (els.langToggleBtn) {
       els.langToggleBtn.addEventListener('click', () => {
@@ -2104,7 +2124,7 @@
     document.addEventListener('click', (e) => {
       if (!motionAllowed() || isTouchActivation(e) || !(e.target instanceof Element)) return;
       const btn = e.target.closest('.skew-btn, .card-cta, .chibi-slot, .cat-tab, .hud-btn, .official-tab, .submit-chibis');
-      if (!btn || btn.disabled || btn.matches('#langToggleBtn, #heroStats button, #broadenBtn, #resetFiltersBtn')) return;
+      if (!btn || btn.disabled || btn.matches('#themeToggleBtn, #langToggleBtn, #heroStats button, #broadenBtn, #resetFiltersBtn')) return;
 
       let originX = e.clientX;
       let originY = e.clientY;
@@ -2253,9 +2273,13 @@
         }
       }
 
-      const themeMeta = document.querySelector('meta[name="theme-color"]');
-      if (themeMeta) {
-        themeMeta.setAttribute('content', feverActive ? '#161542' : '#E01A22');
+      if (window.ACA_THEME?.syncMetaColor) {
+        window.ACA_THEME.syncMetaColor();
+      } else {
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) {
+          themeMeta.setAttribute('content', feverActive ? '#161542' : '#E01A22');
+        }
       }
 
       try {

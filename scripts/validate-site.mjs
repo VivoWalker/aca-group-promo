@@ -14,7 +14,7 @@ const fail = (msg) => errors.push(msg);
 const readUtf8 = (rel) => fs.readFileSync(path.join(rootDir, rel), 'utf8');
 
 // 1. JS syntax checks
-for (const jsFile of ['zh-convert.js', 'groups.js', 'app.js', 'recap/recap.js']) {
+for (const jsFile of ['theme.js', 'zh-convert.js', 'groups.js', 'app.js', 'recap/recap.js']) {
   try {
     execFileSync(process.execPath, ['--check', path.join(rootDir, jsFile)], { stdio: 'pipe' });
   } catch (err) {
@@ -193,6 +193,12 @@ const html = readUtf8('index.html');
 if (/fonts\.(?:googleapis|gstatic)\.com/i.test(html)) {
   fail('index.html 仍包含外部 Google Fonts 链接，请使用本地自托管字体');
 }
+if (!/<script\s+src="theme\.js(?:\?[^"]*)?"\s*><\/script>/i.test(html)) {
+  fail('index.html 未在页面头部引入 theme.js');
+}
+if (!/\bdata-theme-toggle\b/.test(html)) {
+  fail('index.html 缺少 data-theme-toggle 主题切换按钮');
+}
 for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
   addRef(m[1], 'index.html');
 }
@@ -224,6 +230,12 @@ if (!fs.existsSync(recapHtmlPath)) {
   }
   if (/<canvas\b/i.test(recapHtml)) {
     fail('recap/index.html 不应包含 <canvas> 标签');
+  }
+  if (!/<script\s+src="\.\.\/theme\.js(?:\?[^"]*)?"\s*><\/script>/i.test(recapHtml)) {
+    fail('recap/index.html 未在页面头部引入 ../theme.js');
+  }
+  if (!/\bdata-theme-toggle\b/.test(recapHtml)) {
+    fail('recap/index.html 缺少 data-theme-toggle 主题切换按钮');
   }
   for (const m of recapHtml.matchAll(/(?:href|src)="([^"]+)"/g)) {
     const rawRef = m[1];
@@ -266,6 +278,7 @@ const coreOrToolFiles = new Set([
   'index.html',
   'styles.css',
   'app.js',
+  'theme.js',
   'groups.js',
   'zh-convert.js',
   'recap/index.html',

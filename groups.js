@@ -6,8 +6,8 @@ window.ACA_DATA = {
     posterThumb: 'assets/thumbs/official-poster.webp',
     posterSize: [1080, 1528],
     posterFull: '素材/Wechat promotion poster.jpg',
-    lastUpdatedLabel: '2026.12.13',
-    lastUpdatedShort: '12/13'
+    lastUpdatedLabel: '2026.12.23',
+    lastUpdatedShort: '12/23'
   },
 
   officialAdmins: [
@@ -313,6 +313,11 @@ window.ACA_DATA = {
   ],
 
   updateLogs: [
+    {
+      time: '2026-12-23 22:56',
+      iso: '2026-12-23T22:56:00+08:00',
+      text: '新增全局深色模式，支持自动跟随系统外观与顶栏一键切换，并在同好群目录和 2026 微信双群年报之间同步生效。'
+    },
     {
       time: '2026-12-13 19:46',
       iso: '2026-12-13T19:46:00+08:00',

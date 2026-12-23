@@ -8,9 +8,10 @@
 <meta name="theme-color" content="#E01A22">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<link rel="stylesheet" href="../styles.css?v=20261223a">
-<link rel="stylesheet" href="recap.css?v=20261223q">
-<script src="recap.js?v=20261223q" defer></script>
+<script src="../theme.js?v=20261223t"></script>
+<link rel="stylesheet" href="../styles.css?v=20261223t">
+<link rel="stylesheet" href="recap.css?v=20261223t">
+<script src="recap.js?v=20261223t" defer></script>
 </head>
 <body class="recap-body">
 
@@ -39,6 +40,12 @@
       </div>
 
       <div class="recap-hud-right">
+        <button type="button" class="skew-btn skew-btn-white skew-btn-theme" id="recapThemeToggleBtn" data-theme-toggle aria-label="切换为深色模式" title="切换为深色模式">
+          <span class="unskew">
+            <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+            <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/></svg>
+          </span>
+        </button>
         <button type="button" class="skew-btn skew-btn-yellow" id="openPersonalBtn">
           <span class="unskew">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>

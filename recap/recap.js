@@ -5,11 +5,64 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const GROUP_KEYS = ['group1', 'group2'];
   const GROUP_LABELS = { group1: '微信一群', group2: '微信二群' };
-  const GROUP_COLORS = { group1: '#2D2AC2', group2: '#00B55B' };
   const AVATAR_PALETTE = ['#2D2AC2', '#E01A22', '#00B55B', '#16161B', '#B48300', '#4E46E5', '#C0392B', '#007A3D'];
-  const HEAT_COLORS = ['#FAF8F4', '#EEF0FF', '#B8B9F8', '#6361E8', '#2D2AC2'];
-  const PEAK_COLOR = '#E01A22';
-  const INK = '#111114';
+
+  function getChartTheme() {
+    const isDark = Boolean(window.ACA_THEME?.isDark?.()) || document.documentElement.dataset.theme === 'dark';
+    return isDark
+      ? {
+          isDark: true,
+          ink: '#F4F1EA',
+          muted: '#989AB0',
+          darkInk: '#111114',
+          border: '#464C6B',
+          grid: '#2C3045',
+          track: '#242838',
+          cardBg: '#171924',
+          labelBgMain: '#1E2130',
+          labelBgSub: '#171924',
+          edgeMuted: '#5D6388',
+          group1: '#7A88FF',
+          group1Sel: '#5867F5',
+          group2: '#1CD474',
+          group2Sel: '#14A95B',
+          peak: '#FF555C',
+          yellow: '#FFD24A',
+          heatColors: ['#1C1F2E', '#2A2F59', '#3E438F', '#5E64D9', '#8A94FF'],
+          dayPartColors: ['#7A88FF', '#FFD24A', '#1CD474', '#FF555C'],
+          donutColors: ['#7A88FF', '#FF555C', '#FFD24A'],
+          cloudColors: ['#F4F1EA', '#FF6B70', '#8C97FF', '#3CE68D'],
+          cloudHalo: '#0E0F16',
+          emptyCellStroke: '#2E3349',
+          filledCellStroke: 'rgba(255,255,255,0.22)'
+        }
+      : {
+          isDark: false,
+          ink: '#111114',
+          muted: '#666672',
+          darkInk: '#111114',
+          border: '#111114',
+          grid: '#DCD7CC',
+          track: '#EFECE4',
+          cardBg: '#FFFFFF',
+          labelBgMain: '#FFFFFF',
+          labelBgSub: '#FCFBF8',
+          edgeMuted: '#9A9EB8',
+          group1: '#2D2AC2',
+          group1Sel: '#1E1B8A',
+          group2: '#00B55B',
+          group2Sel: '#009349',
+          peak: '#E01A22',
+          yellow: '#FFD036',
+          heatColors: ['#FAF8F4', '#EEF0FF', '#B8B9F8', '#6361E8', '#2D2AC2'],
+          dayPartColors: ['#2D2AC2', '#FFD036', '#00B55B', '#E01A22'],
+          donutColors: ['#2D2AC2', '#E01A22', '#FFD036'],
+          cloudColors: ['#111114', '#E01A22', '#2D2AC2', '#008A44'],
+          cloudHalo: '#FFFFFF',
+          emptyCellStroke: '#DDD8CC',
+          filledCellStroke: 'rgba(17,17,20,0.45)'
+        };
+  }
 
   const METRIC_META = {
     messages: { label: '发言', unit: '条' },
@@ -17,8 +70,6 @@
     replies: { label: '引用', unit: '次' },
     night_messages: { label: '凌晨 0–6 时', unit: '条' }
   };
-
-  const DAY_PART_COLORS = ['#2D2AC2', '#FFD036', '#00B55B', '#E01A22'];
 
   const state = {
     data: null,
@@ -214,25 +265,27 @@
   }
 
   function buildInlineBarSvg(pct, fillColor, height = 10, rx = 1) {
+    const ct = getChartTheme();
     const w = 100;
     const clamped = Math.max(0, Math.min(100, pct));
     const fillW = clamped > 0 ? Math.max(2, clamped) : 0;
     return `<svg class="rank-bar-svg" viewBox="0 0 ${w} ${height}" preserveAspectRatio="none" aria-hidden="true">
-      <rect x="0.5" y="0.5" width="${w - 1}" height="${height - 1}" rx="${rx}" fill="#EFECE4" stroke="${INK}" stroke-width="1"/>
-      ${fillW > 0 ? `<rect x="0.5" y="0.5" width="${Math.min(w - 1, fillW)}" height="${height - 1}" rx="${rx}" fill="${fillColor}" stroke="${INK}" stroke-width="1"/>` : ''}
+      <rect x="0.5" y="0.5" width="${w - 1}" height="${height - 1}" rx="${rx}" fill="${ct.track}" stroke="${ct.border}" stroke-width="1"/>
+      ${fillW > 0 ? `<rect x="0.5" y="0.5" width="${Math.min(w - 1, fillW)}" height="${height - 1}" rx="${rx}" fill="${fillColor}" stroke="${ct.border}" stroke-width="1"/>` : ''}
     </svg>`;
   }
 
   function buildShareSvg(pct1, pct2) {
+    const ct = getChartTheme();
     const w = 600;
     const h = 28;
     const w1 = Math.max(0, Math.min(w, (pct1 / 100) * w));
     const w2 = Math.max(0, w - w1);
     return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="一群占比 ${pct1.toFixed(1)}%，二群占比 ${pct2.toFixed(1)}%">
-      <rect x="1" y="1" width="${Math.max(0, w1 - 1)}" height="${h - 2}" fill="${GROUP_COLORS.group1}" stroke="${INK}" stroke-width="1.5"/>
-      <rect x="${w1}" y="1" width="${Math.max(0, w2 - 1)}" height="${h - 2}" fill="${GROUP_COLORS.group2}" stroke="${INK}" stroke-width="1.5"/>
-      ${pct1 >= 14 ? `<text x="${w1 / 2}" y="18.5" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">一群 ${pct1.toFixed(1)}%</text>` : ''}
-      ${pct2 >= 14 ? `<text x="${w1 + w2 / 2}" y="18.5" text-anchor="middle" fill="${INK}" font-size="12" font-weight="800">二群 ${pct2.toFixed(1)}%</text>` : ''}
+      <rect x="1" y="1" width="${Math.max(0, w1 - 1)}" height="${h - 2}" fill="${ct.group1}" stroke="${ct.border}" stroke-width="1.5"/>
+      <rect x="${w1}" y="1" width="${Math.max(0, w2 - 1)}" height="${h - 2}" fill="${ct.group2}" stroke="${ct.border}" stroke-width="1.5"/>
+      ${pct1 >= 14 ? `<text x="${w1 / 2}" y="18.5" text-anchor="middle" fill="${ct.isDark ? ct.darkInk : '#FFFFFF'}" font-size="12" font-weight="800">一群 ${pct1.toFixed(1)}%</text>` : ''}
+      ${pct2 >= 14 ? `<text x="${w1 + w2 / 2}" y="18.5" text-anchor="middle" fill="${ct.darkInk}" font-size="12" font-weight="800">二群 ${pct2.toFixed(1)}%</text>` : ''}
     </svg>`;
   }
 
@@ -379,8 +432,9 @@
   function renderMembersSection() {
     const g = currentGroupData();
     const metric = state.memberMetric;
+    const ct = getChartTheme();
     const meta = METRIC_META[metric];
-    const barColor = GROUP_COLORS[state.activeGroup];
+    const barColor = ct[state.activeGroup];
 
     document.querySelectorAll('#memberMetricTabs .skew-tab').forEach((btn) => {
       const act = btn.dataset.metric === metric;
@@ -409,7 +463,7 @@
           <span class="avatar-chip" style="background:${avatarColor(m.id)}">${avatarContent(m)}</span>
           <span class="rank-main">
             <span class="rank-name" title="${escapeHtml(m.name)}">${escapeHtml(m.name)}</span>
-            ${buildInlineBarSvg(pct, rank === 1 ? PEAK_COLOR : barColor, 10, 1)}
+            ${buildInlineBarSvg(pct, rank === 1 ? ct.peak : barColor, 10, 1)}
           </span>
           <span class="rank-score">
             <strong>${fmt(val)}</strong>
@@ -426,6 +480,7 @@
   function renderTimelineSection() {
     const scope = state.timelineScope;
     const view = state.timelineView;
+    const ct = getChartTheme();
     const tl = getScopedTimeline(scope);
 
     document.querySelectorAll('#timelineScopeSwitcher .skew-tab').forEach((btn) => {
@@ -478,25 +533,25 @@
         ? `<span class="legend-item"><span class="dot dot-g1"></span>微信一群</span>
            <span class="legend-item"><span class="dot dot-g2"></span>微信二群</span>
            <span class="legend-item"><span class="dot dot-peak"></span>选中 / 08.25 启用</span>`
-        : `<span class="legend-item"><span class="heat-swatch" style="background:${GROUP_COLORS[scope]}"></span>${GROUP_LABELS[scope]}</span>
-           <span class="legend-item"><span class="heat-swatch" style="background:${PEAK_COLOR}"></span>选中 / 最高月</span>`;
+        : `<span class="legend-item"><span class="heat-swatch" style="background:${ct[scope]}"></span>${GROUP_LABELS[scope]}</span>
+           <span class="legend-item"><span class="heat-swatch" style="background:${ct.peak}"></span>选中 / 最高月</span>`;
     } else if (view === 'daily') {
       renderDailyAreaSvg(stage, tl);
-      legendEl.innerHTML = `<span class="legend-item"><span class="heat-swatch" style="background:${scope === 'group2' ? GROUP_COLORS.group2 : GROUP_COLORS.group1}"></span>每日消息数</span>
+      legendEl.innerHTML = `<span class="legend-item"><span class="heat-swatch" style="background:${scope === 'group2' ? ct.group2 : ct.group1}"></span>每日消息数</span>
         ${scope === 'combined' ? '<span class="legend-item"><span class="dot dot-peak"></span>08.25 二群启用</span>' : ''}`;
     } else if (view === 'weekday') {
-      renderSimpleBarSvg(stage, tl.weekday, (d) => d.label, scope === 'group2' ? GROUP_COLORS.group2 : GROUP_COLORS.group1);
-      legendEl.innerHTML = `<span class="legend-item"><span class="heat-swatch" style="background:${PEAK_COLOR}"></span>选中 / 最高星期</span>`;
+      renderSimpleBarSvg(stage, tl.weekday, (d) => d.label, scope === 'group2' ? ct.group2 : ct.group1);
+      legendEl.innerHTML = `<span class="legend-item"><span class="heat-swatch" style="background:${ct.peak}"></span>选中 / 最高星期</span>`;
     } else if (view === 'hourly') {
-      renderSimpleBarSvg(stage, tl.hourly, (d) => `${d.hour}h`, scope === 'group2' ? GROUP_COLORS.group2 : GROUP_COLORS.group1, true);
-      legendEl.innerHTML = `<span class="legend-item"><span class="heat-swatch" style="background:${PEAK_COLOR}"></span>选中 / 最高小时</span>`;
+      renderSimpleBarSvg(stage, tl.hourly, (d) => `${d.hour}h`, scope === 'group2' ? ct.group2 : ct.group1, true);
+      legendEl.innerHTML = `<span class="legend-item"><span class="heat-swatch" style="background:${ct.peak}"></span>选中 / 最高小时</span>`;
     } else {
       if (mobileCharts.matches) renderMobileCalendar(stage, tl);
       else renderHeatmapSvg(stage, tl);
       legendEl.innerHTML = `<span class="legend-item">少</span>
-        ${HEAT_COLORS.map((c) => `<span class="heat-swatch" style="background:${c}"></span>`).join('')}
+        ${ct.heatColors.map((c) => `<span class="heat-swatch" style="background:${c}"></span>`).join('')}
         <span class="legend-item">多</span>
-        <span class="legend-item"><span class="heat-swatch" style="background:${PEAK_COLOR}"></span>最高日</span>`;
+        <span class="legend-item"><span class="heat-swatch" style="background:${ct.peak}"></span>最高日</span>`;
     }
 
     updateTimelineReadout(tl);
@@ -540,6 +595,7 @@
   }
 
   function renderMonthlySvg(stage, tl) {
+    const ct = getChartTheme();
     const items = tl.monthly;
     const W = 720;
     const H = 270;
@@ -553,8 +609,8 @@
 
     for (let i = 0; i <= 4; i++) {
       const y = pad.t + ch - (i / 4) * ch;
-      svgEl('line', { x1: pad.l, y1: y, x2: W - pad.r, y2: y, stroke: '#DCD7CC', 'stroke-width': 1, 'stroke-dasharray': i === 0 ? '' : '3 3' }, svg);
-      const t = svgEl('text', { x: pad.l - 6, y: y + 4, 'text-anchor': 'end', fill: '#666672', 'font-size': 10.5, 'font-weight': 700 }, svg);
+      svgEl('line', { x1: pad.l, y1: y, x2: W - pad.r, y2: y, stroke: ct.grid, 'stroke-width': 1, 'stroke-dasharray': i === 0 ? '' : '3 3' }, svg);
+      const t = svgEl('text', { x: pad.l - 6, y: y + 4, 'text-anchor': 'end', fill: ct.muted, 'font-size': 10.5, 'font-weight': 700 }, svg);
       t.textContent = fmt(Math.round((maxV * i) / 4));
     }
 
@@ -571,36 +627,36 @@
         if (d.group1 > 0) {
           svgEl('rect', {
             x, y: pad.t + ch - h1, width: barW, height: h1,
-            fill: isSel ? '#1E1B8A' : GROUP_COLORS.group1,
-            stroke: isSel ? PEAK_COLOR : INK, 'stroke-width': isSel ? 2.5 : 1.5
+            fill: isSel ? ct.group1Sel : ct.group1,
+            stroke: isSel ? ct.peak : ct.border, 'stroke-width': isSel ? 2.5 : 1.5
           }, g);
         }
         if (d.group2 > 0) {
           svgEl('rect', {
             x, y: pad.t + ch - h1 - h2, width: barW, height: h2,
-            fill: isSel ? '#009349' : GROUP_COLORS.group2,
-            stroke: isSel ? PEAK_COLOR : INK, 'stroke-width': isSel ? 2.5 : 1.5
+            fill: isSel ? ct.group2Sel : ct.group2,
+            stroke: isSel ? ct.peak : ct.border, 'stroke-width': isSel ? 2.5 : 1.5
           }, g);
         }
       } else {
         const h = (d.total / maxV) * ch;
         svgEl('rect', {
           x, y: pad.t + ch - h, width: barW, height: h,
-          fill: isSel ? PEAK_COLOR : GROUP_COLORS[state.timelineScope],
-          stroke: INK, 'stroke-width': 1.5
+          fill: isSel ? ct.peak : ct[state.timelineScope],
+          stroke: ct.border, 'stroke-width': 1.5
         }, g);
       }
 
       if (isSel) {
         const totH = (d.total / maxV) * ch;
-        const valT = svgEl('text', { x: cx, y: pad.t + ch - totH - 6, 'text-anchor': 'middle', fill: PEAK_COLOR, 'font-size': 11, 'font-weight': 900 }, g);
+        const valT = svgEl('text', { x: cx, y: pad.t + ch - totH - 6, 'text-anchor': 'middle', fill: ct.peak, 'font-size': 11, 'font-weight': 900 }, g);
         valT.textContent = fmt(d.total);
       }
 
       // Click hit area covering whole column
       svgEl('rect', { x: pad.l + idx * slotW, y: pad.t, width: slotW, height: ch, fill: 'transparent' }, g);
 
-      const lbl = svgEl('text', { x: cx, y: H - 14, 'text-anchor': 'middle', fill: isSel ? PEAK_COLOR : INK, 'font-size': 11, 'font-weight': isSel ? 900 : 700 }, svg);
+      const lbl = svgEl('text', { x: cx, y: H - 14, 'text-anchor': 'middle', fill: isSel ? ct.peak : ct.ink, 'font-size': 11, 'font-weight': isSel ? 900 : 700 }, svg);
       lbl.textContent = d.ym.slice(5) + '月';
     });
 
@@ -609,9 +665,9 @@
       const augIdx = items.findIndex((m) => m.ym === '2026-08');
       if (augIdx >= 0) {
         const mx = pad.l + augIdx * slotW + slotW * (25 / 31);
-        svgEl('line', { x1: mx, y1: pad.t - 8, x2: mx, y2: pad.t + ch, stroke: PEAK_COLOR, 'stroke-width': 1.8, 'stroke-dasharray': '4 3' }, svg);
-        svgEl('rect', { x: mx - 48, y: 4, width: 96, height: 18, rx: 2, fill: '#FFD036', stroke: INK, 'stroke-width': 1.2 }, svg);
-        const mt = svgEl('text', { x: mx, y: 16.5, 'text-anchor': 'middle', fill: INK, 'font-size': 10, 'font-weight': 900 }, svg);
+        svgEl('line', { x1: mx, y1: pad.t - 8, x2: mx, y2: pad.t + ch, stroke: ct.peak, 'stroke-width': 1.8, 'stroke-dasharray': '4 3' }, svg);
+        svgEl('rect', { x: mx - 48, y: 4, width: 96, height: 18, rx: 2, fill: ct.yellow, stroke: ct.darkInk, 'stroke-width': 1.2 }, svg);
+        const mt = svgEl('text', { x: mx, y: 16.5, 'text-anchor': 'middle', fill: ct.darkInk, 'font-size': 10, 'font-weight': 900 }, svg);
         mt.textContent = '08.25 二群启用';
       }
     }
@@ -625,7 +681,8 @@
     const cw = W - pad.l - pad.r;
     const ch = H - pad.t - pad.b;
     const maxV = Math.max(1, ...items.map((d) => d.count));
-    const accent = state.timelineScope === 'group2' ? GROUP_COLORS.group2 : GROUP_COLORS.group1;
+    const ct = getChartTheme();
+    const accent = state.timelineScope === 'group2' ? ct.group2 : ct.group1;
     const xOf = (i) => pad.l + (items.length <= 1 ? cw / 2 : (i / (items.length - 1)) * cw);
     const yOf = (v) => pad.t + ch - (v / maxV) * ch;
 
@@ -633,8 +690,8 @@
 
     for (let i = 0; i <= 4; i++) {
       const y = pad.t + ch - (i / 4) * ch;
-      svgEl('line', { x1: pad.l, y1: y, x2: W - pad.r, y2: y, stroke: '#DCD7CC', 'stroke-width': 1, 'stroke-dasharray': i === 0 ? '' : '3 3' }, svg);
-      const t = svgEl('text', { x: pad.l - 6, y: y + 4, 'text-anchor': 'end', fill: '#666672', 'font-size': 10.5, 'font-weight': 700 }, svg);
+      svgEl('line', { x1: pad.l, y1: y, x2: W - pad.r, y2: y, stroke: ct.grid, 'stroke-width': 1, 'stroke-dasharray': i === 0 ? '' : '3 3' }, svg);
+      const t = svgEl('text', { x: pad.l - 6, y: y + 4, 'text-anchor': 'end', fill: ct.muted, 'font-size': 10.5, 'font-weight': 700 }, svg);
       t.textContent = fmt(Math.round((maxV * i) / 4));
     }
 
@@ -649,7 +706,7 @@
       const ym = d.date.slice(0, 7);
       if (ym !== lastYm && (i === 0 || d.date.endsWith('.01'))) {
         lastYm = ym;
-        const t = svgEl('text', { x: xOf(i), y: H - 14, 'text-anchor': i === 0 ? 'start' : 'middle', fill: INK, 'font-size': 10.5, 'font-weight': 700 }, svg);
+        const t = svgEl('text', { x: xOf(i), y: H - 14, 'text-anchor': i === 0 ? 'start' : 'middle', fill: ct.ink, 'font-size': 10.5, 'font-weight': 700 }, svg);
         t.textContent = ym.slice(5) + '月';
       }
     });
@@ -659,9 +716,9 @@
       const mIdx = items.findIndex((d) => d.date === '2026.08.25');
       if (mIdx >= 0) {
         const mx = xOf(mIdx);
-        svgEl('line', { x1: mx, y1: pad.t - 8, x2: mx, y2: pad.t + ch, stroke: PEAK_COLOR, 'stroke-width': 1.8, 'stroke-dasharray': '4 3' }, svg);
-        svgEl('rect', { x: Math.min(W - 104, Math.max(pad.l, mx - 48)), y: 4, width: 96, height: 18, rx: 2, fill: '#FFD036', stroke: INK, 'stroke-width': 1.2 }, svg);
-        const mt = svgEl('text', { x: Math.min(W - 56, Math.max(pad.l + 48, mx)), y: 16.5, 'text-anchor': 'middle', fill: INK, 'font-size': 10, 'font-weight': 900 }, svg);
+        svgEl('line', { x1: mx, y1: pad.t - 8, x2: mx, y2: pad.t + ch, stroke: ct.peak, 'stroke-width': 1.8, 'stroke-dasharray': '4 3' }, svg);
+        svgEl('rect', { x: Math.min(W - 104, Math.max(pad.l, mx - 48)), y: 4, width: 96, height: 18, rx: 2, fill: ct.yellow, stroke: ct.darkInk, 'stroke-width': 1.2 }, svg);
+        const mt = svgEl('text', { x: Math.min(W - 56, Math.max(pad.l + 48, mx)), y: 16.5, 'text-anchor': 'middle', fill: ct.darkInk, 'font-size': 10, 'font-weight': 900 }, svg);
         mt.textContent = '08.25 二群启用';
       }
     }
@@ -671,8 +728,8 @@
     if (sel) {
       const sx = xOf(state.timelineIdx);
       const sy = yOf(sel.count);
-      svgEl('line', { x1: sx, y1: pad.t, x2: sx, y2: pad.t + ch, stroke: INK, 'stroke-width': 1, 'stroke-dasharray': '2 2', opacity: 0.6 }, svg);
-      svgEl('circle', { cx: sx, cy: sy, r: 5.5, fill: PEAK_COLOR, stroke: INK, 'stroke-width': 1.8, class: 'svg-dot' }, svg);
+      svgEl('line', { x1: sx, y1: pad.t, x2: sx, y2: pad.t + ch, stroke: ct.ink, 'stroke-width': 1, 'stroke-dasharray': '2 2', opacity: 0.6 }, svg);
+      svgEl('circle', { cx: sx, cy: sy, r: 5.5, fill: ct.peak, stroke: ct.border, 'stroke-width': 1.8, class: 'svg-dot' }, svg);
     }
 
     // Interactive invisible scrub overlay
@@ -687,6 +744,7 @@
   }
 
   function renderSimpleBarSvg(stage, items, labelFn, baseColor, compactLabels = false) {
+    const ct = getChartTheme();
     const W = 720;
     const H = 260;
     const pad = { l: 48, r: 16, t: 28, b: 36 };
@@ -699,8 +757,8 @@
 
     for (let i = 0; i <= 4; i++) {
       const y = pad.t + ch - (i / 4) * ch;
-      svgEl('line', { x1: pad.l, y1: y, x2: W - pad.r, y2: y, stroke: '#DCD7CC', 'stroke-width': 1, 'stroke-dasharray': i === 0 ? '' : '3 3' }, svg);
-      const t = svgEl('text', { x: pad.l - 6, y: y + 4, 'text-anchor': 'end', fill: '#666672', 'font-size': 10.5, 'font-weight': 700 }, svg);
+      svgEl('line', { x1: pad.l, y1: y, x2: W - pad.r, y2: y, stroke: ct.grid, 'stroke-width': 1, 'stroke-dasharray': i === 0 ? '' : '3 3' }, svg);
+      const t = svgEl('text', { x: pad.l - 6, y: y + 4, 'text-anchor': 'end', fill: ct.muted, 'font-size': 10.5, 'font-weight': 700 }, svg);
       t.textContent = fmt(Math.round((maxV * i) / 4));
     }
 
@@ -712,24 +770,25 @@
       g.addEventListener('click', () => { state.timelineIdx = idx; renderTimelineSection(); });
       svgEl('rect', {
         x: cx - barW / 2, y: pad.t + ch - h, width: barW, height: Math.max(1, h),
-        fill: isSel ? PEAK_COLOR : baseColor,
-        stroke: INK, 'stroke-width': 1.5
+        fill: isSel ? ct.peak : baseColor,
+        stroke: ct.border, 'stroke-width': 1.5
       }, g);
       svgEl('rect', { x: pad.l + idx * slotW, y: pad.t, width: slotW, height: ch, fill: 'transparent' }, g);
 
       if (isSel) {
-        const vt = svgEl('text', { x: cx, y: pad.t + ch - h - 6, 'text-anchor': 'middle', fill: PEAK_COLOR, 'font-size': 11, 'font-weight': 900 }, g);
+        const vt = svgEl('text', { x: cx, y: pad.t + ch - h - 6, 'text-anchor': 'middle', fill: ct.peak, 'font-size': 11, 'font-weight': 900 }, g);
         vt.textContent = fmt(d.count);
       }
 
       if (!compactLabels || idx % 2 === 0 || isSel) {
-        const lbl = svgEl('text', { x: cx, y: H - 14, 'text-anchor': 'middle', fill: isSel ? PEAK_COLOR : INK, 'font-size': compactLabels ? 10 : 11.5, 'font-weight': isSel ? 900 : 700 }, svg);
+        const lbl = svgEl('text', { x: cx, y: H - 14, 'text-anchor': 'middle', fill: isSel ? ct.peak : ct.ink, 'font-size': compactLabels ? 10 : 11.5, 'font-weight': isSel ? 900 : 700 }, svg);
         lbl.textContent = labelFn(d);
       }
     });
   }
 
   function renderMobileCalendar(stage, tl) {
+    const ct = getChartTheme();
     const peak = Math.max(1, ...tl.daily.map(d => d.count));
     const header = document.createElement('div');
     header.className = 'calendar-week';
@@ -756,8 +815,8 @@
       cell.className = 'calendar-day';
       cell.textContent = Number(day.date.slice(-2));
       cell.style.gridColumn = 2 + (parseIsoDate(day.date).getUTCDay() + 6) % 7;
-      cell.style.backgroundColor = day.count === peak ? PEAK_COLOR : HEAT_COLORS[day.level];
-      cell.style.color = day.count === peak || day.level >= 3 ? '#fff' : INK;
+      cell.style.backgroundColor = day.count === peak ? ct.peak : ct.heatColors[day.level];
+      cell.style.color = day.count === peak || day.level >= 3 ? (ct.isDark ? ct.darkInk : '#fff') : ct.ink;
       cell.setAttribute('aria-label', day.date + ' ' + day.weekday + '，' + fmt(day.count) + ' 条消息');
       cell.tabIndex = idx === state.timelineIdx ? 0 : -1;
       cell.setAttribute('aria-pressed', String(idx === state.timelineIdx));
@@ -778,6 +837,7 @@
   }
 
   function renderHeatmapSvg(stage, tl) {
+    const ct = getChartTheme();
     const items = tl.daily;
     if (!items.length) return;
     const peakCount = Math.max(1, ...items.map((d) => d.count));
@@ -797,7 +857,7 @@
 
     ['一', '', '三', '', '五', '', '日'].forEach((lbl, r) => {
       if (!lbl) return;
-      const t = svgEl('text', { x: padL - 6, y: padT + r * step + cell * 0.78, 'text-anchor': 'end', fill: '#666672', 'font-size': items.length > 200 ? 9.5 : 11, 'font-weight': 700 }, svg);
+      const t = svgEl('text', { x: padL - 6, y: padT + r * step + cell * 0.78, 'text-anchor': 'end', fill: ct.muted, 'font-size': items.length > 200 ? 9.5 : 11, 'font-weight': 700 }, svg);
       t.textContent = lbl;
     });
 
@@ -811,17 +871,17 @@
       const m = d.date.slice(5, 7);
       if (m !== lastMonth && (idx === 0 || row === 0 || d.date.endsWith('.01'))) {
         lastMonth = m;
-        const mt = svgEl('text', { x, y: padT - 7, fill: INK, 'font-size': items.length > 200 ? 9.5 : 11, 'font-weight': 800 }, svg);
+        const mt = svgEl('text', { x, y: padT - 7, fill: ct.ink, 'font-size': items.length > 200 ? 9.5 : 11, 'font-weight': 800 }, svg);
         mt.textContent = `${Number(m)}月`;
       }
 
       const isPeak = d.count === peakCount && peakCount > 0;
       const isSel = idx === state.timelineIdx;
-      const fill = isPeak ? PEAK_COLOR : HEAT_COLORS[Math.max(0, Math.min(4, d.level || 0))];
+      const fill = isPeak ? ct.peak : ct.heatColors[Math.max(0, Math.min(4, d.level || 0))];
       const rect = svgEl('rect', {
         x, y, width: cell, height: cell, rx: 1.5,
         fill,
-        stroke: isSel ? INK : (d.count === 0 ? '#DDD8CC' : 'rgba(17,17,20,0.45)'),
+        stroke: isSel ? ct.ink : (d.count === 0 ? ct.emptyCellStroke : ct.filledCellStroke),
         'stroke-width': isSel ? 2.4 : 0.9,
         class: 'svg-cell'
       }, svg);
@@ -832,6 +892,7 @@
   }
 
   function renderDayParts(tl, scope) {
+    const ct = getChartTheme();
     const peakH = tl.hourly.reduce((best, cur) => (cur.count > best.count ? cur : best), tl.hourly[0]);
     const hh = String(peakH.hour).padStart(2, '0');
     const nh = String((peakH.hour + 1) % 24).padStart(2, '0');
@@ -841,7 +902,7 @@
           <span><span class="daypart-name">${escapeHtml(p.label)}</span><span class="daypart-range">${escapeHtml(p.range)}</span></span>
           <span class="daypart-pct">${p.pct.toFixed(1)}%</span>
         </div>
-        ${buildInlineBarSvg(Math.min(100, p.pct * 1.6), DAY_PART_COLORS[idx], 13, 1)}
+        ${buildInlineBarSvg(Math.min(100, p.pct * 1.6), ct.dayPartColors[idx], 13, 1)}
       </div>
     `).join('');
 
@@ -932,6 +993,7 @@
   }
 
   function renderNetworkGraphSvg(modePairs, focalPair) {
+    const ct = getChartTheme();
     const stage = document.getElementById('networkSvgStage');
     const summaryEl = document.getElementById('networkPairSummary');
     stage.innerHTML = '';
@@ -992,7 +1054,7 @@
 
       const line = svgEl('line', {
         x1: a.x, y1: a.y, x2: b.x, y2: b.y,
-        stroke: isFocal ? PEAK_COLOR : '#9A9EB8',
+        stroke: isFocal ? ct.peak : ct.edgeMuted,
         'stroke-width': isFocal ? Math.max(4, sw) : sw,
         'stroke-opacity': isFocal ? 0.95 : 0.6,
         'stroke-linecap': 'round'
@@ -1012,8 +1074,8 @@
     });
 
     // Edge weight badge for focal pair
-    svgEl('rect', { x: W / 2 - (mobile ? 30 : 26), y: mobile ? 151 : 152, width: mobile ? 60 : 52, height: mobile ? 26 : 24, rx: 3, fill: '#FFD036', stroke: INK, 'stroke-width': 1.8 }, svg);
-    const midText = svgEl('text', { x: W / 2, y: mobile ? 169 : 168.5, 'text-anchor': 'middle', fill: INK, 'font-size': mobile ? 15 : 12.5, 'font-weight': 900 }, svg);
+    svgEl('rect', { x: W / 2 - (mobile ? 30 : 26), y: mobile ? 151 : 152, width: mobile ? 60 : 52, height: mobile ? 26 : 24, rx: 3, fill: ct.yellow, stroke: ct.darkInk, 'stroke-width': 1.8 }, svg);
+    const midText = svgEl('text', { x: W / 2, y: mobile ? 169 : 168.5, 'text-anchor': 'middle', fill: ct.darkInk, 'font-size': mobile ? 15 : 12.5, 'font-weight': 900 }, svg);
     midText.textContent = `${focalPair.total}次`;
 
     // Draw nodes
@@ -1028,7 +1090,7 @@
       svgEl('circle', {
         cx: p.x, cy: p.y, r,
         fill: avatarColor(id),
-        stroke: p.main ? PEAK_COLOR : INK,
+        stroke: p.main ? ct.peak : ct.border,
         'stroke-width': p.main ? 3.2 : 2
       }, avatarG);
       const initT = svgEl('text', {
@@ -1067,12 +1129,12 @@
       const labelG = svgEl('g', { class: 'net-node-label' }, gNode);
       svgEl('rect', {
         x: p.x - pillW / 2, y: pillY, width: pillW, height: mobile ? 28 : 19, rx: 2,
-        fill: p.main ? '#FFFFFF' : '#FCFBF8',
-        stroke: INK, 'stroke-width': 1.4
+        fill: p.main ? ct.labelBgMain : ct.labelBgSub,
+        stroke: ct.border, 'stroke-width': 1.4
       }, labelG);
       const lText = svgEl('text', {
         x: p.x, y: pillY + (mobile ? 19 : 13.5),
-        'text-anchor': 'middle', fill: INK,
+        'text-anchor': 'middle', fill: ct.ink,
         'font-size': mobile ? 14 : 10.5, 'font-weight': 800
       }, labelG);
       lText.textContent = shortName;
@@ -1125,12 +1187,13 @@
       </div>
     `).join('');
 
+    const ct = getChartTheme();
     const em = g.interactions.emojis;
     const total = Math.max(1, em.total);
     const segments = [
-      { label: '自定义表情包', value: em.breakdown.stickers || 0, color: '#2D2AC2' },
-      { label: 'Emoji', value: em.breakdown.unicode || 0, color: '#E01A22' },
-      { label: '微信自带表情', value: em.breakdown.wechat_faces || 0, color: '#FFD036' }
+      { label: '自定义表情包', value: em.breakdown.stickers || 0, color: ct.donutColors[0] },
+      { label: 'Emoji', value: em.breakdown.unicode || 0, color: ct.donutColors[1] },
+      { label: '微信自带表情', value: em.breakdown.wechat_faces || 0, color: ct.donutColors[2] }
     ];
 
     const r = 64;
@@ -1147,12 +1210,12 @@
 
     document.getElementById('emojiBreakdownContent').innerHTML = `
       <svg class="emoji-donut-svg" viewBox="0 0 180 180" role="img" aria-label="微信表情构成环形图">
-        <circle cx="90" cy="90" r="${r}" fill="none" stroke="#EFECE4" stroke-width="28"/>
+        <circle cx="90" cy="90" r="${r}" fill="none" stroke="${ct.track}" stroke-width="28"/>
         ${circlesHtml}
-        <circle cx="90" cy="90" r="78" fill="none" stroke="${INK}" stroke-width="2"/>
-        <circle cx="90" cy="90" r="50" fill="#FFFFFF" stroke="${INK}" stroke-width="2"/>
-        <text x="90" y="88" text-anchor="middle" fill="${INK}" font-size="22" font-weight="900" font-style="italic">${fmt(em.total)}</text>
-        <text x="90" y="106" text-anchor="middle" fill="#666672" font-size="11" font-weight="700">表情总次数</text>
+        <circle cx="90" cy="90" r="78" fill="none" stroke="${ct.border}" stroke-width="2"/>
+        <circle cx="90" cy="90" r="50" fill="${ct.cardBg}" stroke="${ct.border}" stroke-width="2"/>
+        <text x="90" y="88" text-anchor="middle" fill="${ct.ink}" font-size="22" font-weight="900" font-style="italic">${fmt(em.total)}</text>
+        <text x="90" y="106" text-anchor="middle" fill="${ct.muted}" font-size="11" font-weight="700">表情总次数</text>
       </svg>
       <div>
         <div class="emoji-legend-list">
@@ -1175,7 +1238,7 @@
       if (!topStickers.length) {
         gridEl.innerHTML = '<div class="empty-inline" style="grid-column:1/-1">暂无可用的热门表情包文件</div>';
       } else {
-        const barColor = GROUP_COLORS[state.activeGroup];
+        const barColor = ct[state.activeGroup];
         gridEl.innerHTML = topStickers.map((st, idx) => {
           const pct = (st.count / maxS) * 100;
           const rankCls = st.rank <= 3 ? `is-r${st.rank}` : '';
@@ -1191,7 +1254,7 @@
                   <strong>${fmt(st.count)} 次</strong>
                   <span>${fmt(st.users)} 位群友</span>
                 </div>
-                ${buildInlineBarSvg(pct, st.rank === 1 ? PEAK_COLOR : barColor, 8, 1)}
+                ${buildInlineBarSvg(pct, st.rank === 1 ? ct.peak : barColor, 8, 1)}
               </div>
             </button>
           `;
@@ -1258,6 +1321,7 @@
   }
 
   function renderWordCloudSvg(stage, words) {
+    const ct = getChartTheme();
     const W = 760;
     const H = 450;
     const padX = 14;
@@ -1355,8 +1419,8 @@
         width: (chosen.bw + 10).toFixed(1),
         height: (chosen.bh + 4).toFixed(1),
         rx: 2,
-        fill: '#FFD036',
-        stroke: INK,
+        fill: ct.yellow,
+        stroke: ct.darkInk,
         'stroke-width': 1.8,
         style: 'display:none'
       }, g);
@@ -1367,11 +1431,11 @@
         'dominant-baseline': 'central',
         'font-size': chosen.fs,
         'font-weight': fw,
-        fill: [INK, PEAK_COLOR, '#2D2AC2', '#008A44'][idx % 4]
+        fill: ct.cloudColors[idx % 4]
       };
       if (idx < 5) {
         tAttrs['paint-order'] = 'stroke fill';
-        tAttrs.stroke = '#FFFFFF';
+        tAttrs.stroke = ct.cloudHalo;
         tAttrs['stroke-width'] = '4';
         tAttrs['stroke-linejoin'] = 'round';
       }
@@ -1478,12 +1542,24 @@
       canvas.height = 1600;
       const ctx = canvas.getContext('2d');
       ctx.scale(2, 2);
-      const blue = '#2D2AC2', yellow = '#FFD036', paper = '#FAF8F4';
+      const ct = getChartTheme();
+      const blue = ct.isDark ? '#3D3AC4' : '#2D2AC2';
+      const textBlue = ct.group1;
+      const yellow = ct.yellow;
+      const paper = ct.isDark ? '#0E0F16' : '#FAF8F4';
+      const panelBg = ct.cardBg;
+      const ink = ct.ink;
+      const darkInk = ct.darkInk;
+      const shadowInk = ct.isDark ? '#05050A' : '#111114';
+      const borderInk = ct.border;
+      const headerBg = ct.isDark ? '#0B0C13' : '#111114';
+      const dotColor = ct.isDark ? '#2E344E' : '#D3CFC8';
+      const peakColor = ct.peak;
       const rect = (x, y, w, h, color) => {
         ctx.fillStyle = color;
         ctx.fillRect(x, y, w, h);
       };
-      const text = (value, x, y, size, color = INK, width = 480, weight = 800) => {
+      const text = (value, x, y, size, color = ink, width = 480, weight = 800) => {
         ctx.font = weight + ' ' + size + 'px "Microsoft YaHei", "PingFang SC", sans-serif';
         ctx.fillStyle = color;
         const chars = Array.from(String(value));
@@ -1492,16 +1568,16 @@
         const line = chars.slice(0, end).join('') + (end < chars.length ? '…' : '');
         ctx.fillText(line, x, y, width);
       };
-      function panel(y, height, color = '#fff') {
-        rect(28, y + 4, 492, height, INK);
-        rect(24, y, 492, height, INK);
+      function panel(y, height, color = panelBg) {
+        rect(28, y + 4, 492, height, shadowInk);
+        rect(24, y, 492, height, borderInk);
         rect(26, y + 2, 488, height - 4, color);
       }
       rect(0, 0, 540, 800, paper);
       for (let y = 4; y < 800; y += 10) {
-        for (let x = 4; x < 540; x += 10) rect(x, y, 1, 1, '#D3CFC8');
+        for (let x = 4; x < 540; x += 10) rect(x, y, 1, 1, dotColor);
       }
-      rect(0, 0, 540, 65, INK);
+      rect(0, 0, 540, 65, headerBg);
       // Keep both original emblems on white, as in the homepage lockup.
       ctx.beginPath();
       ctx.moveTo(0, 0);
@@ -1512,16 +1588,16 @@
       ctx.fillStyle = '#fff';
       ctx.fill();
       ctx.drawImage(society, 10, 8, 48, 50);
-      text('×', 60, 39, 17);
+      text('×', 60, 39, 17, darkInk);
       ctx.drawImage(kirameki, 77, 5, 55, 55);
       text('ACAHKU  /  2026', 161, 40, 20, yellow, 175);
       text('个人年报  //  ' + GROUP_LABELS[group], 350, 39, 16, '#fff', 178);
       panel(85, 118, yellow);
-      rect(42, 103, 82, 82, INK);
+      rect(42, 103, 82, 82, darkInk);
       if (loaded) ctx.drawImage(photo, 45, 106, 76, 76);
       else text(initialChar(m.name), 63, 157, 36, '#fff', 45);
-      text(m.name, 143, 134, 27, INK, 350);
-      text(`发言第 ${m.rank} 名   /   占本群 ${m.share_pct.toFixed(2)}%`, 144, 169, 16);
+      text(m.name, 143, 134, 27, darkInk, 350);
+      text(`发言第 ${m.rank} 名   /   占本群 ${m.share_pct.toFixed(2)}%`, 144, 169, 16, darkInk);
       panel(222, 198);
       const metrics = [
         ['发言条数', m.messages], ['发言天数', m.active_days], ['最长连续天数', m.longest_streak],
@@ -1529,24 +1605,24 @@
         ['引用回复', m.replies], ['@ 群友次数', m.mentions], ['凌晨发言', m.night_messages]
       ];
       for (const i of [1, 2]) {
-        rect(24 + i * 164, 222, 1, 198, INK);
-        rect(24, 222 + i * 66, 492, 1, INK);
+        rect(24 + i * 164, 222, 1, 198, ct.isDark ? borderInk : ink);
+        rect(24, 222 + i * 66, 492, 1, ct.isDark ? borderInk : ink);
       }
       metrics.forEach(([title, value], i) => {
         const x = 40 + i % 3 * 164, y = 244 + Math.floor(i / 3) * 66;
         text(title, x, y, 13);
-        text(fmt(value), x, y + 31, 25, i ? blue : PEAK_COLOR, 134);
+        text(fmt(value), x, y + 31, 25, i ? textBlue : peakColor, 134);
       });
       panel(439, 158);
       const peak = Math.max(1, ...m.hourly);
       text('24 小时发言分布', 42, 470, 18);
-      text('最活跃  ' + m.hourly.indexOf(peak) + ' 时', 362, 470, 15, PEAK_COLOR);
+      text('最活跃  ' + m.hourly.indexOf(peak) + ' 时', 362, 470, 15, peakColor);
       m.hourly.forEach((count, hour) => {
         const height = count / peak * 71, x = 43 + 19 * hour;
-        rect(x, 558 - height, 14, height, count === peak ? PEAK_COLOR : blue);
+        rect(x, 558 - height, 14, height, count === peak ? peakColor : textBlue);
         if (hour % 4 === 0 || hour === 23) text(String(hour).padStart(2, '0'), x, 578, 11);
       });
-      rect(42, 558, 454, 2, INK);
+      rect(42, 558, 454, 2, borderInk);
       panel(616, 121, blue);
       text(`发起复读  ${fmt(m.repeat_initiated)} 次     跟读  ${fmt(m.repeat_followed)} 次`, 42, 649, 18, '#fff');
       text('常互动搭档', 42, 684, 14, yellow);
@@ -1554,8 +1630,8 @@
       peers.forEach((pt, i) => text(memberName(pt.id, group), 42 + 154 * i, 713, 15, '#fff', 144));
       if (!peers.length) text('暂无互动记录', 42, 713, 15, '#fff');
       const meta = state.data.meta;
-      text(meta.start_date + '  —  ' + meta.end_date, 25, 778, 14);
-      text('ACA  /  WECHAT RECAP', 343, 778, 13, INK, 176);
+      text(meta.start_date + '  —  ' + meta.end_date, 25, 778, 14, ink);
+      text('ACA  /  WECHAT RECAP', 343, 778, 13, ink, 176);
       const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('PNG encoding failed');
       const link = document.createElement('a');
@@ -1585,6 +1661,7 @@
     if (state.personalView === 'detail' && state.personalMemberId && state.memberMaps[state.activeGroup].has(state.personalMemberId)) {
       listView.hidden = true;
       detailView.hidden = false;
+      const ct = getChartTheme();
       const m = state.memberMaps[state.activeGroup].get(state.personalMemberId);
       const maxH = Math.max(1, ...m.hourly);
       const W = 560;
@@ -1595,8 +1672,8 @@
         const x = 22 + h * slot;
         const y = 104 - bh;
         const isPeak = c === maxH && maxH > 0;
-        return `<rect x="${x + 2}" y="${y}" width="${Math.max(4, slot - 4)}" height="${Math.max(1, bh)}" fill="${isPeak ? PEAK_COLOR : GROUP_COLORS[state.activeGroup]}" stroke="${INK}" stroke-width="1"/>
-          ${h % 3 === 0 ? `<text x="${x + slot / 2}" y="122" text-anchor="middle" fill="${INK}" font-size="10" font-weight="700">${h}h</text>` : ''}`;
+        return `<rect x="${x + 2}" y="${y}" width="${Math.max(4, slot - 4)}" height="${Math.max(1, bh)}" fill="${isPeak ? ct.peak : ct[state.activeGroup]}" stroke="${ct.border}" stroke-width="1"/>
+          ${h % 3 === 0 ? `<text x="${x + slot / 2}" y="122" text-anchor="middle" fill="${ct.ink}" font-size="10" font-weight="700">${h}h</text>` : ''}`;
       }).join('');
 
       const partners = (m.top_partners || []).filter((pt) => state.memberMaps[state.activeGroup].has(pt.id));
@@ -1677,6 +1754,23 @@
 
   // ===== Event Wiring =====
   function bindEvents() {
+    const themeBtn = document.getElementById('recapThemeToggleBtn');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        window.ACA_THEME?.toggle('user');
+      });
+    }
+    window.addEventListener('acahku:themechange', () => {
+      if (!state.data) return;
+      renderHeroAndOverview();
+      renderMembersSection();
+      renderTimelineSection();
+      renderInteractionSection();
+      renderKeywordsSection();
+      const pDialog = document.getElementById('personalDialog');
+      if (pDialog && pDialog.open) renderPersonalDialog();
+    });
+
     mobileCharts.addEventListener('change', () => {
       if (state.timelineView === 'heatmap') renderTimelineSection();
       renderInteractionSection();
