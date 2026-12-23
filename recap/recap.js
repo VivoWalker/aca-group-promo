@@ -315,7 +315,7 @@
       { cls: '', label: '双群总消息', val: fmt(ov.total_messages), sub: `日均 ${ov.daily_avg.toFixed(1)} 条` },
       { cls: 'is-red', label: '发言群友', val: fmt(ov.unique_active_members), sub: `一群 ${fmt(byG1.members)} · 二群 ${fmt(byG2.members)}` },
       { cls: 'is-green', label: '双群活跃天数', val: fmt(ov.active_days), sub: `覆盖 ${meta.total_days} 天` },
-      { cls: 'is-yellow', label: '总发言字数', val: fmt(ov.total_chars), sub: `相当于写了约 ${fmt(Math.round(ov.total_chars / charsPerEssay))} 篇 Essay（每篇 ${fmt(charsPerEssay)} 字）` }
+      { cls: 'is-yellow', label: '总发言字数', val: fmt(ov.total_chars), sub: `相当于写了约 ${fmt(Math.round(ov.total_chars / charsPerEssay))} 篇 Essay` }
     ];
     document.getElementById('overviewKpis').innerHTML = kpis.map((k) => `
       <div class="kpi-card ${k.cls}">
