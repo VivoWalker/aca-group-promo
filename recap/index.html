@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="stylesheet" href="../styles.css?v=20261223a">
 <link rel="stylesheet" href="recap.css?v=20261223c">
-<script src="recap.js?v=20261223e" defer></script>
+<script src="recap.js?v=20261223f" defer></script>
 </head>
 <body class="recap-body">
 
@@ -414,7 +414,7 @@
 <footer class="page-footer recap-footer">
   <div class="footer-inner">
     <p class="footer-brand">香港大学动漫联盟 · ACAHKU · 2026 微信双群年度小结</p>
-    <p class="footer-disclaimer">本页面设置了反搜索引擎收录（noindex）。统计基于本地导出快照与显示名估算，仅用于社群年度回顾纪念；如需更正或隐藏，请联系庄友处理。</p>
+    <p class="footer-disclaimer">本页面设置了反搜索引擎收录（noindex）。统计基于本地存档快照与显示名估算，仅用于社群年度回顾纪念；如需更正或隐藏，请联系庄友处理。</p>
   </div>
 </footer>
 
@@ -486,15 +486,15 @@
       <ul class="method-list">
         <li>
           <strong>时间范围与截断说明（UTC+8）</strong>
-          <p>本次快照按 <code>Asia/Shanghai</code>（UTC+8）读取两份导出 CSV，覆盖 <strong>2026.01.01 至 2026.12.23</strong>（共 357 个自然日，其中 356 天有消息）。<strong>12 月 23 日仅统计到中午</strong>（一群止于 <code>12:36:24</code>，二群止于 <code>12:17:59</code>），因此 12 月数据为非完整月。</p>
+          <p>本次快照按 <code>Asia/Shanghai</code>（UTC+8）整理两份聊天记录快照，覆盖 <strong>2026.01.01 至 2026.12.23</strong>（共 357 个自然日，其中 356 天有消息）。<strong>12 月 23 日仅统计到中午</strong>（一群止于 <code>12:36:24</code>，二群止于 <code>12:17:59</code>），因此 12 月数据为非完整月。</p>
         </li>
         <li>
           <strong>一群与二群活跃期差异</strong>
-          <p>一群记录始于 <strong>2026.01.01 00:00:07</strong>，二群首条导出记录出现在 <strong>2026.08.25 21:26:54</strong>。切到「二群」时时间轴与热力图自动从 <code>2026.08.25</code> 起绘；「双群合并」每日 / 月度图会在 <code>08.25</code> 处标注垂直虚线「二群启用」。完整重叠的 <strong>119 天（08.26 — 12.22）</strong> 内，一群共 12,197 条、二群共 18,166 条。</p>
+          <p>一群记录始于 <strong>2026.01.01 00:00:07</strong>，二群首条记录出现在 <strong>2026.08.25 21:26:54</strong>。切到「二群」时时间轴与热力图自动从 <code>2026.08.25</code> 起绘；「双群合并」每日 / 月度图会在 <code>08.25</code> 处标注垂直虚线「二群启用」。完整重叠的 <strong>119 天（08.26 — 12.22）</strong> 内，一群共 12,197 条、二群共 18,166 条。</p>
         </li>
         <li>
           <strong>去重与显示名限制</strong>
-          <p>导出 CSV 不含微信号 <code>wxid</code>，因此<strong>仅按发送者显示名完全匹配</strong>进行估算去重（群内改名会拆分、重名会合并，两群合计 422 个估算显示名不能等同于精确真人人数）。页面展示已替换为<strong>本群昵称 / 微信昵称</strong>（替代个人好友备注），底层 <code>id</code> 字段采用加盐哈希。</p>
+          <p>聊天记录快照不含微信号 <code>wxid</code>，因此<strong>仅按发送者显示名完全匹配</strong>进行估算去重（群内改名会拆分、重名会合并，两群合计 422 个估算显示名不能等同于精确真人人数）。页面展示已替换为<strong>本群昵称 / 微信昵称</strong>（替代个人好友备注），底层 <code>id</code> 字段采用加盐哈希。</p>
         </li>
         <li>
           <strong>消息清洗与字数口径</strong>
@@ -502,7 +502,7 @@
         </li>
         <li>
           <strong>引用、@ 提及与「有来有往」规则</strong>
-          <p>CSV 不含引用 XML 与 <code>atuserlist</code> 元数据，因此按导出引用标记与正文 <code>@昵称</code> 精确匹配本群发送者显示名（改名 / 未发言者 / 别名会漏计）。因可匹配 @ 提及极少（一群 50 次、二群 38 次），互动图精简为「全部互动 / 引用回复」。「<strong>有来有往</strong>」定义为双向互动各 <strong>≥ 2 次</strong>，且较少方向达到较多方向的 <strong>80% 以上</strong>。</p>
+          <p>CSV 不含引用 XML 与 <code>atuserlist</code> 元数据，因此按引用标记与正文 <code>@昵称</code> 精确匹配本群发送者显示名（改名 / 未发言者 / 别名会漏计）。因可匹配 @ 提及极少（一群 50 次、二群 38 次），互动图精简为「全部互动 / 引用回复」。「<strong>有来有往</strong>」定义为双向互动各 <strong>≥ 2 次</strong>，且较少方向达到较多方向的 <strong>80% 以上</strong>。</p>
         </li>
         <li>
           <strong>表情包标识、Emoji 与普通图片</strong>
@@ -510,7 +510,7 @@
         </li>
         <li>
           <strong>热词、常用语与单日热议</strong>
-          <p>词云精选 <strong>ACA 群梗、ACG 作品与高频流行热梗</strong>进行正则归并统计（展示每群 Top 50，须 ≥5 条消息且 ≥2 个显示名提及；含句尾半边括号吐槽梗），使用 inline SVG 阿基米德螺旋防重叠排版。常用语仅统计预选短语整句命中且至少 3 个显示名使用的项目。单日热议仍基于 <code>jieba</code> 分词与审核词表，要求当日至少 <strong>3 个显示名</strong>提及，突增分按<strong>涉及消息数</strong>计算：<code>(当日涉及消息数 + 1) ÷ (群内观察期日均涉及消息数 + 1) × ln(当日显示名数 + 1)</code>；默认按「参与显示名数」排序。</p>
+          <p>词云精选 <strong>ACA 群梗、ACG 作品与高频流行热梗</strong>进行正则归并统计（展示每群 Top 50，须 ≥5 条消息且 ≥2 个显示名提及；含句尾「（」吐槽梗），使用 inline SVG 阿基米德螺旋防重叠排版。常用语仅统计预选短语整句命中且至少 3 个显示名使用的项目。单日热议仍基于 <code>jieba</code> 分词与审核词表，要求当日至少 <strong>3 个显示名</strong>提及，突增分按<strong>涉及消息数</strong>计算：<code>(当日涉及消息数 + 1) ÷ (群内观察期日均涉及消息数 + 1) × ln(当日显示名数 + 1)</code>；默认按「参与显示名数」排序。</p>
         </li>
         <li>
           <strong>隐私与反收录说明</strong>

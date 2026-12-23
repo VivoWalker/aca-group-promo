@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const DATA_URL = 'data/acahku-2026.json?v=20261223e';
+  const DATA_URL = 'data/acahku-2026.json?v=20261223f';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const GROUP_KEYS = ['group1', 'group2'];
   const GROUP_LABELS = { group1: '微信一群', group2: '微信二群' };
@@ -333,7 +333,7 @@
     document.getElementById('groupShareContent').innerHTML = `
       <div class="share-block">
         <div class="share-header">
-          <span class="share-title">全年导出记录占比</span>
+          <span class="share-title">全年消息占比</span>
           <span class="share-sub">总计 ${fmt(ov.total_messages)} 条</span>
         </div>
         <div class="share-svg-wrap">${buildShareSvg(byG1.pct, byG2.pct)}</div>
