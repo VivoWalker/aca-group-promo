@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const DATA_URL = 'data/acahku-2026.json?v=20261223i';
+  const DATA_URL = 'data/acahku-2026.json?v=20261223n';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const GROUP_KEYS = ['group1', 'group2'];
   const GROUP_LABELS = { group1: '微信一群', group2: '微信二群' };
@@ -285,7 +285,8 @@
 
   // ===== Hero & 01 // Overview =====
   function renderHeroAndOverview() {
-    const { meta, combined, groups } = state.data;
+    const { meta, combined } = state.data;
+    const charsPerEssay = 2000;
     const ov = combined.overview;
     const byG1 = ov.by_group.find((g) => g.key === 'group1');
     const byG2 = ov.by_group.find((g) => g.key === 'group2');
@@ -314,7 +315,7 @@
       { cls: '', label: '双群总消息', val: fmt(ov.total_messages), sub: `日均 ${ov.daily_avg.toFixed(1)} 条` },
       { cls: 'is-red', label: '发言群友', val: fmt(ov.unique_active_members), sub: `一群 ${fmt(byG1.members)} · 二群 ${fmt(byG2.members)}` },
       { cls: 'is-green', label: '双群活跃天数', val: fmt(ov.active_days), sub: `覆盖 ${meta.total_days} 天` },
-      { cls: 'is-yellow', label: '总发言字数', val: fmt(ov.total_chars), sub: `一群 ${fmt(groups.group1.overview.total_chars)} · 二群 ${fmt(groups.group2.overview.total_chars)}` }
+      { cls: 'is-yellow', label: '总发言字数', val: fmt(ov.total_chars), sub: `相当于写了约 ${fmt(Math.round(ov.total_chars / charsPerEssay))} 篇 Essay（每篇 ${fmt(charsPerEssay)} 字）` }
     ];
     document.getElementById('overviewKpis').innerHTML = kpis.map((k) => `
       <div class="kpi-card ${k.cls}">
@@ -419,6 +420,8 @@
   }
 
   // ===== 03 // Timeline (5 SVG Views + Group 2 Auto-Crop + 08.25 Marker) =====
+  const mobileCharts = matchMedia('(max-width: 720px)');
+
   function renderTimelineSection() {
     const scope = state.timelineScope;
     const view = state.timelineView;
@@ -464,6 +467,7 @@
     }
 
     const stage = document.getElementById('timelineSvgStage');
+    stage.classList.toggle('mobile-calendar', mobileCharts.matches && view === 'heatmap');
     stage.innerHTML = '';
     const legendEl = document.getElementById('timelineLegend');
 
@@ -486,7 +490,8 @@
       renderSimpleBarSvg(stage, tl.hourly, (d) => `${d.hour}h`, scope === 'group2' ? GROUP_COLORS.group2 : GROUP_COLORS.group1, true);
       legendEl.innerHTML = `<span class="legend-item"><span class="heat-swatch" style="background:${PEAK_COLOR}"></span>选中 / 最高小时</span>`;
     } else {
-      renderHeatmapSvg(stage, tl);
+      if (mobileCharts.matches) renderMobileCalendar(stage, tl);
+      else renderHeatmapSvg(stage, tl);
       legendEl.innerHTML = `<span class="legend-item">少</span>
         ${HEAT_COLORS.map((c) => `<span class="heat-swatch" style="background:${c}"></span>`).join('')}
         <span class="legend-item">多</span>
@@ -723,6 +728,54 @@
     });
   }
 
+  function renderMobileCalendar(stage, tl) {
+    const peak = Math.max(1, ...tl.daily.map(d => d.count));
+    const header = document.createElement('div');
+    header.className = 'calendar-week';
+    for (const label of ['月份', '周一', '周二', '周三', '周四', '周五', '周六', '周日']) {
+      const span = document.createElement('span');
+      span.textContent = label;
+      header.append(span);
+    }
+    stage.append(header);
+    let month, grid, selected;
+    tl.daily.forEach((day, idx) => {
+      const ym = day.date.slice(0, 7);
+      if (ym !== month) {
+        month = ym;
+        grid = document.createElement('div');
+        grid.className = 'calendar-month';
+        const label = document.createElement('strong');
+        label.textContent = Number(ym.slice(5)) + '月';
+        grid.append(label);
+        stage.append(grid);
+      }
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'calendar-day';
+      cell.textContent = Number(day.date.slice(-2));
+      cell.style.gridColumn = 2 + (parseIsoDate(day.date).getUTCDay() + 6) % 7;
+      cell.style.backgroundColor = day.count === peak ? PEAK_COLOR : HEAT_COLORS[day.level];
+      cell.style.color = day.count === peak || day.level >= 3 ? '#fff' : INK;
+      cell.setAttribute('aria-label', day.date + ' ' + day.weekday + '，' + fmt(day.count) + ' 条消息');
+      cell.tabIndex = idx === state.timelineIdx ? 0 : -1;
+      cell.setAttribute('aria-pressed', String(idx === state.timelineIdx));
+      if (idx === state.timelineIdx) selected = cell;
+      cell.addEventListener('click', () => {
+        selected.tabIndex = -1;
+        cell.tabIndex = 0;
+        selected.setAttribute('aria-pressed', 'false');
+        selected = cell;
+        cell.setAttribute('aria-pressed', 'true');
+        state.timelineIdx = idx;
+        updateTimelineReadout(tl);
+      });
+      grid.append(cell);
+    });
+    // Center the selected date inside the calendar without moving the whole page.
+    if (selected) stage.scrollTop = selected.offsetTop - stage.clientHeight / 2;
+  }
+
   function renderHeatmapSvg(stage, tl) {
     const items = tl.daily;
     if (!items.length) return;
@@ -907,13 +960,17 @@
       .map(([id]) => id);
 
     const nodeIds = new Set([p1, p2, ...neighbors]);
-    const W = 560;
-    const H = 330;
+    const mobile = mobileCharts.matches;
+    const W = mobile ? 320 : 560;
+    const H = mobile ? 360 : 330;
     const pos = new Map();
-    pos.set(p1, { x: 185, y: 165, main: true });
-    pos.set(p2, { x: 375, y: 165, main: true });
+    pos.set(p1, { x: mobile ? 76 : 185, y: mobile ? 164 : 165, main: true });
+    pos.set(p2, { x: mobile ? 244 : 375, y: mobile ? 164 : 165, main: true });
 
-    const ringCoords = [
+    const ringCoords = mobile ? [
+      { x: 54, y: 47 }, { x: 160, y: 32 }, { x: 266, y: 47 },
+      { x: 54, y: 284 }, { x: 160, y: 296 }, { x: 266, y: 284 }
+    ] : [
       { x: 96, y: 66 }, { x: 280, y: 50 }, { x: 464, y: 66 },
       { x: 96, y: 264 }, { x: 280, y: 280 }, { x: 464, y: 264 }
     ];
@@ -943,7 +1000,7 @@
 
       const hit = svgEl('line', {
         x1: a.x, y1: a.y, x2: b.x, y2: b.y,
-        stroke: 'transparent', 'stroke-width': 15, class: 'net-edge-hit'
+        stroke: 'transparent', 'stroke-width': mobile ? 23 : 15, class: 'net-edge-hit'
       }, svg);
       const title = svgEl('title', {}, hit);
       title.textContent = `${memberName(e.a)} ⇄ ${memberName(e.b)}: ${e.total} 次（点击切换搭档）`;
@@ -954,14 +1011,14 @@
     });
 
     // Edge weight badge for focal pair
-    svgEl('rect', { x: 254, y: 152, width: 52, height: 24, rx: 3, fill: '#FFD036', stroke: INK, 'stroke-width': 1.8 }, svg);
-    const midText = svgEl('text', { x: 280, y: 168.5, 'text-anchor': 'middle', fill: INK, 'font-size': 12.5, 'font-weight': 900 }, svg);
+    svgEl('rect', { x: W / 2 - (mobile ? 30 : 26), y: mobile ? 151 : 152, width: mobile ? 60 : 52, height: mobile ? 26 : 24, rx: 3, fill: '#FFD036', stroke: INK, 'stroke-width': 1.8 }, svg);
+    const midText = svgEl('text', { x: W / 2, y: mobile ? 169 : 168.5, 'text-anchor': 'middle', fill: INK, 'font-size': mobile ? 15 : 12.5, 'font-weight': 900 }, svg);
     midText.textContent = `${focalPair.total}次`;
 
     // Draw nodes
     [...nodeIds].forEach((id) => {
       const p = pos.get(id);
-      const r = p.main ? 28 : 20;
+      const r = mobile ? (p.main ? 37 : 27) : (p.main ? 28 : 20);
       const name = memberName(id);
       const shortName = compactNodeName(name, 8);
 
@@ -1004,20 +1061,27 @@
 
       // Clickable nickname pill -> open Personal Recap
       const estW = Array.from(shortName).reduce((sum, ch) => sum + (ch.charCodeAt(0) > 127 ? 11.5 : 6.8), 16);
-      const pillW = Math.min(128, Math.max(54, Math.ceil(estW)));
+      const pillW = mobile ? (p.main ? 140 : 98) : Math.min(128, Math.max(54, Math.ceil(estW)));
       const pillY = p.y + r + 5;
       const labelG = svgEl('g', { class: 'net-node-label' }, gNode);
       svgEl('rect', {
-        x: p.x - pillW / 2, y: pillY, width: pillW, height: 19, rx: 2,
+        x: p.x - pillW / 2, y: pillY, width: pillW, height: mobile ? 28 : 19, rx: 2,
         fill: p.main ? '#FFFFFF' : '#FCFBF8',
         stroke: INK, 'stroke-width': 1.4
       }, labelG);
       const lText = svgEl('text', {
-        x: p.x, y: pillY + 13.5,
+        x: p.x, y: pillY + (mobile ? 19 : 13.5),
         'text-anchor': 'middle', fill: INK,
-        'font-size': 10.5, 'font-weight': 800
+        'font-size': mobile ? 14 : 10.5, 'font-weight': 800
       }, labelG);
       lText.textContent = shortName;
+      if (mobile) {
+        const chars = Array.from(shortName);
+        while (chars.length > 1 && lText.getComputedTextLength() > pillW - 10) {
+          chars.pop();
+          lText.textContent = chars.join('') + '…';
+        }
+      }
       const lTitle = svgEl('title', {}, labelG);
       lTitle.textContent = `打开「${name}」的个人年报`;
       labelG.addEventListener('click', () => openPersonalDialog(id));
@@ -1140,6 +1204,16 @@
         <div class="p9-cell"><span>使用人数</span><strong>${fmt(st.users)}</strong></div>
       </div>
     `;
+    const format = st.animated ? 'gif' : 'png';
+    const download = document.createElement('a');
+    download.className = 'skew-btn skew-btn-yellow sticker-download';
+    download.href = st.src.replace(/\.webp$/, '.' + format);
+    download.download = `ACAHKU-${GROUP_LABELS[state.activeGroup]}-表情包${st.rank}.${format}`;
+    const caption = document.createElement('span');
+    caption.className = 'unskew';
+    caption.textContent = st.animated ? '下载动图 GIF ↓' : '下载图片 PNG ↓';
+    download.append(caption);
+    document.getElementById('stickerDialogBody').append(download);
     const dlg = document.getElementById('stickerPreviewDialog');
     if (dlg && !dlg.open) dlg.showModal();
   }
@@ -1591,6 +1665,10 @@
 
   // ===== Event Wiring =====
   function bindEvents() {
+    mobileCharts.addEventListener('change', () => {
+      if (state.timelineView === 'heatmap') renderTimelineSection();
+      renderInteractionSection();
+    });
     // Group switchers (synchronized everywhere)
     document.addEventListener('click', (e) => {
       const sw = e.target.closest('[data-group-switch]');
@@ -1712,6 +1790,18 @@
 
     document.getElementById('timelineSvgStage').addEventListener('keydown', (e) => {
       if (!state.timelinePoints.length) return;
+      if (e.currentTarget.classList.contains('mobile-calendar')) {
+        const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+        if (!delta) return;
+        e.preventDefault();
+        const cells = e.currentTarget.querySelectorAll('.calendar-day');
+        const next = cells[state.timelineIdx + delta];
+        if (next) {
+          next.click();
+          next.focus();
+        }
+        return;
+      }
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
         state.timelineIdx = (state.timelineIdx - 1 + state.timelinePoints.length) % state.timelinePoints.length;

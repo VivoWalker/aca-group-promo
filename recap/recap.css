@@ -924,6 +924,82 @@ html {
   min-width: 0;
 }
 
+.mobile-calendar {
+  position: relative;
+  max-height: min(52dvh, 430px);
+  padding: 0 5px 5px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scroll-padding-top: 38px;
+}
+
+.calendar-week,
+.calendar-month {
+  display: grid;
+  grid-template-columns: 34px repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+  font-weight: 800;
+}
+
+.calendar-week {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-sky);
+  border-bottom: 2px solid var(--ink);
+  line-height: 32px;
+  font-size: 12px;
+}
+
+.calendar-month {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.calendar-month strong {
+  position: sticky;
+  top: 40px;
+  align-self: start;
+  line-height: 32px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.calendar-day {
+  min-width: 0;
+  min-height: 32px;
+  height: clamp(32px, 9vw, 42px);
+  padding: 0;
+  border: 1px solid #11111455;
+  border-radius: 3px;
+  font: 700 13px var(--font-sans);
+  scroll-margin-top: 36px;
+}
+
+.calendar-day[aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px var(--yellow);
+}
+
+@media (max-width: 720px) {
+  .network-stage { padding: 0; }
+  .network-stage svg { max-width: 440px; margin: auto; }
+  .network-pair-summary { overflow-wrap: anywhere; }
+  .timeline-chart-card { min-width: 0; }
+}
+
+@media (max-width: 360px) {
+  .calendar-month, .calendar-week { grid-template-columns: 29px repeat(7, minmax(0, 1fr)); gap: 3px; }
+  .calendar-week { font-size: 11px; }
+}
+
+@media print {
+  .mobile-calendar { max-height: none; overflow: visible; }
+  .calendar-month { break-inside: avoid; }
+}
+
 .svg-stage .svg-bar,
 .svg-stage .svg-dot,
 .svg-stage .svg-cell {
@@ -2260,6 +2336,8 @@ html {
   height: auto;
   object-fit: contain;
 }
+
+.sticker-download { flex-shrink: 0; margin-bottom: 5px; }
 
 .sticker-preview-stats {
   width: 100%;

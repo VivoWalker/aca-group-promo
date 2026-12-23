@@ -245,7 +245,10 @@ for (const jsonRel of ['recap/data/acahku-2026.json', 'recap/data/index.json']) 
             if (member.avatar) addRef(path.posix.join('recap', member.avatar), jsonRel);
           }
           for (const st of grp?.interactions?.emojis?.top_stickers || []) {
-            if (st?.src) addRef(path.posix.join('recap', st.src), jsonRel);
+            if (!st?.src) continue;
+            addRef(path.posix.join('recap', st.src), jsonRel);
+            const download = st.src.replace(/\.webp$/, st.animated ? '.gif' : '.png');
+            addRef(path.posix.join('recap', download), jsonRel);
           }
         }
       }
