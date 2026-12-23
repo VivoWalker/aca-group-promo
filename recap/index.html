@@ -9,8 +9,8 @@
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="stylesheet" href="../styles.css?v=20261223a">
-<link rel="stylesheet" href="recap.css?v=20261223n">
-<script src="recap.js?v=20261223p" defer></script>
+<link rel="stylesheet" href="recap.css?v=20261223q">
+<script src="recap.js?v=20261223q" defer></script>
 </head>
 <body class="recap-body">
 
@@ -309,6 +309,18 @@
         <span class="toolbar-hint">点击可放大预览</span>
       </div>
       <div class="stickers-grid" id="topStickersGrid"></div>
+    </article>
+
+    <article class="recap-card repeat-quotes-card" id="repeatQuotes" data-group-sync>
+      <div class="card-toolbar">
+        <h3 class="card-heading accent-red">复读金句</h3>
+        <div class="group-switcher group-switcher-compact" role="group" aria-label="切换复读金句群聊">
+          <button type="button" class="skew-tab active" data-group-switch="group1" aria-pressed="true"><span class="unskew">一群</span></button>
+          <button type="button" class="skew-tab" data-group-switch="group2" aria-pressed="false"><span class="unskew">二群</span></button>
+        </div>
+      </div>
+      <p class="toolbar-hint">按累计跟读次数排名，每段的第一条不计入跟读。次数相同的金句并列。</p>
+      <ol class="repeat-quotes" id="repeatQuoteList"></ol>
     </article>
   </section>
 

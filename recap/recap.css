@@ -2188,8 +2188,58 @@ html {
 }
 
 /* ===== Top 10 Stickers Wall & Preview Dialog ===== */
+.repeat-quotes-card,
 .top-stickers-card {
   margin-top: 18px;
+}
+
+.repeat-quotes {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.repeat-quotes li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line-soft);
+  break-inside: avoid;
+}
+
+.repeat-quotes li:first-child {
+  background: var(--yellow-soft);
+  border: 2px solid var(--ink);
+  padding: 10px 8px;
+}
+
+.repeat-quotes li:first-child .rank-num,
+.repeat-count strong { color: var(--coral); }
+
+.repeat-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.65;
+}
+
+.repeat-count {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .repeat-quotes li {
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 8px;
+  }
+  .repeat-count { grid-column: 2; }
 }
 
 .stickers-grid {

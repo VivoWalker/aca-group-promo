@@ -27194,7 +27194,75 @@
        "mutual": false
       }
      ]
-    }
+    },
+    "repeat_quotes": [
+     {
+      "rank": 1,
+      "text": "awmc",
+      "follows": 20,
+      "chains": 11
+     },
+     {
+      "rank": 2,
+      "text": "能送群主女装写真集吗",
+      "follows": 15,
+      "chains": 2
+     },
+     {
+      "rank": 3,
+      "text": "有没有一键回到reading week第一天的服务",
+      "follows": 13,
+      "chains": 2
+     },
+     {
+      "rank": 4,
+      "text": "这是群主就好了",
+      "follows": 12,
+      "chains": 4
+     },
+     {
+      "rank": 5,
+      "text": "会画画是什么感觉",
+      "follows": 11,
+      "chains": 2
+     },
+     {
+      "rank": 5,
+      "text": "女装是群主的义务",
+      "follows": 11,
+      "chains": 1
+     },
+     {
+      "rank": 5,
+      "text": "很难想象今天既是国庆节又是星期四，这种又能请我吃kfc又能送我国庆礼物的好日子不多了，下一次再有这样的日子已经是2037年了，希望大家好好珍惜",
+      "follows": 11,
+      "chains": 1
+     },
+     {
+      "rank": 8,
+      "text": "吓哭了",
+      "follows": 10,
+      "chains": 8
+     },
+     {
+      "rank": 8,
+      "text": "刚来，哪位是hku动漫皇帝",
+      "follows": 10,
+      "chains": 2
+     },
+     {
+      "rank": 8,
+      "text": "能够让你变得温柔的人，一定是给",
+      "follows": 10,
+      "chains": 1
+     },
+     {
+      "rank": 8,
+      "text": "卧槽我忘记上学了",
+      "follows": 10,
+      "chains": 1
+     }
+    ]
    },
    "keywords": {
     "top_words": [
@@ -57650,7 +57718,75 @@
        "mutual": false
       }
      ]
-    }
+    },
+    "repeat_quotes": [
+     {
+      "rank": 1,
+      "text": "@「群管」 Weber-物资秘书 那你不能落下了",
+      "follows": 14,
+      "chains": 1
+     },
+     {
+      "rank": 2,
+      "text": "纯爱是对的✋😭✋",
+      "follows": 12,
+      "chains": 3
+     },
+     {
+      "rank": 3,
+      "text": "大家，都好幸福",
+      "follows": 10,
+      "chains": 2
+     },
+     {
+      "rank": 3,
+      "text": "再见了，所有的思春症候群",
+      "follows": 10,
+      "chains": 1
+     },
+     {
+      "rank": 5,
+      "text": "求群友救济，9月份到现在一顿饭都没有吃，甚至一个好觉都没有睡过，人现在也是过得越来越落魄了，真不知道以后要怎么活下去……",
+      "follows": 8,
+      "chains": 1
+     },
+     {
+      "rank": 5,
+      "text": "爱玩mc",
+      "follows": 8,
+      "chains": 1
+     },
+     {
+      "rank": 7,
+      "text": "你们明天就要去放国庆了吧，那种我从来没放过的高级假期。你们要去一些我从来没去过地方旅游，拍一些我从来没拍过的照片。我要赶的due和上的课刚好够我把国庆过完，不用约我了谢谢，真的，不用在意我的感受😭",
+      "follows": 7,
+      "chains": 4
+     },
+     {
+      "rank": 7,
+      "text": "没有卖惨的意思，但是以我的身体状况，接下来这整个八月活不到2个小时了\n所以我很珍惜和群友聊天的机会，还有和大家认识的日子，如果你们要着这段最后的时光给我送游戏送吃喝的，要尽快了。",
+      "follows": 7,
+      "chains": 1
+     },
+     {
+      "rank": 7,
+      "text": "没有卖惨的意思，但是以我的身体状况，接下来这整个十一月活不到12个小时了\n所以我很珍惜和列表聊天的机会，还有和大家认识的日子，如果你们要着这段最后的时光给我送游戏送吃喝的，要尽快了。",
+      "follows": 7,
+      "chains": 1
+     },
+     {
+      "rank": 10,
+      "text": "今天能看见群主女装吗",
+      "follows": 6,
+      "chains": 1
+     },
+     {
+      "rank": 10,
+      "text": "能不能所有人都拿得到",
+      "follows": 6,
+      "chains": 1
+     }
+    ]
    },
    "keywords": {
     "top_words": [

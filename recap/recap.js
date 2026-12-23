@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const DATA_URL = 'data/acahku-2026.json?v=20261223n';
+  const DATA_URL = 'data/acahku-2026.json?v=20261223q';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const GROUP_KEYS = ['group1', 'group2'];
   const GROUP_LABELS = { group1: '微信一群', group2: '微信二群' };
@@ -275,6 +275,7 @@
     updateUrlTab(groupKey);
     renderMembersSection();
     renderInteractionSection();
+    renderRepeatQuotes();
     renderKeywordsSection();
 
     const pDialog = document.getElementById('personalDialog');
@@ -1097,6 +1098,17 @@
         ${focalPair.mutual ? '<span class="mutual-badge">有来有往</span>' : ''}
       </span>
     `;
+  }
+
+  function renderRepeatQuotes() {
+    const quotes = currentGroupData().interactions.repeat_quotes || [];
+    document.getElementById('repeatQuotes').hidden = !quotes.length;
+    document.getElementById('repeatQuoteList').innerHTML = quotes.map(q => `
+      <li value="${q.rank}">
+        <span class="rank-num">#${q.rank}</span>
+        <p class="repeat-text">${escapeHtml(q.text)}</p>
+        <span class="repeat-count">跟读 <strong>${fmt(q.follows)}</strong> 次 · ${fmt(q.chains)} 段</span>
+      </li>`).join('');
   }
 
   function renderRecordsAndEmoji(g) {
