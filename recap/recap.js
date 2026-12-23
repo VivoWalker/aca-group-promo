@@ -1376,7 +1376,17 @@
       const photo = new Image();
       const path = avatarPath(m);
       if (path) photo.src = path;
-      const loaded = path && await photo.decode().then(() => true, () => false);
+      const loadLogo = async src => {
+        const logo = new Image();
+        logo.src = src;
+        await logo.decode();
+        return logo;
+      };
+      const [loaded, society, kirameki] = await Promise.all([
+        path && photo.decode().then(() => true, () => false),
+        loadLogo('../assets/thumbs/soc-logo.webp'),
+        loadLogo('../assets/thumbs/jong-logo.webp')
+      ]);
       const canvas = document.createElement('canvas');
       canvas.width = 1080;
       canvas.height = 1600;
@@ -1406,8 +1416,20 @@
         for (let x = 4; x < 540; x += 10) rect(x, y, 1, 1, '#D3CFC8');
       }
       rect(0, 0, 540, 65, INK);
-      text('ACAHKU  /  2026', 24, 41, 23, yellow);
-      text('个人年报  //  ' + GROUP_LABELS[group], 320, 40, 17, '#fff', 200);
+      // Keep both original emblems on white, as in the homepage lockup.
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(150, 0);
+      ctx.lineTo(136, 65);
+      ctx.lineTo(0, 65);
+      ctx.closePath();
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+      ctx.drawImage(society, 10, 8, 48, 50);
+      text('×', 60, 39, 17);
+      ctx.drawImage(kirameki, 77, 5, 55, 55);
+      text('ACAHKU  /  2026', 161, 40, 20, yellow, 175);
+      text('个人年报  //  ' + GROUP_LABELS[group], 350, 39, 16, '#fff', 178);
       panel(85, 118, yellow);
       rect(42, 103, 82, 82, INK);
       if (loaded) ctx.drawImage(photo, 45, 106, 76, 76);
@@ -1649,10 +1671,6 @@
     document.getElementById('heroPersonalBtn').addEventListener('click', () => openPersonalDialog(null));
     document.getElementById('memoriesPersonalBtn').addEventListener('click', () => openPersonalDialog(null));
     document.getElementById('printRecapBtn').addEventListener('click', () => window.print());
-
-    document.getElementById('openMethodologyBtn').addEventListener('click', () => {
-      document.getElementById('methodologyDialog').showModal();
-    });
 
     // Native <dialog> close + backdrop dismiss
     document.querySelectorAll('dialog.recap-dialog').forEach((dlg) => {

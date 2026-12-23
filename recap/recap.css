@@ -1614,10 +1614,6 @@ html {
   overflow: visible;
 }
 
-.methodology-dialog {
-  width: min(680px, calc(100vw - 24px));
-}
-
 .recap-dialog::backdrop {
   background: rgba(17, 17, 20, 0.68);
   backdrop-filter: blur(4px);
@@ -1633,10 +1629,6 @@ html {
   border-radius: 3px;
   box-shadow: var(--shadow-modal);
   overflow: hidden;
-}
-
-.methodology-dialog .dialog-panel {
-  border-top-color: var(--kirameki);
 }
 
 .dialog-bar {
@@ -1901,43 +1893,6 @@ html {
   font-weight: 800;
   font-size: 15px;
   color: var(--coral);
-}
-
-.method-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.method-list li {
-  padding: 12px 14px;
-  border: 1.5px solid var(--ink);
-  border-left: 4px solid var(--kirameki);
-  background: var(--surface-tint);
-  border-radius: 2px;
-}
-
-.method-list strong {
-  display: block;
-  font-size: 14px;
-  font-weight: 900;
-  margin-bottom: 4px;
-  color: var(--ink);
-}
-
-.method-list p {
-  font-size: 13px;
-  line-height: 1.65;
-  color: var(--ink-body);
-}
-
-.method-list code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
-  padding: 0 4px;
-  background: #ECEAE4;
-  border-radius: 2px;
 }
 
 .empty-inline {

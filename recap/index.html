@@ -9,8 +9,8 @@
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="stylesheet" href="../styles.css?v=20261223a">
-<link rel="stylesheet" href="recap.css?v=20261223h">
-<script src="recap.js?v=20261223i" defer></script>
+<link rel="stylesheet" href="recap.css?v=20261223j">
+<script src="recap.js?v=20261223k" defer></script>
 </head>
 <body class="recap-body">
 
@@ -39,12 +39,6 @@
       </div>
 
       <div class="recap-hud-right">
-        <button type="button" class="skew-btn skew-btn-white" id="openMethodologyBtn">
-          <span class="unskew">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            <span>统计说明</span>
-          </span>
-        </button>
         <button type="button" class="skew-btn skew-btn-yellow" id="openPersonalBtn">
           <span class="unskew">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -452,60 +446,7 @@
   </div>
 </dialog>
 
-<!-- Dialog B: Methodology & Caveats -->
-<dialog class="recap-dialog methodology-dialog" id="methodologyDialog" aria-labelledby="methodologyDialogTitle">
-  <div class="dialog-panel">
-    <div class="dialog-bar">
-      <div class="dialog-bar-left">
-        <span class="dialog-kicker">ABOUT // 年报说明</span>
-        <h2 class="dialog-title" id="methodologyDialogTitle">统计说明</h2>
-      </div>
-      <button type="button" class="modal-close" data-dialog-close aria-label="关闭统计说明">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        <span>关闭</span>
-      </button>
-    </div>
-
-    <div class="dialog-scroll methodology-body">
-      <ul class="method-list">
-        <li>
-          <strong>这份年报记录了多久？</strong>
-          <p>从 2026 年 1 月 1 日到 12 月 23 日中午，共 357 天，其中 356 天有群友发言。时间均为香港时间。</p>
-        </li>
-        <li>
-          <strong>两个群从哪天开始算？</strong>
-          <p>一群从 1 月 1 日算起，二群从 8 月 25 日晚算起。两群都有完整记录的 119 天里（8 月 26 日至 12 月 22 日），一群聊了 12,197 条，二群聊了 18,166 条。</p>
-        </li>
-        <li>
-          <strong>发言人数怎么算？</strong>
-          <p>两群合计约 422 位群友发过言。我们按聊天记录里的名字统计，同名的人可能算成一人，改过名字或在两群昵称不同的人也可能算了两次。年报优先展示群昵称，其次是微信昵称。</p>
-        </li>
-        <li>
-          <strong>哪些消息算进去了？</strong>
-          <p>两群共聊了 <strong>72,795 条</strong>，不包括系统消息、拍一拍和群公告。字数只算群友自己写的内容，空格和引用的原文不算。</p>
-        </li>
-        <li>
-          <strong>怎样才算「有来有往」？</strong>
-          <p>两人互相回复或 @ 对方，各至少 2 次，次数较少的一方达到另一方的 80% 就算。例如，你回复我 5 次，我回复你 4 次。群友改名、使用别名或从未发言，都可能让一部分互动漏算。</p>
-        </li>
-        <li>
-          <strong>表情包怎么算？</strong>
-          <p>普通图片、Emoji 和微信自带表情分开算。有 4,817 条表情包只能算发送次数，所以实际的表情包种类和复读次数可能更多。</p>
-        </li>
-        <li>
-          <strong>热词和常用语怎么选？</strong>
-          <p>每群展示 50 个热词，每个词至少在 5 条消息里出现过，且有至少 2 位群友用过。常用语选自大家常说的短句，每句都至少有 3 位群友单独发过。</p>
-        </li>
-        <li>
-          <strong>想修改或隐藏个人信息？</strong>
-          <p>年报会展示昵称、头像和个人统计，不展示微信号或完整聊天记录。任何人都可以通过链接访问。如果你想更正或隐藏自己的信息，请联系 ACAHKU 庄友。</p>
-        </li>
-      </ul>
-    </div>
-  </div>
-</dialog>
-
-<!-- Dialog C: Sticker Preview -->
+<!-- Dialog B: Sticker Preview -->
 <dialog class="recap-dialog sticker-dialog" id="stickerPreviewDialog" aria-labelledby="stickerDialogTitle">
   <div class="dialog-panel">
     <div class="dialog-bar">
