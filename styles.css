@@ -3723,6 +3723,7 @@ body.fever-mode .submit-stage {
    2026 WeChat Dual-Group Recap Integration Entries
    ========================================================================== */
 .recap-sticker-btn {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   padding: 1px 8px;
@@ -3921,3 +3922,54 @@ body.fever-mode .recap-sticker-btn {
     grid-template-columns: 1fr;
   }
 }
+
+/* Annual recap announcement */
+html:has(#recapAnnouncement[open]) { overflow: hidden; }
+#recapAnnouncement {
+  padding: 0;
+  margin: auto;
+  width: min(472px, 89vw);
+  max-height: 90dvh;
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  background: var(--bg-sky);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+#recapAnnouncement::backdrop { background: rgb(17 17 32 / 66%); backdrop-filter: blur(3px); }
+.recap-launch-panel {
+  padding: clamp(22px, 5vw, 40px) clamp(18px, 5vw, 36px);
+  background: radial-gradient(#2d2ac220 1px, transparent 1.5px) 0 0 / 11px 11px,
+    linear-gradient(148deg, #fff 65%, #eef0ff 65%);
+  border-top: 8px solid var(--coral);
+}
+.recap-launch-close {
+  position: absolute;
+  top: 15px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border: 2px solid;
+  color: var(--ink);
+  background: white;
+  font: bold 24px/1 sans-serif;
+  cursor: pointer;
+}
+.recap-launch-kicker { font: 900 12px/1.4 sans-serif; letter-spacing: .6px; }
+.recap-launch-panel h2 { margin: 19px 0; font-size: clamp(31px, 8vw, 48px); font-weight: 1000; line-height: 1.15; }
+.recap-launch-panel em { display: inline-block; padding: 0 8px; background: var(--yellow); transform: rotate(-4deg); }
+.recap-launch-panel p { line-height: 1.8; font-size: 15px; font-weight: 600; }
+.recap-launch-panel strong { color: var(--coral); font-weight: 900; }
+.recap-launch-link {
+  display: inline-block;
+  margin: 24px 10px 4px 4px;
+  padding: 12px 18px;
+  color: white;
+  background: var(--kirameki);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px var(--ink);
+  font-weight: 900;
+  text-decoration: none;
+  transform: skewX(-10deg);
+}
+.recap-launch-link span { display: inline-block; transform: skewX(10deg); }
+.recap-launch-later { padding: 10px 4px; font-weight: 700; color: var(--ink); background: none; border: 0; cursor: pointer; text-decoration: underline; }

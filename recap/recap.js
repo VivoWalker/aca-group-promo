@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const DATA_URL = 'data/acahku-2026.json?v=20261223f';
+  const DATA_URL = 'data/acahku-2026.json?v=20261223g';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const GROUP_KEYS = ['group1', 'group2'];
   const GROUP_LABELS = { group1: '微信一群', group2: '微信二群' };
@@ -33,11 +33,8 @@
     mutualOnly: false,
     pairPage: 1,
     kwView: 'cloud',
-    kwCatFilter: 'all',
     selectedWord: null,
     phrasePage: 1,
-    hotSort: 'users',
-    hotPage: 1,
     personalView: 'list',
     personalMemberId: null,
     personalSearch: '',
@@ -248,9 +245,7 @@
     state.pairSearch = '';
     state.pairPage = 1;
     state.selectedWord = null;
-    state.kwCatFilter = 'all';
     state.phrasePage = 1;
-    state.hotPage = 1;
     state.personalView = 'list';
     state.personalMemberId = null;
 
@@ -1149,48 +1144,29 @@
     if (dlg && !dlg.open) dlg.showModal();
   }
 
-  // ===== 05 // Keywords & Daily Hot =====
-  const KW_CAT_META = {
-    'ACA群梗': { color: '#E01A22', label: 'ACA群梗' },
-    'ACG圈层': { color: '#2D2AC2', label: 'ACG圈层' },
-    '流行热梗': { color: '#008A44', label: '流行热梗' }
-  };
-
-  function kwFillColor(item, idx) {
-    if (item.tag === 'ACA群梗') return '#E01A22';
-    if (item.tag === 'ACG圈层') return '#2D2AC2';
-    return idx % 2 === 0 ? '#111114' : '#008A44';
-  }
-
-  function updateCloudSelectionAndFilter() {
+  // ===== 05 // Keywords =====
+  function updateCloudSelection() {
     const svg = document.querySelector('#keywordsViewContent .word-cloud-svg');
     const readout = document.getElementById('kwSelectedReadout');
     if (svg) {
       svg.querySelectorAll('.wc-item').forEach((g) => {
         const w = g.dataset.kwWord;
-        const cat = g.dataset.kwTag;
         const isSel = Boolean(state.selectedWord && state.selectedWord.word === w);
-        const isDim = state.kwCatFilter !== 'all' && cat !== state.kwCatFilter && !isSel;
         g.classList.toggle('is-selected', isSel);
-        g.classList.toggle('is-dimmed', isDim);
         const bg = g.querySelector('.wc-sel-bg');
         if (bg) bg.style.display = isSel ? '' : 'none';
         if (isSel) g.parentNode.appendChild(g);
       });
     }
-    document.querySelectorAll('.wc-filter-pill').forEach((pill) => {
-      pill.classList.toggle('is-active', pill.dataset.kwCat === state.kwCatFilter);
-    });
     if (readout && state.kwView === 'cloud') {
       readout.hidden = false;
       if (state.selectedWord) {
         const sw = state.selectedWord;
-        const badge = sw.tag ? `<span class="kw-cat-badge">${escapeHtml(sw.tag)}</span>` : '';
         const usersTxt = sw.users ? ` · ${fmt(sw.users)} 个显示名` : '';
-        readout.innerHTML = `<span>已选中「<strong>${escapeHtml(sw.word)}</strong>」${badge} · 第 #${sw.rank} 名</span>
+        readout.innerHTML = `<span>已选中「<strong>${escapeHtml(sw.word)}</strong>」 · 第 #${sw.rank} 名</span>
           <span style="white-space:nowrap"><strong style="color:var(--coral)">${fmt(sw.count)}</strong> 条消息${escapeHtml(usersTxt)}</span>`;
       } else {
-        readout.innerHTML = '<span>点击词云中任意词查看统计</span><span style="color:var(--ink-muted)">ACA 群梗 / ACG 作品 / 热梗 Top 50</span>';
+        readout.innerHTML = '<span>点击词云中任意词查看统计</span><span style="color:var(--ink-muted)">本群热词 Top 50</span>';
       }
     }
   }
@@ -1280,7 +1256,6 @@
         'data-kw-word': w.word,
         'data-kw-count': w.count,
         'data-kw-users': w.users || 0,
-        'data-kw-tag': w.tag || '',
         'data-kw-rank': idx + 1,
         role: 'button',
         tabindex: '0',
@@ -1306,7 +1281,7 @@
         'dominant-baseline': 'central',
         'font-size': chosen.fs,
         'font-weight': fw,
-        fill: kwFillColor(w, idx)
+        fill: [INK, PEAK_COLOR, '#2D2AC2', '#008A44'][idx % 4]
       };
       if (idx < 5) {
         tAttrs['paint-order'] = 'stroke fill';
@@ -1317,7 +1292,7 @@
       const t = svgEl('text', tAttrs, g);
       t.textContent = w.word;
       const tip = svgEl('title', {}, g);
-      tip.textContent = `${w.word}（${w.tag || '热词'}）：${fmt(w.count)} 条 / ${fmt(w.users || 0)} 个显示名`;
+      tip.textContent = `${w.word}：${fmt(w.count)} 条 / ${fmt(w.users || 0)} 个显示名`;
     });
 
     measurer.remove();
@@ -1340,25 +1315,16 @@
     if (view === 'cloud') {
       phrasePag.hidden = true;
       const words = g.keywords.top_words;
-      content.innerHTML = `<div class="word-cloud-stage" id="wordCloudStage"></div>
-        <div class="wc-filter-bar" role="group" aria-label="热梗分类筛选">
-          <button type="button" class="wc-filter-pill" data-kw-cat="all"><span class="unskew">全部 (${words.length})</span></button>
-          ${Object.entries(KW_CAT_META).map(([cat, meta]) => {
-            const c = words.filter((w) => w.tag === cat).length;
-            return `<button type="button" class="wc-filter-pill" data-kw-cat="${escapeHtml(cat)}"><span class="unskew"><span class="wc-filter-swatch" style="background:${meta.color}"></span>${escapeHtml(meta.label)} (${c})</span></button>`;
-          }).join('')}
-        </div>`;
+      content.innerHTML = `<div class="word-cloud-stage" id="wordCloudStage"></div>`;
       renderWordCloudSvg(document.getElementById('wordCloudStage'), words);
-      updateCloudSelectionAndFilter();
+      updateCloudSelection();
     } else if (view === 'list') {
       readout.hidden = true;
       phrasePag.hidden = true;
       const words = g.keywords.top_words;
       content.innerHTML = `<div class="word-list-grid">${words.map((w, idx) => {
-        const dotColor = KW_CAT_META[w.tag]?.color || '#666672';
-        return `<div class="word-list-row word-list-row-tagged" title="${escapeHtml(`${w.tag || ''} · ${w.users || 0} 个显示名`)}">
+        return `<div class="word-list-row" title="${escapeHtml(`${w.users || 0} 个显示名`)}">
           <span class="word-rank">#${idx + 1}</span>
-          <span class="word-cat-dot" style="background:${dotColor}"></span>
           <span class="word-text">${escapeHtml(w.word)}</span>
           <span class="word-count">${fmt(w.count)}</span>
         </div>`;
@@ -1382,35 +1348,6 @@
       document.getElementById('phraseNextBtn').disabled = state.phrasePage >= totalPages;
     }
 
-    // Daily hot (6 rows per page, default sorted by users)
-    const hotSort = state.hotSort;
-    const hotItems = [...(g.keywords.daily_hot || [])].sort((a, b) => {
-      if (hotSort === 'burst') {
-        return (b.burst_score - a.burst_score) || (b.users - a.users) || (b.messages - a.messages);
-      }
-      return (b.users - a.users) || (b.messages - a.messages) || (b.burst_score - a.burst_score);
-    });
-    const perHot = 6;
-    const hotPages = Math.max(1, Math.ceil(hotItems.length / perHot));
-    if (state.hotPage > hotPages) state.hotPage = hotPages;
-    const hotSlice = hotItems.slice((state.hotPage - 1) * perHot, state.hotPage * perHot);
-
-    document.getElementById('dailyHotList').innerHTML = hotSlice.map((h) => `
-      <div class="hot-row">
-        <div class="hot-left">
-          <span class="hot-date">${escapeHtml(h.date)}</span>
-          <span class="hot-word">${escapeHtml(h.word)}</span>
-        </div>
-        <div class="hot-right">
-          <strong>${fmt(h.users)} 个显示名</strong>
-          <span>${fmt(h.messages)} 条消息 · 突增 ${h.burst_score.toFixed(1)}</span>
-        </div>
-      </div>
-    `).join('');
-
-    document.getElementById('hotPageInfo').textContent = `${state.hotPage} / ${hotPages}`;
-    document.getElementById('hotPrevBtn').disabled = state.hotPage <= 1;
-    document.getElementById('hotNextBtn').disabled = state.hotPage >= hotPages;
   }
 
   // ===== Dialog A: Personal Recap =====
@@ -1429,6 +1366,103 @@
     const dlg = document.getElementById('personalDialog');
     if (!dlg.open) dlg.showModal();
     document.getElementById('personalDialogBody').scrollTop = 0;
+  }
+
+  async function savePersonalPng(button, m, group) {
+    const label = button.querySelector('span');
+    button.disabled = true;
+    label.textContent = '正在生成…';
+    try {
+      const photo = new Image();
+      const path = avatarPath(m);
+      if (path) photo.src = path;
+      const loaded = path && await photo.decode().then(() => true, () => false);
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1600;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(2, 2);
+      const blue = '#2D2AC2', yellow = '#FFD036', paper = '#FAF8F4';
+      const rect = (x, y, w, h, color) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, w, h);
+      };
+      const text = (value, x, y, size, color = INK, width = 480, weight = 800) => {
+        ctx.font = weight + ' ' + size + 'px "Microsoft YaHei", "PingFang SC", sans-serif';
+        ctx.fillStyle = color;
+        const chars = Array.from(String(value));
+        let end = chars.length;
+        while (end && ctx.measureText(chars.slice(0, end).join('')).width > width - 2) end--;
+        const line = chars.slice(0, end).join('') + (end < chars.length ? '…' : '');
+        ctx.fillText(line, x, y, width);
+      };
+      function panel(y, height, color = '#fff') {
+        rect(28, y + 4, 492, height, INK);
+        rect(24, y, 492, height, INK);
+        rect(26, y + 2, 488, height - 4, color);
+      }
+      rect(0, 0, 540, 800, paper);
+      for (let y = 4; y < 800; y += 10) {
+        for (let x = 4; x < 540; x += 10) rect(x, y, 1, 1, '#D3CFC8');
+      }
+      rect(0, 0, 540, 65, INK);
+      text('ACAHKU  /  2026', 24, 41, 23, yellow);
+      text('个人年报  //  ' + GROUP_LABELS[group], 320, 40, 17, '#fff', 200);
+      panel(85, 118, yellow);
+      rect(42, 103, 82, 82, INK);
+      if (loaded) ctx.drawImage(photo, 45, 106, 76, 76);
+      else text(initialChar(m.name), 63, 157, 36, '#fff', 45);
+      text(m.name, 143, 134, 27, INK, 350);
+      text(`发言第 ${m.rank} 名   /   占本群 ${m.share_pct.toFixed(2)}%`, 144, 169, 16);
+      panel(222, 198);
+      const metrics = [
+        ['发言条数', m.messages], ['发言天数', m.active_days], ['最长连续天数', m.longest_streak],
+        ['表情包次数', m.stickers], ['可识别表情种类', m.unique_stickers], ['普通图片', m.plain_images],
+        ['引用回复', m.replies], ['已匹配提及', m.mentions], ['凌晨发言', m.night_messages]
+      ];
+      for (const i of [1, 2]) {
+        rect(24 + i * 164, 222, 1, 198, INK);
+        rect(24, 222 + i * 66, 492, 1, INK);
+      }
+      metrics.forEach(([title, value], i) => {
+        const x = 40 + i % 3 * 164, y = 244 + Math.floor(i / 3) * 66;
+        text(title, x, y, 13);
+        text(fmt(value), x, y + 31, 25, i ? blue : PEAK_COLOR, 134);
+      });
+      panel(439, 158);
+      const peak = Math.max(1, ...m.hourly);
+      text('24 小时发言分布', 42, 470, 18);
+      text('最活跃  ' + m.hourly.indexOf(peak) + ' 时', 362, 470, 15, PEAK_COLOR);
+      m.hourly.forEach((count, hour) => {
+        const height = count / peak * 71, x = 43 + 19 * hour;
+        rect(x, 558 - height, 14, height, count === peak ? PEAK_COLOR : blue);
+        if (hour % 4 === 0 || hour === 23) text(String(hour).padStart(2, '0'), x, 578, 11);
+      });
+      rect(42, 558, 454, 2, INK);
+      panel(616, 121, blue);
+      text(`发起复读  ${fmt(m.repeat_initiated)} 次     跟读  ${fmt(m.repeat_followed)} 次`, 42, 649, 18, '#fff');
+      text('常互动搭档', 42, 684, 14, yellow);
+      const peers = m.top_partners.filter(pt => state.memberMaps[group].has(pt.id)).slice(0, 3);
+      peers.forEach((pt, i) => text(memberName(pt.id, group), 42 + 154 * i, 713, 15, '#fff', 144));
+      if (!peers.length) text('暂无互动记录', 42, 713, 15, '#fff');
+      const meta = state.data.meta;
+      text(meta.start_date + '  —  ' + meta.end_date, 25, 778, 14);
+      text('ACA  /  WECHAT RECAP', 343, 778, 13, INK, 176);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('PNG encoding failed');
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `ACAHKU-2026-${GROUP_LABELS[group]}-第${m.rank}名.png`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      label.textContent = '保存总结图片 ↓';
+    } catch {
+      label.textContent = '保存失败，点击重试';
+    } finally {
+      button.disabled = false;
+    }
   }
 
   function renderPersonalDialog() {
@@ -1463,6 +1497,7 @@
           <button type="button" class="skew-btn skew-btn-white" id="personalBackBtn">
             <span class="unskew">← 返回全部群友</span>
           </button>
+          <button type="button" class="skew-btn skew-btn-yellow" id="savePersonalPng"><span class="unskew">保存总结图片 ↓</span></button>
         </div>
         <div class="personal-hero">
           <span class="avatar-chip" style="background:${avatarColor(m.id)}">${avatarContent(m)}</span>
@@ -1503,6 +1538,9 @@
           `).join('')}</div>` : '<p class="chart-caption">暂无互动记录</p>'}
         </div>
       `;
+      const saveBtn = document.getElementById('savePersonalPng');
+      const group = state.activeGroup;
+      saveBtn.addEventListener('click', () => savePersonalPng(saveBtn, m, group));
     } else {
       listView.hidden = false;
       detailView.hidden = true;
@@ -1584,20 +1622,12 @@
           word: kwWord.dataset.kwWord,
           count: Number(kwWord.dataset.kwCount),
           users: Number(kwWord.dataset.kwUsers || 0),
-          tag: kwWord.dataset.kwTag || '',
           rank: Number(kwWord.dataset.kwRank)
         };
-        updateCloudSelectionAndFilter();
+        updateCloudSelection();
         return;
       }
 
-      const kwCatPill = e.target.closest('[data-kw-cat]');
-      if (kwCatPill) {
-        const nextCat = kwCatPill.dataset.kwCat;
-        state.kwCatFilter = state.kwCatFilter === nextCat && nextCat !== 'all' ? 'all' : nextCat;
-        updateCloudSelectionAndFilter();
-        return;
-      }
 
       const stickerCard = e.target.closest('[data-sticker-idx]');
       if (stickerCard) {
@@ -1731,18 +1761,6 @@
       renderKeywordsSection();
     });
 
-    document.getElementById('dailyHotSortSelect').addEventListener('change', (e) => {
-      state.hotSort = e.target.value;
-      state.hotPage = 1;
-      renderKeywordsSection();
-    });
-    document.getElementById('hotPrevBtn').addEventListener('click', () => {
-      if (state.hotPage > 1) { state.hotPage -= 1; renderKeywordsSection(); }
-    });
-    document.getElementById('hotNextBtn').addEventListener('click', () => {
-      state.hotPage += 1;
-      renderKeywordsSection();
-    });
 
     // Personal dialog controls
     const mSearch = document.getElementById('memberSearchInput');

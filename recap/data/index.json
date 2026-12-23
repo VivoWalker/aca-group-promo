@@ -18,7 +18,7 @@
     "group2": "微信二群"
    },
    "identity_basis": "仅按发送者显示名完全匹配，非 wxid，人数为估算",
-   "notes": "引用与提及按正文匹配，表情种类及复读为可识别值，单日热议突增分按涉及消息数计算。"
+   "notes": "引用与提及按正文匹配，表情种类及复读为可识别值。"
   },
   "overview": {
    "total_messages": 72795,
@@ -55,40 +55,34 @@
     {
      "word": "（",
      "count": 834,
-     "users": 74,
-     "tag": "ACA群梗"
+     "users": 74
     },
     {
      "word": "群主",
      "count": 516,
-     "users": 54,
-     "tag": "ACA群梗"
+     "users": 54
     },
     {
      "word": "是什么感觉",
      "count": 249,
-     "users": 42,
-     "tag": "ACA群梗"
+     "users": 42
     }
    ],
    "group2": [
     {
      "word": "（",
      "count": 340,
-     "users": 51,
-     "tag": "ACA群梗"
+     "users": 51
     },
     {
      "word": "群主",
      "count": 242,
-     "users": 37,
-     "tag": "ACA群梗"
+     "users": 37
     },
     {
      "word": "是什么感觉",
      "count": 85,
-     "users": 23,
-     "tag": "ACA群梗"
+     "users": 23
     }
    ]
   }

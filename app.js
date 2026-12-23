@@ -1422,6 +1422,70 @@
     }
   }
 
+  function announceRecap(entry) {
+    const dialog = document.getElementById('recapAnnouncement');
+    const navButton = document.getElementById('hudRecapBtn');
+    if (!dialog?.showModal || !navButton || location.hash || getOpenModal()) return;
+    const key = 'acahku_recap_seen_2026';
+    try { if (localStorage.getItem(key)) return; } catch {}
+    const link = dialog.querySelector('a');
+    const remember = () => {
+      try { localStorage.setItem(key, '1'); } catch {}
+    };
+    function dismiss() {
+      if (!dialog.open) return;
+      const start = link.getBoundingClientRect();
+      remember();
+      dialog.close();
+      const target = navButton.getClientRects().length ? navButton : els.heroRecapSticker;
+      if (!target) return;
+      let end = target.getBoundingClientRect();
+      if (end.top < 0 || end.bottom > innerHeight || end.left < 0 || end.right > innerWidth) {
+        target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        end = target.getBoundingClientRect();
+      }
+      target.focus({ preventScroll: true });
+      if (!motionAllowed() || !target.animate || !end.width) return;
+      // Animate a copy of the navigation button from the dialog's last position.
+      const dx = start.left + start.width / 2 - end.left - end.width / 2;
+      const dy = start.top + start.height / 2 - end.top - end.height / 2;
+      const base = getComputedStyle(target).transform;
+      const skew = base === 'none' ? '' : base;
+      const flight = target.cloneNode(true);
+      flight.removeAttribute('id');
+      flight.removeAttribute('href');
+      flight.tabIndex = -1;
+      flight.setAttribute('aria-hidden', 'true');
+      Object.assign(flight.style, {
+        position: 'fixed', left: (end.left + (end.width - target.offsetWidth) / 2) + 'px', top: end.top + 'px',
+        width: target.offsetWidth + 'px', height: target.offsetHeight + 'px',
+        margin: '0', pointerEvents: 'none', zIndex: '2147483646',
+        display: 'inline-flex', justifyContent: 'center', alignItems: 'center'
+      });
+      document.body.append(flight);
+      target.style.opacity = '0';
+      flight.animate([
+        { transform: `translate(${dx}px,${dy}px) scale(${start.width / end.width}) ${skew}` },
+        { transform: `translate(${dx * .4}px,${dy * .5 - 42}px) rotate(-6deg) ${skew}`, offset: .48 },
+        { transform: base }
+      ], { duration: 620, easing: 'cubic-bezier(.32,0,.18,1)' }).finished.finally(() => {
+        flight.remove();
+        target.style.removeProperty('opacity');
+        target.animate([
+          { offset: 0, filter: 'brightness(1)' },
+          { offset: .32, filter: 'brightness(1.45)', boxShadow: '0 0 0 5px #ffd036, 0 0 28px 10px #ffd036' },
+          { offset: 1, filter: 'brightness(1)' }
+        ], { duration: 740, easing: 'ease-out' });
+      });
+    }
+    document.getElementById('launchCount').textContent = entry.overview.total_messages.toLocaleString('en-US');
+    link.addEventListener('click', remember);
+    dialog.querySelectorAll('button').forEach(btn => btn.addEventListener('click', dismiss));
+    dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
+    dialog.addEventListener('click', event => { if (event.target === dialog) dismiss(); });
+    dialog.showModal();
+  }
+
   async function initRecapIntegration() {
     try {
       const res = await fetch('recap/data/index.json', { cache: 'no-cache' });
@@ -1433,6 +1497,7 @@
       if (els.heroRecapSticker) els.heroRecapSticker.hidden = false;
       if (els.officialModeTabs) els.officialModeTabs.hidden = false;
       renderRecapIntegrations();
+      setTimeout(() => announceRecap(entry), motionAllowed() ? 1400 : 0);
     } catch (_) {
       // Silent graceful degradation when recap index is absent or offline
     }

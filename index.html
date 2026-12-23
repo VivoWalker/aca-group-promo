@@ -13,7 +13,7 @@
 <meta property="og:description" content="香港大学动漫联盟（ACAHKU）官方同好群目录：按兴趣圈层与关键词快速发现港大校内二游、番剧、轻小说、音游、偶像、板绘、COS 与跑团社群，支持扫码直达与官方总群引导。">
 <meta property="og:image" content="assets/og-cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="styles.css?v=20261223a">
+<link rel="stylesheet" href="styles.css?v=20261223g">
 </head>
 <body>
 
@@ -424,6 +424,16 @@
 
 <script src="zh-convert.js?v=20261210f"></script>
 <script src="groups.js?v=20261213a"></script>
-<script src="app.js?v=20261223b"></script>
+<dialog id="recapAnnouncement" aria-labelledby="recapLaunchTitle">
+  <div class="recap-launch-panel">
+    <button type="button" class="recap-launch-close" aria-label="关闭年度报告通知">×</button>
+    <span class="recap-launch-kicker">ACAHKU  /  WECHAT RECAP</span>
+    <h2 id="recapLaunchTitle"><em>2026</em> 群聊年报<br>出炉啦！</h2>
+    <p>这一年，一群和二群聊了 <strong id="launchCount"></strong> 条消息。<br>来看看你的发言排名，保存专属年度总结图。</p>
+    <a class="recap-launch-link" href="recap/"><span>查看年度报告 →</span></a>
+    <button type="button" class="recap-launch-later">稍后再看</button>
+  </div>
+</dialog>
+<script src="app.js?v=20261223g"></script>
 </body>
 </html>
