@@ -14,7 +14,7 @@ const fail = (msg) => errors.push(msg);
 const readUtf8 = (rel) => fs.readFileSync(path.join(rootDir, rel), 'utf8');
 
 // 1. JS syntax checks
-for (const jsFile of ['zh-convert.js', 'groups.js', 'app.js']) {
+for (const jsFile of ['zh-convert.js', 'groups.js', 'app.js', 'recap/recap.js']) {
   try {
     execFileSync(process.execPath, ['--check', path.join(rootDir, jsFile)], { stdio: 'pipe' });
   } catch (err) {
@@ -68,8 +68,19 @@ const addRef = (raw, source) => {
   if (/^(https?:|mailto:|data:|#)/i.test(raw)) return;
   const clean = raw.split('?')[0].split('#')[0];
   if (!clean) return;
+  let full = path.join(rootDir, clean);
+  if (fs.existsSync(full) && fs.statSync(full).isDirectory()) {
+    const idxFile = path.posix.join(clean.replace(/\\/g, '/').replace(/\/$/, ''), 'index.html');
+    referencedAssets.add(idxFile);
+    full = path.join(rootDir, idxFile);
+    if (!fs.existsSync(full)) {
+      fail(`${source} 引用的目录入口不存在: ${idxFile}`);
+    } else if (fs.statSync(full).size <= 0) {
+      fail(`${source} 引用的目录入口为空: ${idxFile}`);
+    }
+    return;
+  }
   referencedAssets.add(clean);
-  const full = path.join(rootDir, clean);
   if (!fs.existsSync(full)) {
     fail(`${source} 引用的文件不存在: ${clean}`);
   } else if (fs.statSync(full).size <= 0) {
@@ -199,6 +210,51 @@ for (const m of appJs.matchAll(/['"`]((?:assets|宣群资料|素材)\/[^'"`]+)['
   addRef(m[1], 'app.js');
 }
 
+// 3b. Validate recap subpage & data JSON files
+const recapHtmlPath = path.join(rootDir, 'recap', 'index.html');
+if (!fs.existsSync(recapHtmlPath)) {
+  fail('缺少 recap/index.html');
+} else {
+  const recapHtml = readUtf8('recap/index.html');
+  if (!/<meta\s+name="robots"\s+content="[^"]*noindex/i.test(recapHtml)) {
+    fail('recap/index.html 缺少 noindex robots meta 标签');
+  }
+  if (/fonts\.(?:googleapis|gstatic)\.com/i.test(recapHtml)) {
+    fail('recap/index.html 包含外部 Google Fonts 链接');
+  }
+  if (/<canvas\b/i.test(recapHtml)) {
+    fail('recap/index.html 不应包含 <canvas> 标签');
+  }
+  for (const m of recapHtml.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    const rawRef = m[1];
+    if (/^(https?:|mailto:|data:|#)/i.test(rawRef)) continue;
+    const resolved = path.posix.normalize(path.posix.join('recap', rawRef.split('?')[0].split('#')[0]));
+    if (resolved !== '.') addRef(resolved, 'recap/index.html');
+  }
+}
+for (const jsonRel of ['recap/data/acahku-2026.json', 'recap/data/index.json']) {
+  const jp = path.join(rootDir, jsonRel);
+  if (!fs.existsSync(jp)) {
+    fail(`缺少数据文件: ${jsonRel}`);
+  } else {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(jp, 'utf8'));
+      if (jsonRel === 'recap/data/acahku-2026.json') {
+        for (const grp of Object.values(parsed?.groups || {})) {
+          for (const member of grp?.members || []) {
+            if (member.avatar) addRef(path.posix.join('recap', member.avatar), jsonRel);
+          }
+          for (const st of grp?.interactions?.emojis?.top_stickers || []) {
+            if (st?.src) addRef(path.posix.join('recap', st.src), jsonRel);
+          }
+        }
+      }
+    } catch (err) {
+      fail(`${jsonRel} JSON 解析失败: ${err.message}`);
+    }
+  }
+}
+
 // 4. Repository hygiene: no spreadsheets, no oversized images, no unreferenced stray files
 const coreOrToolFiles = new Set([
   '.gitignore',
@@ -208,7 +264,12 @@ const coreOrToolFiles = new Set([
   'styles.css',
   'app.js',
   'groups.js',
-  'zh-convert.js'
+  'zh-convert.js',
+  'recap/index.html',
+  'recap/recap.css',
+  'recap/recap.js',
+  'recap/data/acahku-2026.json',
+  'recap/data/index.json'
 ]);
 
 const walkFiles = (dir, prefix = '') => {

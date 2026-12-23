@@ -13,7 +13,7 @@
 <meta property="og:description" content="香港大学动漫联盟（ACAHKU）官方同好群目录：按兴趣圈层与关键词快速发现港大校内二游、番剧、轻小说、音游、偶像、板绘、COS 与跑团社群，支持扫码直达与官方总群引导。">
 <meta property="og:image" content="assets/og-cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="styles.css?v=20261213a">
+<link rel="stylesheet" href="styles.css?v=20261223a">
 </head>
 <body>
 
@@ -103,7 +103,7 @@
       <aside class="chibi-stage" aria-labelledby="officialHubTitle">
         <div class="chibi-stage-top">
           <div class="speech-bubble">
-            <div class="speech-eyebrow">OFFICIAL HUB · 欢迎新生</div>
+            <div class="speech-eyebrow">OFFICIAL HUB · 欢迎新生 <button type="button" class="recap-sticker-btn" id="heroRecapSticker" hidden aria-label="查看 2026 微信双群年度总结"><span class="unskew">2026 年报</span></button></div>
             <h2 class="speech-title" id="officialHubTitle">加入 ACAHKU 官方总群</h2>
             <p class="speech-sub">点下面任意一位群管领单人二维码，发学生证 / Offer 截图验证即可入群！</p>
           </div>
@@ -181,6 +181,13 @@
             </span>
           </button>
         </div>
+
+        <a href="recap/" class="hud-btn hud-btn-recap" id="hudRecapBtn">
+          <span class="unskew">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+            <span>2026 群年报</span>
+          </span>
+        </a>
       </div>
     </div>
     <div class="result-readout" id="resultReadout" aria-live="polite"></div>
@@ -338,30 +345,39 @@
     <div class="modal-scroll official-scroll">
       <h2 class="official-scroll-title" id="officialModalTitle">加入 ACAHKU 官方微信总群</h2>
 
-      <div class="official-tabs" id="officialTabs" role="group" aria-label="选择群管"></div>
-
-      <div class="official-qr-box" id="officialQrBox">
-        <div class="qr-frame" tabindex="-1" role="group" aria-label="官方总群入群图片" data-loading-text="图片加载中…"></div>
-        <p class="official-admin-handle" id="officialAdminHandle"></p>
+      <div class="official-mode-tabs" id="officialModeTabs" role="tablist" aria-label="官方总群功能" hidden>
+        <button type="button" class="official-mode-tab active" role="tab" aria-selected="true" data-official-mode="join"><span class="unskew">扫码进群</span></button>
+        <button type="button" class="official-mode-tab" role="tab" aria-selected="false" data-official-mode="recap"><span class="unskew">2026 年度总结</span></button>
       </div>
 
-      <ol class="official-checklist">
-        <li><span class="step-num">01</span><span>微信扫一扫或长按识别上方二维码，添加群管好友</span></li>
-        <li><span class="step-num">02</span><span>发送港大学生证照片或 Offer 截图进行身份验证</span></li>
-        <li><span class="step-num">03</span><span>群管确认后就会拉你进入 ACAHKU 官方总群</span></li>
-      </ol>
+      <div id="officialJoinPane">
+        <div class="official-tabs" id="officialTabs" role="group" aria-label="选择群管"></div>
 
-      <div class="official-modal-foot">
-        <button type="button" class="skew-btn skew-btn-cobalt" id="officialDownloadBtn">
-          <span class="unskew">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>保存二维码</span>
-          </span>
-        </button>
-        <button type="button" class="skew-btn skew-btn-white" id="officialPosterToggle">
-          <span class="unskew" id="officialPosterToggleLabel">查看原版海报</span>
-        </button>
+        <div class="official-qr-box" id="officialQrBox">
+          <div class="qr-frame" tabindex="-1" role="group" aria-label="官方总群入群图片" data-loading-text="图片加载中…"></div>
+          <p class="official-admin-handle" id="officialAdminHandle"></p>
+        </div>
+
+        <ol class="official-checklist">
+          <li><span class="step-num">01</span><span>微信扫一扫或长按识别上方二维码，添加群管好友</span></li>
+          <li><span class="step-num">02</span><span>发送港大学生证照片或 Offer 截图进行身份验证</span></li>
+          <li><span class="step-num">03</span><span>群管确认后就会拉你进入 ACAHKU 官方总群</span></li>
+        </ol>
+
+        <div class="official-modal-foot">
+          <button type="button" class="skew-btn skew-btn-cobalt" id="officialDownloadBtn">
+            <span class="unskew">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>保存二维码</span>
+            </span>
+          </button>
+          <button type="button" class="skew-btn skew-btn-white" id="officialPosterToggle">
+            <span class="unskew" id="officialPosterToggleLabel">查看原版海报</span>
+          </button>
+        </div>
       </div>
+
+      <div id="officialRecapPane" class="official-recap-pane" hidden></div>
     </div>
   </div>
 </div>
@@ -408,6 +424,6 @@
 
 <script src="zh-convert.js?v=20261210f"></script>
 <script src="groups.js?v=20261213a"></script>
-<script src="app.js?v=20261213a"></script>
+<script src="app.js?v=20261223b"></script>
 </body>
 </html>

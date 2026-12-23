@@ -34,6 +34,8 @@
     activeGroupId: null,
     activeAdminId: officialAdmins[0].id,
     posterView: false,
+    officialMode: 'join',
+    recapIndex: null,
     lastFocusedEl: null
   };
 
@@ -99,6 +101,9 @@
 
     officialOverlay: document.getElementById('officialOverlay'),
     officialClose: document.getElementById('officialClose'),
+    officialModeTabs: document.getElementById('officialModeTabs'),
+    officialJoinPane: document.getElementById('officialJoinPane'),
+    officialRecapPane: document.getElementById('officialRecapPane'),
     officialTabs: document.getElementById('officialTabs'),
     officialQrBox: document.getElementById('officialQrBox'),
     officialQrFrame: document.querySelector('#officialQrBox .qr-frame'),
@@ -106,6 +111,7 @@
     officialDownloadBtn: document.getElementById('officialDownloadBtn'),
     officialPosterToggle: document.getElementById('officialPosterToggle'),
     officialPosterToggleLabel: document.getElementById('officialPosterToggleLabel'),
+    heroRecapSticker: document.getElementById('heroRecapSticker'),
 
     updateLogTrigger: document.getElementById('updateLogTrigger'),
     footerUpdateTrigger: document.getElementById('footerUpdateTrigger'),
@@ -153,7 +159,8 @@
     'heroStats', 'officialAdminStrip', 'categoryChips', 'resultReadout', 'cardGrid',
     'detailBadges', 'detailTitle', 'detailTags', 'detailDesc', 'detailMeta',
     'detailQrTip', 'detailCopyQqLabel', 'detailNavPos', 'officialTabs',
-    'officialAdminHandle', 'officialPosterToggleLabel', 'updateLogList', 'toast', 'langToggleBtn'
+    'officialAdminHandle', 'officialPosterToggleLabel', 'officialRecapPane',
+    'updateLogList', 'toast', 'langToggleBtn'
   ]);
   const staticTextNodes = [];
   const staticAttrNodes = [];
@@ -1327,14 +1334,108 @@
     }
   }
 
-  function openOfficialModal(adminId, showPoster, triggerEl) {
+  function syncOfficialMode() {
+    const mode = state.recapIndex ? state.officialMode : 'join';
+    if (els.officialJoinPane) els.officialJoinPane.hidden = mode !== 'join';
+    if (els.officialRecapPane) els.officialRecapPane.hidden = mode !== 'recap';
+    if (els.officialModeTabs) {
+      els.officialModeTabs.querySelectorAll('[data-official-mode]').forEach((tab) => {
+        const active = tab.dataset.officialMode === mode;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+    }
+  }
+
+  function openOfficialModal(adminId, showPoster, triggerEl, initialMode = 'join') {
     cancelViewTransition();
     hideAllModals(true);
     state.activeAdminId = adminId || officialAdmins[0].id;
     state.posterView = Boolean(showPoster);
+    state.officialMode = initialMode === 'recap' && state.recapIndex ? 'recap' : 'join';
 
     syncOfficialModalContent();
+    syncOfficialMode();
     showModal(els.officialOverlay, els.officialClose, triggerEl);
+  }
+
+  function renderRecapIntegrations() {
+    const info = state.recapIndex;
+    if (!info) return;
+    const ov = info.overview;
+    const peak = ov.peak_day;
+    const peakParts = String(peak.date || '').split('.');
+    const peakShort = peakParts.length === 3 ? `${Number(peakParts[1])} 月 ${Number(peakParts[2])} 日` : peak.date;
+    const byG1 = ov.by_group?.find((g) => g.key === 'group1');
+    const byG2 = ov.by_group?.find((g) => g.key === 'group2');
+
+    // Ticker highlight injection
+    const tickerText = zh(`RECAP // 2026 微信一群+二群共聊 ${ov.total_messages.toLocaleString('zh-CN')} 条消息 · 最热一天 ${peakShort} ${peak.messages.toLocaleString('zh-CN')} 条`);
+    document.querySelectorAll('.ticker-group').forEach((grp) => {
+      let span = grp.querySelector('.ticker-recap-highlight');
+      let sep = grp.querySelector('.ticker-recap-sep');
+      if (!span) {
+        span = document.createElement('span');
+        span.className = 'ticker-recap-highlight';
+        sep = document.createElement('span');
+        sep.className = 'ticker-sep ticker-recap-sep';
+        sep.textContent = '//';
+        grp.appendChild(span);
+        grp.appendChild(sep);
+      }
+      span.textContent = tickerText;
+    });
+
+    // Official modal recap tab pane
+    if (els.officialRecapPane) {
+      const renderWords = (list) => (list || []).slice(0, 3)
+        .map((w) => `<span class="recap-word-chip">#${zh(w.word)} ${w.count}</span>`).join('');
+      const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      els.officialRecapPane.innerHTML = `
+        <div class="recap-summary-kpis">
+          <div class="recap-summary-kpi"><span>${esc(zh('双群有效消息'))}</span><strong>${ov.total_messages.toLocaleString('zh-CN')}</strong></div>
+          <div class="recap-summary-kpi"><span>${esc(zh('估算发言显示名'))}</span><strong>${ov.unique_active_members.toLocaleString('zh-CN')}</strong></div>
+          <div class="recap-summary-kpi"><span>${esc(zh('活跃天数'))}</span><strong>${ov.active_days}</strong></div>
+          <div class="recap-summary-kpi"><span>${esc(zh(`最热一天 (${peak.date})`))}</span><strong>${peak.messages.toLocaleString('zh-CN')}</strong></div>
+        </div>
+        <div class="recap-summary-groups">
+          <div class="recap-group-box">
+            <div class="recap-group-head">
+              <span>${esc(zh('微信一群 Top 3 热词'))}</span>
+              <span>${byG1 ? `${byG1.messages.toLocaleString('zh-CN')} ${esc(zh('条'))}` : ''}</span>
+            </div>
+            <div class="recap-group-words">${renderWords(info.keywords?.group1)}</div>
+          </div>
+          <div class="recap-group-box is-g2">
+            <div class="recap-group-head">
+              <span>${esc(zh('微信二群 Top 3 热词'))}</span>
+              <span>${byG2 ? `${byG2.messages.toLocaleString('zh-CN')} ${esc(zh('条'))}` : ''}</span>
+            </div>
+            <div class="recap-group-words">${renderWords(info.keywords?.group2)}</div>
+          </div>
+        </div>
+        <div class="recap-pane-actions">
+          <a href="./recap/?tab=group1" class="skew-btn skew-btn-yellow"><span class="unskew">${esc(zh('查看一群年报 →'))}</span></a>
+          <a href="./recap/?tab=group2" class="skew-btn skew-btn-cobalt"><span class="unskew">${esc(zh('查看二群年报 →'))}</span></a>
+        </div>
+      `;
+    }
+  }
+
+  async function initRecapIntegration() {
+    try {
+      const res = await fetch('recap/data/index.json', { cache: 'no-cache' });
+      if (!res.ok) return;
+      const raw = await res.json();
+      const entry = Array.isArray(raw) ? raw[0] : raw;
+      if (!entry?.overview?.total_messages) return;
+      state.recapIndex = entry;
+      if (els.heroRecapSticker) els.heroRecapSticker.hidden = false;
+      if (els.officialModeTabs) els.officialModeTabs.hidden = false;
+      renderRecapIntegrations();
+    } catch (_) {
+      // Silent graceful degradation when recap index is absent or offline
+    }
   }
 
   // ===== Update Log Modal =====
@@ -1375,6 +1476,10 @@
 
     if (!els.officialOverlay.hidden) {
       syncOfficialModalContent();
+      syncOfficialMode();
+    }
+    if (state.recapIndex) {
+      renderRecapIntegrations();
     }
     if (!els.detailOverlay.hidden && state.activeGroupId) {
       const activeGroup = groups.find((g) => g.id === state.activeGroupId);
@@ -1591,6 +1696,22 @@
       state.posterView = !state.posterView;
       syncOfficialModalContent();
     });
+
+    if (els.heroRecapSticker) {
+      els.heroRecapSticker.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openOfficialModal(officialAdmins[0].id, false, els.heroRecapSticker, 'recap');
+      });
+    }
+
+    if (els.officialModeTabs) {
+      els.officialModeTabs.addEventListener('click', (e) => {
+        const tab = e.target.closest('[data-official-mode]');
+        if (!tab || state.officialMode === tab.dataset.officialMode) return;
+        state.officialMode = tab.dataset.officialMode;
+        syncOfficialMode();
+      });
+    }
 
     els.updateLogTrigger.addEventListener('click', () => openUpdateLogModal(els.updateLogTrigger));
     els.footerUpdateTrigger.addEventListener('click', () => openUpdateLogModal(els.footerUpdateTrigger));
@@ -2214,6 +2335,7 @@
     initClickEffects();
     initIntroSlash();
     initKiramekiFever();
+    initRecapIntegration();
     handleHashDeepLink();
     if (document.readyState === 'complete') {
       setTimeout(preloadOfficialQrs, 800);
