@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const DATA_URL = 'data/acahku-2026.json?v=20261223g';
+  const DATA_URL = 'data/acahku-2026.json?v=20261223i';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const GROUP_KEYS = ['group1', 'group2'];
   const GROUP_LABELS = { group1: '微信一群', group2: '微信二群' };
@@ -298,12 +298,12 @@
       <div class="mini-split-item">
         <span class="mini-split-label">微信一群</span>
         <span class="mini-split-val">${fmt(byG1.messages)}</span>
-        <span class="mini-split-pct">${byG1.pct.toFixed(2)}% · ${fmt(byG1.members)} 个显示名</span>
+        <span class="mini-split-pct">${byG1.pct.toFixed(2)}% · ${fmt(byG1.members)} 位群友</span>
       </div>
       <div class="mini-split-item is-g2">
         <span class="mini-split-label">微信二群</span>
         <span class="mini-split-val">${fmt(byG2.messages)}</span>
-        <span class="mini-split-pct">${byG2.pct.toFixed(2)}% · ${fmt(byG2.members)} 个显示名</span>
+        <span class="mini-split-pct">${byG2.pct.toFixed(2)}% · ${fmt(byG2.members)} 位群友</span>
       </div>
     `;
 
@@ -356,7 +356,7 @@
         <span class="peak-weekday">${escapeHtml(peak.weekday)}</span>
       </div>
       <div class="peak-metrics">
-        <div class="peak-stat"><strong>${fmt(peak.members)}</strong><span>个显示名</span></div>
+        <div class="peak-stat"><strong>${fmt(peak.members)}</strong><span>位群友</span></div>
         <div class="peak-stat"><strong>${fmt(peak.messages)}</strong><span>条消息</span></div>
         <div class="peak-stat"><strong>${peak.ratio_to_avg.toFixed(1)}×</strong><span>相对日均</span></div>
       </div>
@@ -366,10 +366,10 @@
     document.getElementById('memoriesDesc').textContent =
       `${meta.start_date} — ${meta.end_date} · 最热一天 ${peak.date}（${fmt(peak.messages)} 条）`;
     document.getElementById('memoriesStats').innerHTML = [
-      [fmt(ov.total_messages), '条有效消息'],
-      [fmt(ov.unique_active_members), '估算显示名'],
+      [fmt(ov.total_messages), '条消息'],
+      [fmt(ov.unique_active_members), '位群友发言'],
       [fmt(ov.active_days), '个活跃日'],
-      [fmt(ov.total_chars), '非空白字数']
+      [fmt(ov.total_chars), '字']
     ].map(([v, l]) => `<span class="mem-pill"><strong>${escapeHtml(v)}</strong>${escapeHtml(l)}</span>`).join('');
   }
 
@@ -397,7 +397,7 @@
       const subText = metric === 'messages'
         ? `占本群 ${m.share_pct.toFixed(2)}%`
         : metric === 'stickers'
-          ? `可识别 ${fmt(m.unique_stickers)} 种`
+          ? `${fmt(m.unique_stickers)} 种`
           : metric === 'replies'
             ? `活跃 ${fmt(m.active_days)} 天`
             : `占个人 ${m.messages ? ((val / m.messages) * 100).toFixed(1) : '0.0'}%`;
@@ -511,7 +511,7 @@
         <span class="readout-val">${fmt(p.total)} 条</span>
         <span class="readout-detail">${escapeHtml(split)}</span>`;
     } else if (view === 'daily' || view === 'heatmap') {
-      let extra = `${fmt(p.members)} 个显示名发言`;
+      let extra = `${fmt(p.members)} 位群友发言`;
       if (tl.isCombined) {
         const c1 = state.data.groups.group1.timeline.daily.find((d) => d.date === p.date)?.count || 0;
         const c2 = state.data.groups.group2.timeline.daily.find((d) => d.date === p.date)?.count || 0;
@@ -772,7 +772,7 @@
         class: 'svg-cell'
       }, svg);
       const title = svgEl('title', {}, rect);
-      title.textContent = `${d.date} (${d.weekday}): ${fmt(d.count)} 条 / ${fmt(d.members)} 个显示名`;
+      title.textContent = `${d.date} (${d.weekday}): ${fmt(d.count)} 条 / ${fmt(d.members)} 位群友`;
       rect.addEventListener('click', () => { state.timelineIdx = idx; renderTimelineSection(); });
     });
   }
@@ -1039,7 +1039,7 @@
     const rec = g.interactions.records;
     document.getElementById('groupRecordsGrid').innerHTML = [
       ['引用回复', fmt(rec.replies)],
-      ['可匹配 @ 提及', fmt(rec.mentions)],
+      ['@ 群友次数', fmt(rec.mentions)],
       ['复读段数', fmt(rec.repeat_chains)],
       ['普通图片', fmt(rec.plain_images)]
     ].map(([l, v]) => `
@@ -1053,8 +1053,8 @@
     const total = Math.max(1, em.total);
     const segments = [
       { label: '自定义表情包', value: em.breakdown.stickers || 0, color: '#2D2AC2' },
-      { label: 'Unicode Emoji', value: em.breakdown.unicode || 0, color: '#E01A22' },
-      { label: '微信短码', value: em.breakdown.wechat_faces || 0, color: '#FFD036' }
+      { label: 'Emoji', value: em.breakdown.unicode || 0, color: '#E01A22' },
+      { label: '微信自带表情', value: em.breakdown.wechat_faces || 0, color: '#FFD036' }
     ];
 
     const r = 64;
@@ -1087,7 +1087,7 @@
             </div>
           `).join('')}
         </div>
-        <div class="emoji-kind-badge">可识别表情种类：<strong>${fmt(em.unique_stickers)}</strong> 种</div>
+        <div class="emoji-kind-badge">表情包种类：<strong>${fmt(em.unique_stickers)}</strong> 种</div>
       </div>
     `;
 
@@ -1113,7 +1113,7 @@
               <div class="sticker-meta">
                 <div class="sticker-meta-row">
                   <strong>${fmt(st.count)} 次</strong>
-                  <span>${fmt(st.users)} 个显示名</span>
+                  <span>${fmt(st.users)} 位群友</span>
                 </div>
                 ${buildInlineBarSvg(pct, st.rank === 1 ? PEAK_COLOR : barColor, 8, 1)}
               </div>
@@ -1137,7 +1137,7 @@
       </div>
       <div class="sticker-preview-stats">
         <div class="p9-cell"><span>发送次数</span><strong>${fmt(st.count)}</strong></div>
-        <div class="p9-cell"><span>使用显示名数</span><strong>${fmt(st.users)}</strong></div>
+        <div class="p9-cell"><span>使用人数</span><strong>${fmt(st.users)}</strong></div>
       </div>
     `;
     const dlg = document.getElementById('stickerPreviewDialog');
@@ -1162,7 +1162,7 @@
       readout.hidden = false;
       if (state.selectedWord) {
         const sw = state.selectedWord;
-        const usersTxt = sw.users ? ` · ${fmt(sw.users)} 个显示名` : '';
+        const usersTxt = sw.users ? ` · ${fmt(sw.users)} 位群友` : '';
         readout.innerHTML = `<span>已选中「<strong>${escapeHtml(sw.word)}</strong>」 · 第 #${sw.rank} 名</span>
           <span style="white-space:nowrap"><strong style="color:var(--coral)">${fmt(sw.count)}</strong> 条消息${escapeHtml(usersTxt)}</span>`;
       } else {
@@ -1292,7 +1292,7 @@
       const t = svgEl('text', tAttrs, g);
       t.textContent = w.word;
       const tip = svgEl('title', {}, g);
-      tip.textContent = `${w.word}：${fmt(w.count)} 条 / ${fmt(w.users || 0)} 个显示名`;
+      tip.textContent = `${w.word}：${fmt(w.count)} 条 / ${fmt(w.users || 0)} 位群友`;
     });
 
     measurer.remove();
@@ -1323,7 +1323,7 @@
       phrasePag.hidden = true;
       const words = g.keywords.top_words;
       content.innerHTML = `<div class="word-list-grid">${words.map((w, idx) => {
-        return `<div class="word-list-row" title="${escapeHtml(`${w.users || 0} 个显示名`)}">
+        return `<div class="word-list-row" title="${escapeHtml(`${w.users || 0} 位群友`)}">
           <span class="word-rank">#${idx + 1}</span>
           <span class="word-text">${escapeHtml(w.word)}</span>
           <span class="word-count">${fmt(w.count)}</span>
@@ -1340,7 +1340,7 @@
       content.innerHTML = `<div class="phrase-list">${slice.map((p) => `
         <div class="phrase-row">
           <span class="phrase-text">${escapeHtml(p.phrase)}</span>
-          <span class="phrase-meta"><strong>${fmt(p.count)}</strong> 次 · ${fmt(p.users)} 个显示名</span>
+          <span class="phrase-meta"><strong>${fmt(p.count)}</strong> 次 · ${fmt(p.users)} 位群友</span>
         </div>
       `).join('')}</div>`;
       document.getElementById('phrasePageInfo').textContent = `${state.phrasePage} / ${totalPages}`;
@@ -1417,8 +1417,8 @@
       panel(222, 198);
       const metrics = [
         ['发言条数', m.messages], ['发言天数', m.active_days], ['最长连续天数', m.longest_streak],
-        ['表情包次数', m.stickers], ['可识别表情种类', m.unique_stickers], ['普通图片', m.plain_images],
-        ['引用回复', m.replies], ['已匹配提及', m.mentions], ['凌晨发言', m.night_messages]
+        ['表情包次数', m.stickers], ['表情包种类', m.unique_stickers], ['普通图片', m.plain_images],
+        ['引用回复', m.replies], ['@ 群友次数', m.mentions], ['凌晨发言', m.night_messages]
       ];
       for (const i of [1, 2]) {
         rect(24 + i * 164, 222, 1, 198, INK);
@@ -1511,10 +1511,10 @@
           <div class="p9-cell"><span>发言天数</span><strong>${fmt(m.active_days)}</strong></div>
           <div class="p9-cell"><span>最长连续天数</span><strong>${fmt(m.longest_streak)}</strong></div>
           <div class="p9-cell"><span>表情包次数</span><strong>${fmt(m.stickers)}</strong></div>
-          <div class="p9-cell"><span>可识别表情种类</span><strong>${fmt(m.unique_stickers)}</strong></div>
+          <div class="p9-cell"><span>表情包种类</span><strong>${fmt(m.unique_stickers)}</strong></div>
           <div class="p9-cell"><span>普通图片</span><strong>${fmt(m.plain_images)}</strong></div>
           <div class="p9-cell"><span>引用回复</span><strong>${fmt(m.replies)}</strong></div>
-          <div class="p9-cell"><span>可匹配提及</span><strong>${fmt(m.mentions)}</strong></div>
+          <div class="p9-cell"><span>@ 群友次数</span><strong>${fmt(m.mentions)}</strong></div>
           <div class="p9-cell"><span>凌晨 0–6 时发言</span><strong>${fmt(m.night_messages)}</strong></div>
         </div>
         <div class="personal-subcard">
@@ -1553,7 +1553,7 @@
       document.getElementById('memberListCount').textContent = `${fmt(items.length)} 人`;
       const listEl = document.getElementById('personalMemberList');
       if (!items.length) {
-        listEl.innerHTML = '<div class="empty-inline" style="grid-column:1/-1">没有找到匹配的群显示名</div>';
+        listEl.innerHTML = '<div class="empty-inline" style="grid-column:1/-1">没找到这位群友，试试其他昵称吧</div>';
       } else {
         listEl.innerHTML = items.map((m, idx) => `
           <button type="button" class="member-pick-btn" data-pick-member="${escapeHtml(m.id)}">

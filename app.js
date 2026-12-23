@@ -1393,8 +1393,8 @@
       const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       els.officialRecapPane.innerHTML = `
         <div class="recap-summary-kpis">
-          <div class="recap-summary-kpi"><span>${esc(zh('双群有效消息'))}</span><strong>${ov.total_messages.toLocaleString('zh-CN')}</strong></div>
-          <div class="recap-summary-kpi"><span>${esc(zh('估算发言显示名'))}</span><strong>${ov.unique_active_members.toLocaleString('zh-CN')}</strong></div>
+          <div class="recap-summary-kpi"><span>${esc(zh('双群消息总数'))}</span><strong>${ov.total_messages.toLocaleString('zh-CN')}</strong></div>
+          <div class="recap-summary-kpi"><span>${esc(zh('发言群友'))}</span><strong>${ov.unique_active_members.toLocaleString('zh-CN')}</strong></div>
           <div class="recap-summary-kpi"><span>${esc(zh('活跃天数'))}</span><strong>${ov.active_days}</strong></div>
           <div class="recap-summary-kpi"><span>${esc(zh(`最热一天 (${peak.date})`))}</span><strong>${peak.messages.toLocaleString('zh-CN')}</strong></div>
         </div>
