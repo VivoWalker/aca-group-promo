@@ -31,6 +31,37 @@ html {
   border: 0;
 }
 
+.chibi-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  contain: strict;
+}
+
+.chibi-snow img {
+  position: absolute;
+  top: -90px;
+  height: auto;
+  animation: chibi-fall linear infinite, chibi-sway ease-in-out infinite alternate;
+}
+
+@keyframes chibi-fall {
+  from { translate: -50% 0; }
+  to { translate: -50% calc(100vh + 180px); }
+}
+
+@keyframes chibi-sway {
+  from { transform: translateX(calc(-1 * var(--drift))) rotate(-17deg); }
+  to { transform: translateX(var(--drift)) rotate(17deg); }
+}
+
+@media print, (prefers-reduced-motion: reduce) {
+  .chibi-snow { display: none; }
+}
+
 /* ===== Sticky HUD Navigation ===== */
 .recap-hud {
   position: sticky;
@@ -300,6 +331,8 @@ html {
 
 /* ===== Main Layout & Sections ===== */
 .recap-main {
+  position: relative;
+  z-index: 2;
   max-width: var(--container-max);
   margin: 0 auto;
   padding: 26px 24px 60px;

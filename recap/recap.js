@@ -1799,6 +1799,39 @@
     }
   }
 
+  function initChibiSnow() {
+    const layer = document.querySelector('.chibi-snow');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const mobile = matchMedia('(max-width: 700px)');
+    const sprites = ['weber', 'johanna', 'dora', 'nozomi-wota'];
+    function populate() {
+      layer.replaceChildren();
+      if (reduced.matches) return;
+      const count = mobile.matches ? 24 : 56;
+      for (let i = 0; i < count; i++) {
+        const flake = new Image();
+        flake.src = '../assets/thumbs/mascot-' + sprites[i % sprites.length] + '.webp';
+        flake.alt = '';
+        flake.decoding = 'async';
+        const depth = Math.random();
+        const duration = 36 - depth * 16;
+        // Stagger both axes so the viewport starts filled without a synchronized wave.
+        const phase = (i * 0.618034 + Math.random() / count) % 1;
+        const style = flake.style;
+        style.left = ((i + Math.random()) / count * 100) + '%';
+        style.width = ((mobile.matches ? 19 : 25) + depth * (mobile.matches ? 20 : 37)) + 'px';
+        style.opacity = 0.16 + depth * 0.24;
+        style.setProperty('--drift', (9 + Math.random() * (mobile.matches ? 12 : 32)) + 'px');
+        style.animationDuration = duration + 's, ' + (3 + Math.random() * 4) + 's';
+        style.animationDelay = -phase * duration + 's, ' + (-Math.random() * 8) + 's';
+        layer.append(flake);
+      }
+    }
+    reduced.addEventListener('change', populate);
+    mobile.addEventListener('change', populate);
+    populate();
+  }
+
   async function init() {
     try {
       const res = await fetch(DATA_URL, { cache: 'no-cache' });
@@ -1815,6 +1848,7 @@
     });
 
     state.timelineIdx = -1;
+    initChibiSnow();
     bindEvents();
     renderHeroAndOverview();
     renderTimelineSection();
