@@ -6,8 +6,8 @@ window.ACA_DATA = {
     posterThumb: 'assets/thumbs/official-poster.webp',
     posterSize: [1080, 1528],
     posterFull: '素材/Wechat promotion poster.jpg',
-    lastUpdatedLabel: '2026.12.23',
-    lastUpdatedShort: '12/23'
+    lastUpdatedLabel: '2026.12.26',
+    lastUpdatedShort: '12/26'
   },
 
   officialAdmins: [
@@ -177,7 +177,15 @@ window.ACA_DATA = {
       qr: '宣群资料/QRim@s.jpg?v=2',
       qrSize: [888, 1128],
       addedAt: '2026-08-12',
-      keywords: 'imas iM@S 偶像大师 二偶 制作人 P 学偶 sc ml cg'
+      keywords: 'imas iM@S 偶像大师 二偶 制作人 P 学偶 sc ml cg',
+      recap: {
+        url: 'recap/imas/',
+        kicker: '2026 GROUP RECAP',
+        badge: 'Gong Cha?',
+        title: 'im@s @ HKU · 2026 群聊年度报告',
+        summary: '39,190 条消息 · 26 位发言账号 · 252 天连续活跃 · 13 次群名记录',
+        cta: '查看 2026 群聊年报 →'
+      }
     },
     {
       id: 'rhythm-wx',
@@ -313,6 +321,11 @@ window.ACA_DATA = {
   ],
 
   updateLogs: [
+    {
+      time: '2026-12-26 23:15',
+      iso: '2026-12-26T23:15:00+08:00',
+      text: '在 im@s @ HKU 群聊详情页内新增 2026 年度群聊报告入口，包含 8 月分界统计、群名编年史、跨账号引用关系图、精选梗词与个人年报图片导出。'
+    },
     {
       time: '2026-12-23 22:56',
       iso: '2026-12-23T22:56:00+08:00',

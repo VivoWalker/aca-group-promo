@@ -89,6 +89,7 @@
     detailTags: document.getElementById('detailTags'),
     detailDesc: document.getElementById('detailDesc'),
     detailMeta: document.getElementById('detailMeta'),
+    detailRecapCard: document.getElementById('detailRecapCard'),
     detailQrFrame: document.querySelector('#detailOverlay .qr-frame'),
     detailQrTip: document.getElementById('detailQrTip'),
     detailCopyQqBtn: document.getElementById('detailCopyQqBtn'),
@@ -158,7 +159,7 @@
 
   const DYNAMIC_CONTAINER_IDS = new Set([
     'heroStats', 'officialAdminStrip', 'categoryChips', 'resultReadout', 'cardGrid',
-    'detailBadges', 'detailTitle', 'detailTags', 'detailDesc', 'detailMeta',
+    'detailBadges', 'detailTitle', 'detailTags', 'detailDesc', 'detailMeta', 'detailRecapCard',
     'detailQrTip', 'detailCopyQqLabel', 'detailNavPos', 'officialTabs',
     'officialAdminHandle', 'officialPosterToggleLabel', 'officialRecapPane',
     'updateLogList', 'toast', 'themeToggleBtn', 'langToggleBtn'
@@ -1167,6 +1168,51 @@
 
     els.detailMeta.appendChild(adminMeta);
     els.detailMeta.appendChild(dateMeta);
+
+    if (els.detailRecapCard) {
+      const recap = group.recap;
+      if (recap?.url) {
+        els.detailRecapCard.hidden = false;
+        els.detailRecapCard.innerHTML = '';
+
+        const head = document.createElement('div');
+        head.className = 'detail-recap-head';
+        const kicker = document.createElement('span');
+        kicker.className = 'detail-recap-kicker';
+        kicker.textContent = recap.kicker || '2026 GROUP RECAP';
+        head.appendChild(kicker);
+        if (recap.badge) {
+          const badge = document.createElement('span');
+          badge.className = 'detail-recap-badge';
+          badge.textContent = recap.badge;
+          head.appendChild(badge);
+        }
+
+        const title = document.createElement('div');
+        title.className = 'detail-recap-title';
+        title.textContent = zh(recap.title);
+
+        const summary = document.createElement('p');
+        summary.className = 'detail-recap-summary';
+        summary.textContent = zh(recap.summary || '');
+
+        const link = document.createElement('a');
+        link.className = 'skew-btn skew-btn-yellow detail-recap-cta';
+        link.href = recap.url;
+        const inner = document.createElement('span');
+        inner.className = 'unskew';
+        inner.textContent = zh(recap.cta || '查看年度报告 →');
+        link.appendChild(inner);
+
+        els.detailRecapCard.appendChild(head);
+        els.detailRecapCard.appendChild(title);
+        if (recap.summary) els.detailRecapCard.appendChild(summary);
+        els.detailRecapCard.appendChild(link);
+      } else {
+        els.detailRecapCard.hidden = true;
+        els.detailRecapCard.innerHTML = '';
+      }
+    }
 
     const hasQqNumber = group.platform === 'QQ群' && Boolean(group.qqNumber);
     if (hasQqNumber) {

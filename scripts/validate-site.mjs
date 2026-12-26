@@ -14,7 +14,7 @@ const fail = (msg) => errors.push(msg);
 const readUtf8 = (rel) => fs.readFileSync(path.join(rootDir, rel), 'utf8');
 
 // 1. JS syntax checks
-for (const jsFile of ['theme.js', 'zh-convert.js', 'groups.js', 'app.js', 'recap/recap.js']) {
+for (const jsFile of ['theme.js', 'zh-convert.js', 'groups.js', 'app.js', 'recap/recap.js', 'recap/imas/imas.js']) {
   try {
     execFileSync(process.execPath, ['--check', path.join(rootDir, jsFile)], { stdio: 'pipe' });
   } catch (err) {
@@ -165,6 +165,13 @@ if (!data || typeof data !== 'object') {
         if (g.platform !== 'QQ群') fail(`${label} 非 QQ群 不应填写 qqNumber`);
         if (!/^\d{5,12}$/.test(String(g.qqNumber))) fail(`${label} qqNumber 格式无效: ${g.qqNumber}`);
       }
+      if (g.recap !== undefined) {
+        if (!g.recap?.url || !g.recap?.title || !g.recap?.cta) {
+          fail(`${label}.recap 缺少 url/title/cta`);
+        } else {
+          addRef(g.recap.url, `${label}.recap.url`);
+        }
+      }
     }
   }
 
@@ -216,35 +223,43 @@ for (const m of appJs.matchAll(/['"`]((?:assets|宣群资料|素材)\/[^'"`]+)['
   addRef(m[1], 'app.js');
 }
 
-// 3b. Validate recap subpage & data JSON files
-const recapHtmlPath = path.join(rootDir, 'recap', 'index.html');
-if (!fs.existsSync(recapHtmlPath)) {
-  fail('缺少 recap/index.html');
-} else {
-  const recapHtml = readUtf8('recap/index.html');
+// 3b. Validate recap subpages & data JSON files
+const recapPages = [
+  { rel: 'recap/index.html', baseDir: 'recap', themePrefix: '../' },
+  { rel: 'recap/imas/index.html', baseDir: 'recap/imas', themePrefix: '../../' }
+];
+for (const page of recapPages) {
+  const fullPath = path.join(rootDir, page.rel);
+  if (!fs.existsSync(fullPath)) {
+    fail(`缺少 ${page.rel}`);
+    continue;
+  }
+  const recapHtml = readUtf8(page.rel);
   if (!/<meta\s+name="robots"\s+content="[^"]*noindex/i.test(recapHtml)) {
-    fail('recap/index.html 缺少 noindex robots meta 标签');
+    fail(`${page.rel} 缺少 noindex robots meta 标签`);
   }
   if (/fonts\.(?:googleapis|gstatic)\.com/i.test(recapHtml)) {
-    fail('recap/index.html 包含外部 Google Fonts 链接');
+    fail(`${page.rel} 包含外部 Google Fonts 链接`);
   }
   if (/<canvas\b/i.test(recapHtml)) {
-    fail('recap/index.html 不应包含 <canvas> 标签');
+    fail(`${page.rel} 不应包含 <canvas> 标签`);
   }
-  if (!/<script\s+src="\.\.\/theme\.js(?:\?[^"]*)?"\s*><\/script>/i.test(recapHtml)) {
-    fail('recap/index.html 未在页面头部引入 ../theme.js');
+  const themeRe = new RegExp(`<script\\s+src="${page.themePrefix.replace(/\./g, '\\.')}theme\\.js(?:\\?[^"]*)?"\\s*><\\/script>`, 'i');
+  if (!themeRe.test(recapHtml)) {
+    fail(`${page.rel} 未在页面头部引入 ${page.themePrefix}theme.js`);
   }
   if (!/\bdata-theme-toggle\b/.test(recapHtml)) {
-    fail('recap/index.html 缺少 data-theme-toggle 主题切换按钮');
+    fail(`${page.rel} 缺少 data-theme-toggle 主题切换按钮`);
   }
   for (const m of recapHtml.matchAll(/(?:href|src)="([^"]+)"/g)) {
     const rawRef = m[1];
     if (/^(https?:|mailto:|data:|#)/i.test(rawRef)) continue;
-    const resolved = path.posix.normalize(path.posix.join('recap', rawRef.split('?')[0].split('#')[0]));
-    if (resolved !== '.') addRef(resolved, 'recap/index.html');
+    const resolved = path.posix.normalize(path.posix.join(page.baseDir, rawRef.split('?')[0].split('#')[0]));
+    if (resolved !== '.') addRef(resolved, page.rel);
   }
 }
-for (const jsonRel of ['recap/data/acahku-2026.json', 'recap/data/index.json']) {
+
+for (const jsonRel of ['recap/data/acahku-2026.json', 'recap/data/index.json', 'recap/data/imas-2026.json']) {
   const jp = path.join(rootDir, jsonRel);
   if (!fs.existsSync(jp)) {
     fail(`缺少数据文件: ${jsonRel}`);
@@ -262,6 +277,16 @@ for (const jsonRel of ['recap/data/acahku-2026.json', 'recap/data/index.json']) 
             const download = st.src.replace(/\.webp$/, st.animated ? '.gif' : '.png');
             addRef(path.posix.join('recap', download), jsonRel);
           }
+        }
+      } else if (jsonRel === 'recap/data/imas-2026.json') {
+        if ('source_file' in parsed || 'source_sha256' in parsed) {
+          fail(`${jsonRel} 不应包含本地导出元信息 source_file / source_sha256`);
+        }
+        if (parsed?.summary?.messages !== 39190 || parsed?.members?.length !== 26) {
+          fail(`${jsonRel} 核心汇总口径不匹配（应为 39,190 条消息 / 26 位账号）`);
+        }
+        if ((parsed?.top_stickers || []).some((st) => 'resource' in st)) {
+          fail(`${jsonRel} top_stickers 不应暴露本地 resource 路径`);
         }
       }
     } catch (err) {
@@ -285,7 +310,11 @@ const coreOrToolFiles = new Set([
   'recap/recap.css',
   'recap/recap.js',
   'recap/data/acahku-2026.json',
-  'recap/data/index.json'
+  'recap/data/index.json',
+  'recap/data/imas-2026.json',
+  'recap/imas/index.html',
+  'recap/imas/imas.css',
+  'recap/imas/imas.js'
 ]);
 
 const walkFiles = (dir, prefix = '') => {
