@@ -14,7 +14,7 @@ const fail = (msg) => errors.push(msg);
 const readUtf8 = (rel) => fs.readFileSync(path.join(rootDir, rel), 'utf8');
 
 // 1. JS syntax checks
-for (const jsFile of ['zh-convert.js', 'groups.js', 'app.js']) {
+for (const jsFile of ['theme.js', 'zh-convert.js', 'groups.js', 'app.js', 'recap/recap.js', 'recap/imas/imas.js']) {
   try {
     execFileSync(process.execPath, ['--check', path.join(rootDir, jsFile)], { stdio: 'pipe' });
   } catch (err) {
@@ -68,8 +68,19 @@ const addRef = (raw, source) => {
   if (/^(https?:|mailto:|data:|#)/i.test(raw)) return;
   const clean = raw.split('?')[0].split('#')[0];
   if (!clean) return;
+  let full = path.join(rootDir, clean);
+  if (fs.existsSync(full) && fs.statSync(full).isDirectory()) {
+    const idxFile = path.posix.join(clean.replace(/\\/g, '/').replace(/\/$/, ''), 'index.html');
+    referencedAssets.add(idxFile);
+    full = path.join(rootDir, idxFile);
+    if (!fs.existsSync(full)) {
+      fail(`${source} 引用的目录入口不存在: ${idxFile}`);
+    } else if (fs.statSync(full).size <= 0) {
+      fail(`${source} 引用的目录入口为空: ${idxFile}`);
+    }
+    return;
+  }
   referencedAssets.add(clean);
-  const full = path.join(rootDir, clean);
   if (!fs.existsSync(full)) {
     fail(`${source} 引用的文件不存在: ${clean}`);
   } else if (fs.statSync(full).size <= 0) {
@@ -154,6 +165,13 @@ if (!data || typeof data !== 'object') {
         if (g.platform !== 'QQ群') fail(`${label} 非 QQ群 不应填写 qqNumber`);
         if (!/^\d{5,12}$/.test(String(g.qqNumber))) fail(`${label} qqNumber 格式无效: ${g.qqNumber}`);
       }
+      if (g.recap !== undefined) {
+        if (!g.recap?.url || !g.recap?.title || !g.recap?.cta) {
+          fail(`${label}.recap 缺少 url/title/cta`);
+        } else {
+          addRef(g.recap.url, `${label}.recap.url`);
+        }
+      }
     }
   }
 
@@ -182,6 +200,12 @@ const html = readUtf8('index.html');
 if (/fonts\.(?:googleapis|gstatic)\.com/i.test(html)) {
   fail('index.html 仍包含外部 Google Fonts 链接，请使用本地自托管字体');
 }
+if (!/<script\s+src="theme\.js(?:\?[^"]*)?"\s*><\/script>/i.test(html)) {
+  fail('index.html 未在页面头部引入 theme.js');
+}
+if (!/\bdata-theme-toggle\b/.test(html)) {
+  fail('index.html 缺少 data-theme-toggle 主题切换按钮');
+}
 for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
   addRef(m[1], 'index.html');
 }
@@ -199,6 +223,78 @@ for (const m of appJs.matchAll(/['"`]((?:assets|宣群资料|素材)\/[^'"`]+)['
   addRef(m[1], 'app.js');
 }
 
+// 3b. Validate recap subpages & data JSON files
+const recapPages = [
+  { rel: 'recap/index.html', baseDir: 'recap', themePrefix: '../' },
+  { rel: 'recap/imas/index.html', baseDir: 'recap/imas', themePrefix: '../../' }
+];
+for (const page of recapPages) {
+  const fullPath = path.join(rootDir, page.rel);
+  if (!fs.existsSync(fullPath)) {
+    fail(`缺少 ${page.rel}`);
+    continue;
+  }
+  const recapHtml = readUtf8(page.rel);
+  if (!/<meta\s+name="robots"\s+content="[^"]*noindex/i.test(recapHtml)) {
+    fail(`${page.rel} 缺少 noindex robots meta 标签`);
+  }
+  if (/fonts\.(?:googleapis|gstatic)\.com/i.test(recapHtml)) {
+    fail(`${page.rel} 包含外部 Google Fonts 链接`);
+  }
+  if (/<canvas\b/i.test(recapHtml)) {
+    fail(`${page.rel} 不应包含 <canvas> 标签`);
+  }
+  const themeRe = new RegExp(`<script\\s+src="${page.themePrefix.replace(/\./g, '\\.')}theme\\.js(?:\\?[^"]*)?"\\s*><\\/script>`, 'i');
+  if (!themeRe.test(recapHtml)) {
+    fail(`${page.rel} 未在页面头部引入 ${page.themePrefix}theme.js`);
+  }
+  if (!/\bdata-theme-toggle\b/.test(recapHtml)) {
+    fail(`${page.rel} 缺少 data-theme-toggle 主题切换按钮`);
+  }
+  for (const m of recapHtml.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    const rawRef = m[1];
+    if (/^(https?:|mailto:|data:|#)/i.test(rawRef)) continue;
+    const resolved = path.posix.normalize(path.posix.join(page.baseDir, rawRef.split('?')[0].split('#')[0]));
+    if (resolved !== '.') addRef(resolved, page.rel);
+  }
+}
+
+for (const jsonRel of ['recap/data/acahku-2026.json', 'recap/data/index.json', 'recap/data/imas-2026.json']) {
+  const jp = path.join(rootDir, jsonRel);
+  if (!fs.existsSync(jp)) {
+    fail(`缺少数据文件: ${jsonRel}`);
+  } else {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(jp, 'utf8'));
+      if (jsonRel === 'recap/data/acahku-2026.json') {
+        for (const grp of Object.values(parsed?.groups || {})) {
+          for (const member of grp?.members || []) {
+            if (member.avatar) addRef(path.posix.join('recap', member.avatar), jsonRel);
+          }
+          for (const st of grp?.interactions?.emojis?.top_stickers || []) {
+            if (!st?.src) continue;
+            addRef(path.posix.join('recap', st.src), jsonRel);
+            const download = st.src.replace(/\.webp$/, st.animated ? '.gif' : '.png');
+            addRef(path.posix.join('recap', download), jsonRel);
+          }
+        }
+      } else if (jsonRel === 'recap/data/imas-2026.json') {
+        if ('source_file' in parsed || 'source_sha256' in parsed) {
+          fail(`${jsonRel} 不应包含本地导出元信息 source_file / source_sha256`);
+        }
+        if (parsed?.summary?.messages !== 39190 || parsed?.members?.length !== 26) {
+          fail(`${jsonRel} 核心汇总口径不匹配（应为 39,190 条消息 / 26 位账号）`);
+        }
+        if ((parsed?.top_stickers || []).some((st) => 'resource' in st)) {
+          fail(`${jsonRel} top_stickers 不应暴露本地 resource 路径`);
+        }
+      }
+    } catch (err) {
+      fail(`${jsonRel} JSON 解析失败: ${err.message}`);
+    }
+  }
+}
+
 // 4. Repository hygiene: no spreadsheets, no oversized images, no unreferenced stray files
 const coreOrToolFiles = new Set([
   '.gitignore',
@@ -207,8 +303,18 @@ const coreOrToolFiles = new Set([
   'index.html',
   'styles.css',
   'app.js',
+  'theme.js',
   'groups.js',
-  'zh-convert.js'
+  'zh-convert.js',
+  'recap/index.html',
+  'recap/recap.css',
+  'recap/recap.js',
+  'recap/data/acahku-2026.json',
+  'recap/data/index.json',
+  'recap/data/imas-2026.json',
+  'recap/imas/index.html',
+  'recap/imas/imas.css',
+  'recap/imas/imas.js'
 ]);
 
 const walkFiles = (dir, prefix = '') => {

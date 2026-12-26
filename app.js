@@ -34,6 +34,8 @@
     activeGroupId: null,
     activeAdminId: officialAdmins[0].id,
     posterView: false,
+    officialMode: 'join',
+    recapIndex: null,
     lastFocusedEl: null
   };
 
@@ -43,6 +45,7 @@
     jongSecretBtn: document.getElementById('jongSecretBtn'),
     feverCutin: document.getElementById('feverCutin'),
     feverExitBtn: document.getElementById('feverExitBtn'),
+    themeToggleBtn: document.getElementById('themeToggleBtn'),
     langToggleBtn: document.getElementById('langToggleBtn'),
     langToggleLabel: document.getElementById('langToggleLabel'),
     topUpdateTag: document.getElementById('topUpdateTag'),
@@ -86,6 +89,7 @@
     detailTags: document.getElementById('detailTags'),
     detailDesc: document.getElementById('detailDesc'),
     detailMeta: document.getElementById('detailMeta'),
+    detailRecapCard: document.getElementById('detailRecapCard'),
     detailQrFrame: document.querySelector('#detailOverlay .qr-frame'),
     detailQrTip: document.getElementById('detailQrTip'),
     detailCopyQqBtn: document.getElementById('detailCopyQqBtn'),
@@ -99,6 +103,9 @@
 
     officialOverlay: document.getElementById('officialOverlay'),
     officialClose: document.getElementById('officialClose'),
+    officialModeTabs: document.getElementById('officialModeTabs'),
+    officialJoinPane: document.getElementById('officialJoinPane'),
+    officialRecapPane: document.getElementById('officialRecapPane'),
     officialTabs: document.getElementById('officialTabs'),
     officialQrBox: document.getElementById('officialQrBox'),
     officialQrFrame: document.querySelector('#officialQrBox .qr-frame'),
@@ -106,6 +113,7 @@
     officialDownloadBtn: document.getElementById('officialDownloadBtn'),
     officialPosterToggle: document.getElementById('officialPosterToggle'),
     officialPosterToggleLabel: document.getElementById('officialPosterToggleLabel'),
+    heroRecapSticker: document.getElementById('heroRecapSticker'),
 
     updateLogTrigger: document.getElementById('updateLogTrigger'),
     footerUpdateTrigger: document.getElementById('footerUpdateTrigger'),
@@ -151,9 +159,10 @@
 
   const DYNAMIC_CONTAINER_IDS = new Set([
     'heroStats', 'officialAdminStrip', 'categoryChips', 'resultReadout', 'cardGrid',
-    'detailBadges', 'detailTitle', 'detailTags', 'detailDesc', 'detailMeta',
+    'detailBadges', 'detailTitle', 'detailTags', 'detailDesc', 'detailMeta', 'detailRecapCard',
     'detailQrTip', 'detailCopyQqLabel', 'detailNavPos', 'officialTabs',
-    'officialAdminHandle', 'officialPosterToggleLabel', 'updateLogList', 'toast', 'langToggleBtn'
+    'officialAdminHandle', 'officialPosterToggleLabel', 'officialRecapPane',
+    'updateLogList', 'toast', 'themeToggleBtn', 'langToggleBtn'
   ]);
   const staticTextNodes = [];
   const staticAttrNodes = [];
@@ -1160,6 +1169,51 @@
     els.detailMeta.appendChild(adminMeta);
     els.detailMeta.appendChild(dateMeta);
 
+    if (els.detailRecapCard) {
+      const recap = group.recap;
+      if (recap?.url) {
+        els.detailRecapCard.hidden = false;
+        els.detailRecapCard.innerHTML = '';
+
+        const head = document.createElement('div');
+        head.className = 'detail-recap-head';
+        const kicker = document.createElement('span');
+        kicker.className = 'detail-recap-kicker';
+        kicker.textContent = recap.kicker || '2026 GROUP RECAP';
+        head.appendChild(kicker);
+        if (recap.badge) {
+          const badge = document.createElement('span');
+          badge.className = 'detail-recap-badge';
+          badge.textContent = recap.badge;
+          head.appendChild(badge);
+        }
+
+        const title = document.createElement('div');
+        title.className = 'detail-recap-title';
+        title.textContent = zh(recap.title);
+
+        const summary = document.createElement('p');
+        summary.className = 'detail-recap-summary';
+        summary.textContent = zh(recap.summary || '');
+
+        const link = document.createElement('a');
+        link.className = 'skew-btn skew-btn-yellow detail-recap-cta';
+        link.href = recap.url;
+        const inner = document.createElement('span');
+        inner.className = 'unskew';
+        inner.textContent = zh(recap.cta || '查看年度报告 →');
+        link.appendChild(inner);
+
+        els.detailRecapCard.appendChild(head);
+        els.detailRecapCard.appendChild(title);
+        if (recap.summary) els.detailRecapCard.appendChild(summary);
+        els.detailRecapCard.appendChild(link);
+      } else {
+        els.detailRecapCard.hidden = true;
+        els.detailRecapCard.innerHTML = '';
+      }
+    }
+
     const hasQqNumber = group.platform === 'QQ群' && Boolean(group.qqNumber);
     if (hasQqNumber) {
       const qqMeta = document.createElement('span');
@@ -1327,14 +1381,173 @@
     }
   }
 
-  function openOfficialModal(adminId, showPoster, triggerEl) {
+  function syncOfficialMode() {
+    const mode = state.recapIndex ? state.officialMode : 'join';
+    if (els.officialJoinPane) els.officialJoinPane.hidden = mode !== 'join';
+    if (els.officialRecapPane) els.officialRecapPane.hidden = mode !== 'recap';
+    if (els.officialModeTabs) {
+      els.officialModeTabs.querySelectorAll('[data-official-mode]').forEach((tab) => {
+        const active = tab.dataset.officialMode === mode;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+    }
+  }
+
+  function openOfficialModal(adminId, showPoster, triggerEl, initialMode = 'join') {
     cancelViewTransition();
     hideAllModals(true);
     state.activeAdminId = adminId || officialAdmins[0].id;
     state.posterView = Boolean(showPoster);
+    state.officialMode = initialMode === 'recap' && state.recapIndex ? 'recap' : 'join';
 
     syncOfficialModalContent();
+    syncOfficialMode();
     showModal(els.officialOverlay, els.officialClose, triggerEl);
+  }
+
+  function renderRecapIntegrations() {
+    const info = state.recapIndex;
+    if (!info) return;
+    const ov = info.overview;
+    const peak = ov.peak_day;
+    const peakParts = String(peak.date || '').split('.');
+    const peakShort = peakParts.length === 3 ? `${Number(peakParts[1])} 月 ${Number(peakParts[2])} 日` : peak.date;
+    const byG1 = ov.by_group?.find((g) => g.key === 'group1');
+    const byG2 = ov.by_group?.find((g) => g.key === 'group2');
+
+    // Ticker highlight injection
+    const tickerText = zh(`RECAP // 2026 微信一群+二群共聊 ${ov.total_messages.toLocaleString('zh-CN')} 条消息 · 最热一天 ${peakShort} ${peak.messages.toLocaleString('zh-CN')} 条`);
+    document.querySelectorAll('.ticker-group').forEach((grp) => {
+      let span = grp.querySelector('.ticker-recap-highlight');
+      let sep = grp.querySelector('.ticker-recap-sep');
+      if (!span) {
+        span = document.createElement('span');
+        span.className = 'ticker-recap-highlight';
+        sep = document.createElement('span');
+        sep.className = 'ticker-sep ticker-recap-sep';
+        sep.textContent = '//';
+        grp.appendChild(span);
+        grp.appendChild(sep);
+      }
+      span.textContent = tickerText;
+    });
+
+    // Official modal recap tab pane
+    if (els.officialRecapPane) {
+      const renderWords = (list) => (list || []).slice(0, 3)
+        .map((w) => `<span class="recap-word-chip">#${zh(w.word)} ${w.count}</span>`).join('');
+      const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      els.officialRecapPane.innerHTML = `
+        <div class="recap-summary-kpis">
+          <div class="recap-summary-kpi"><span>${esc(zh('双群消息总数'))}</span><strong>${ov.total_messages.toLocaleString('zh-CN')}</strong></div>
+          <div class="recap-summary-kpi"><span>${esc(zh('发言群友'))}</span><strong>${ov.unique_active_members.toLocaleString('zh-CN')}</strong></div>
+          <div class="recap-summary-kpi"><span>${esc(zh('活跃天数'))}</span><strong>${ov.active_days}</strong></div>
+          <div class="recap-summary-kpi"><span>${esc(zh(`最热一天 (${peak.date})`))}</span><strong>${peak.messages.toLocaleString('zh-CN')}</strong></div>
+        </div>
+        <div class="recap-summary-groups">
+          <div class="recap-group-box">
+            <div class="recap-group-head">
+              <span>${esc(zh('微信一群 Top 3 热词'))}</span>
+              <span>${byG1 ? `${byG1.messages.toLocaleString('zh-CN')} ${esc(zh('条'))}` : ''}</span>
+            </div>
+            <div class="recap-group-words">${renderWords(info.keywords?.group1)}</div>
+          </div>
+          <div class="recap-group-box is-g2">
+            <div class="recap-group-head">
+              <span>${esc(zh('微信二群 Top 3 热词'))}</span>
+              <span>${byG2 ? `${byG2.messages.toLocaleString('zh-CN')} ${esc(zh('条'))}` : ''}</span>
+            </div>
+            <div class="recap-group-words">${renderWords(info.keywords?.group2)}</div>
+          </div>
+        </div>
+        <div class="recap-pane-actions">
+          <a href="./recap/?tab=group1" class="skew-btn skew-btn-yellow"><span class="unskew">${esc(zh('查看一群年报 →'))}</span></a>
+          <a href="./recap/?tab=group2" class="skew-btn skew-btn-cobalt"><span class="unskew">${esc(zh('查看二群年报 →'))}</span></a>
+        </div>
+      `;
+    }
+  }
+
+  function announceRecap(entry) {
+    const dialog = document.getElementById('recapAnnouncement');
+    const navButton = document.getElementById('hudRecapBtn');
+    if (!dialog?.showModal || !navButton || location.hash || getOpenModal()) return;
+    const key = 'acahku_recap_seen_2026';
+    try { if (localStorage.getItem(key)) return; } catch {}
+    const link = dialog.querySelector('a');
+    const remember = () => {
+      try { localStorage.setItem(key, '1'); } catch {}
+    };
+    function dismiss() {
+      if (!dialog.open) return;
+      const start = link.getBoundingClientRect();
+      remember();
+      dialog.close();
+      const target = navButton.getClientRects().length ? navButton : els.heroRecapSticker;
+      if (!target) return;
+      let end = target.getBoundingClientRect();
+      if (end.top < 0 || end.bottom > innerHeight || end.left < 0 || end.right > innerWidth) {
+        target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        end = target.getBoundingClientRect();
+      }
+      target.focus({ preventScroll: true });
+      if (!motionAllowed() || !target.animate || !end.width) return;
+      // Animate a copy of the navigation button from the dialog's last position.
+      const dx = start.left + start.width / 2 - end.left - end.width / 2;
+      const dy = start.top + start.height / 2 - end.top - end.height / 2;
+      const base = getComputedStyle(target).transform;
+      const skew = base === 'none' ? '' : base;
+      const flight = target.cloneNode(true);
+      flight.removeAttribute('id');
+      flight.removeAttribute('href');
+      flight.tabIndex = -1;
+      flight.setAttribute('aria-hidden', 'true');
+      Object.assign(flight.style, {
+        position: 'fixed', left: (end.left + (end.width - target.offsetWidth) / 2) + 'px', top: end.top + 'px',
+        width: target.offsetWidth + 'px', height: target.offsetHeight + 'px',
+        margin: '0', pointerEvents: 'none', zIndex: '2147483646',
+        display: 'inline-flex', justifyContent: 'center', alignItems: 'center'
+      });
+      document.body.append(flight);
+      target.style.opacity = '0';
+      flight.animate([
+        { transform: `translate(${dx}px,${dy}px) scale(${start.width / end.width}) ${skew}` },
+        { transform: `translate(${dx * .4}px,${dy * .5 - 42}px) rotate(-6deg) ${skew}`, offset: .48 },
+        { transform: base }
+      ], { duration: 620, easing: 'cubic-bezier(.32,0,.18,1)' }).finished.finally(() => {
+        flight.remove();
+        target.style.removeProperty('opacity');
+        target.animate([
+          { offset: 0, filter: 'brightness(1)' },
+          { offset: .32, filter: 'brightness(1.45)', boxShadow: '0 0 0 5px #ffd036, 0 0 28px 10px #ffd036' },
+          { offset: 1, filter: 'brightness(1)' }
+        ], { duration: 740, easing: 'ease-out' });
+      });
+    }
+    document.getElementById('launchCount').textContent = entry.overview.total_messages.toLocaleString('en-US');
+    link.addEventListener('click', remember);
+    dialog.querySelectorAll('button').forEach(btn => btn.addEventListener('click', dismiss));
+    dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
+    dialog.addEventListener('click', event => { if (event.target === dialog) dismiss(); });
+    dialog.showModal();
+  }
+
+  async function initRecapIntegration() {
+    try {
+      const res = await fetch('recap/data/index.json', { cache: 'no-cache' });
+      if (!res.ok) return;
+      const raw = await res.json();
+      const entry = Array.isArray(raw) ? raw[0] : raw;
+      if (!entry?.overview?.total_messages) return;
+      state.recapIndex = entry;
+      if (els.heroRecapSticker) els.heroRecapSticker.hidden = false;
+      if (els.officialModeTabs) els.officialModeTabs.hidden = false;
+      renderRecapIntegrations();
+      setTimeout(() => announceRecap(entry), motionAllowed() ? 1400 : 0);
+    } catch (_) {
+      // Silent graceful degradation when recap index is absent or offline
+    }
   }
 
   // ===== Update Log Modal =====
@@ -1342,6 +1555,15 @@
     cancelViewTransition();
     hideAllModals(true);
     showModal(els.updateLogOverlay, els.updateLogClose, triggerEl);
+  }
+
+  function syncThemeToggleA11y() {
+    if (!els.themeToggleBtn) return;
+    const isDark = Boolean(window.ACA_THEME?.isDark?.());
+    const label = zh(isDark ? '切换为浅色模式' : '切换为深色模式');
+    els.themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+    els.themeToggleBtn.setAttribute('aria-label', label);
+    els.themeToggleBtn.setAttribute('title', label);
   }
 
   // ===== Language Switch (Simplified <-> Traditional) =====
@@ -1365,6 +1587,7 @@
       els.langToggleBtn.setAttribute('aria-label', state.lang === 'hant' ? '切换为简体中文' : '切換為繁體中文');
       els.langToggleBtn.setAttribute('aria-pressed', String(state.lang === 'hant'));
     }
+    syncThemeToggleA11y();
 
     renderHeroAndSiteInfo();
     renderOfficialStrip();
@@ -1375,6 +1598,10 @@
 
     if (!els.officialOverlay.hidden) {
       syncOfficialModalContent();
+      syncOfficialMode();
+    }
+    if (state.recapIndex) {
+      renderRecapIntegrations();
     }
     if (!els.detailOverlay.hidden && state.activeGroupId) {
       const activeGroup = groups.find((g) => g.id === state.activeGroupId);
@@ -1441,6 +1668,15 @@
   function bindEvents() {
     bindCardPress();
     bindFilterPanel();
+
+    if (els.themeToggleBtn) {
+      els.themeToggleBtn.addEventListener('click', () => {
+        const next = window.ACA_THEME?.toggle('user');
+        syncThemeToggleA11y();
+        showToast(zh(next === 'dark' ? '已切换为深色模式' : '已切换为浅色模式'));
+      });
+    }
+    window.addEventListener('acahku:themechange', syncThemeToggleA11y);
 
     if (els.langToggleBtn) {
       els.langToggleBtn.addEventListener('click', () => {
@@ -1591,6 +1827,22 @@
       state.posterView = !state.posterView;
       syncOfficialModalContent();
     });
+
+    if (els.heroRecapSticker) {
+      els.heroRecapSticker.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openOfficialModal(officialAdmins[0].id, false, els.heroRecapSticker, 'recap');
+      });
+    }
+
+    if (els.officialModeTabs) {
+      els.officialModeTabs.addEventListener('click', (e) => {
+        const tab = e.target.closest('[data-official-mode]');
+        if (!tab || state.officialMode === tab.dataset.officialMode) return;
+        state.officialMode = tab.dataset.officialMode;
+        syncOfficialMode();
+      });
+    }
 
     els.updateLogTrigger.addEventListener('click', () => openUpdateLogModal(els.updateLogTrigger));
     els.footerUpdateTrigger.addEventListener('click', () => openUpdateLogModal(els.footerUpdateTrigger));
@@ -1918,7 +2170,7 @@
     document.addEventListener('click', (e) => {
       if (!motionAllowed() || isTouchActivation(e) || !(e.target instanceof Element)) return;
       const btn = e.target.closest('.skew-btn, .card-cta, .chibi-slot, .cat-tab, .hud-btn, .official-tab, .submit-chibis');
-      if (!btn || btn.disabled || btn.matches('#langToggleBtn, #heroStats button, #broadenBtn, #resetFiltersBtn')) return;
+      if (!btn || btn.disabled || btn.matches('#themeToggleBtn, #langToggleBtn, #heroStats button, #broadenBtn, #resetFiltersBtn')) return;
 
       let originX = e.clientX;
       let originY = e.clientY;
@@ -2067,9 +2319,13 @@
         }
       }
 
-      const themeMeta = document.querySelector('meta[name="theme-color"]');
-      if (themeMeta) {
-        themeMeta.setAttribute('content', feverActive ? '#161542' : '#E01A22');
+      if (window.ACA_THEME?.syncMetaColor) {
+        window.ACA_THEME.syncMetaColor();
+      } else {
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) {
+          themeMeta.setAttribute('content', feverActive ? '#161542' : '#E01A22');
+        }
       }
 
       try {
@@ -2214,6 +2470,7 @@
     initClickEffects();
     initIntroSlash();
     initKiramekiFever();
+    initRecapIntegration();
     handleHashDeepLink();
     if (document.readyState === 'complete') {
       setTimeout(preloadOfficialQrs, 800);

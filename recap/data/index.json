@@ -1,0 +1,90 @@
+[
+ {
+  "meta": {
+   "series_id": "acahku-main",
+   "title": "港大 ACG 同好群 · 微信一群 & 二群",
+   "platform": "wechat",
+   "year_label": "2026",
+   "start_date": "2026.01.01",
+   "end_date": "2026.12.23",
+   "total_days": 357,
+   "timezone": "Asia/Shanghai",
+   "group_order": [
+    "group1",
+    "group2"
+   ],
+   "group_labels": {
+    "group1": "微信一群",
+    "group2": "微信二群"
+   },
+   "identity_basis": "人数按聊天记录里的名字统计，重名或改名会影响结果。",
+   "notes": "部分回复、@ 群友、表情包种类和复读可能没有算进来。"
+  },
+  "overview": {
+   "total_messages": 72795,
+   "active_days": 356,
+   "total_chars": 643444,
+   "daily_avg": 203.91,
+   "peak_day": {
+    "date": "2026.08.28",
+    "weekday": "周五",
+    "messages": 2243,
+    "members": 79,
+    "ratio_to_avg": 11.0
+   },
+   "unique_active_members": 422,
+   "by_group": [
+    {
+     "key": "group1",
+     "label": "微信一群",
+     "messages": 54298,
+     "pct": 74.59,
+     "members": 280
+    },
+    {
+     "key": "group2",
+     "label": "微信二群",
+     "messages": 18497,
+     "pct": 25.41,
+     "members": 181
+    }
+   ]
+  },
+  "keywords": {
+   "group1": [
+    {
+     "word": "（",
+     "count": 834,
+     "users": 74
+    },
+    {
+     "word": "群主",
+     "count": 516,
+     "users": 54
+    },
+    {
+     "word": "是什么感觉",
+     "count": 249,
+     "users": 42
+    }
+   ],
+   "group2": [
+    {
+     "word": "（",
+     "count": 340,
+     "users": 51
+    },
+    {
+     "word": "群主",
+     "count": 242,
+     "users": 37
+    },
+    {
+     "word": "是什么感觉",
+     "count": 85,
+     "users": 23
+    }
+   ]
+  }
+ }
+]
