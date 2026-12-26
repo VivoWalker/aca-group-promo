@@ -280,13 +280,22 @@ for (const jsonRel of ['recap/data/acahku-2026.json', 'recap/data/index.json', '
         }
       } else if (jsonRel === 'recap/data/imas-2026.json') {
         if ('source_file' in parsed || 'source_sha256' in parsed) {
-          fail(`${jsonRel} 不应包含本地导出元信息 source_file / source_sha256`);
+          fail(`${jsonRel} 不应包含本地元信息 source_file / source_sha256`);
         }
         if (parsed?.summary?.messages !== 39190 || parsed?.members?.length !== 26) {
-          fail(`${jsonRel} 核心汇总口径不匹配（应为 39,190 条消息 / 26 位账号）`);
+          fail(`${jsonRel} 核心汇总口径不匹配（应为 39,190 条消息 / 26 位群友）`);
         }
         if ((parsed?.top_stickers || []).some((st) => 'resource' in st)) {
           fail(`${jsonRel} top_stickers 不应暴露本地 resource 路径`);
+        }
+        for (const member of parsed?.members || []) {
+          if (member.avatar) addRef(path.posix.join('recap', member.avatar), jsonRel);
+        }
+        for (const st of parsed?.top_stickers || []) {
+          if (!st?.src) continue;
+          addRef(path.posix.join('recap', st.src), jsonRel);
+          const download = st.src.replace(/\.webp$/, st.animated ? '.gif' : '.png');
+          addRef(path.posix.join('recap', download), jsonRel);
         }
       }
     } catch (err) {

@@ -8,11 +8,11 @@
 <meta name="theme-color" content="#E01A22">
 <link rel="icon" type="image/png" href="../../assets/favicon.png">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
-<script src="../../theme.js?v=20261226a"></script>
-<link rel="stylesheet" href="../../styles.css?v=20261226a">
-<link rel="stylesheet" href="../recap.css?v=20261226a">
-<link rel="stylesheet" href="imas.css?v=20261226a">
-<script src="imas.js?v=20261226a" defer></script>
+<script src="../../theme.js?v=20261226b"></script>
+<link rel="stylesheet" href="../../styles.css?v=20261226b">
+<link rel="stylesheet" href="../recap.css?v=20261226b">
+<link rel="stylesheet" href="imas.css?v=20261226b">
+<script src="imas.js?v=20261226b" defer></script>
 </head>
 <body class="recap-body imas-recap-body">
 
@@ -61,7 +61,7 @@
       <a href="#members" class="recap-anchor" data-section="members"><span class="unskew"><span class="anchor-num">02</span><span>群友</span></span></a>
       <a href="#timeline" class="recap-anchor" data-section="timeline"><span class="unskew"><span class="anchor-num">03</span><span>时间与改名</span></span></a>
       <a href="#interaction" class="recap-anchor" data-section="interaction"><span class="unskew"><span class="anchor-num">04</span><span>互动与表情</span></span></a>
-      <a href="#keywords" class="recap-anchor" data-section="keywords"><span class="unskew"><span class="anchor-num">05</span><span>梗词与核对</span></span></a>
+      <a href="#keywords" class="recap-anchor" data-section="keywords"><span class="unskew"><span class="anchor-num">05</span><span>热梗</span></span></a>
       <a href="#memories" class="recap-anchor" data-section="memories"><span class="unskew"><span class="anchor-num">06</span><span>留念</span></span></a>
     </nav>
   </div>
@@ -85,10 +85,10 @@
         <span class="eyebrow-text">IM@S @ HKU // WECHAT GROUP RECAP 2026</span>
       </div>
       <h1 class="stage-title recap-hero-title" id="recapHeroTitle">im@s @ HKU <span class="title-mark">年度报告</span></h1>
-      <p class="stage-subtitle recap-hero-sub" id="heroSubtitle">2026.03.06 — 2026.12.26 · 39,190 条消息，群名最后改成了 Gong Cha?</p>
+      <p class="stage-subtitle recap-hero-sub" id="heroSubtitle">2026.03.06 — 2026.12.26 · 39,190 条消息，年末群名定格在 Gong Cha?</p>
       <div class="recap-hero-chips" id="heroChips">
-        <span class="stat-chip stat-chip-coral"><span class="unskew">区间 <strong id="heroDateRange">03.06 — 12.26</strong></span></span>
-        <span class="stat-chip"><span class="unskew"><strong id="heroAccountsChip">26</strong> 个可识别账号</span></span>
+        <span class="stat-chip stat-chip-coral"><span class="unskew"><strong id="heroDateRange">03.06 — 12.26</strong></span></span>
+        <span class="stat-chip"><span class="unskew"><strong id="heroAccountsChip">26</strong> 位群友</span></span>
         <span class="stat-chip"><span class="unskew">连续活跃 <strong id="heroStreakChip">252</strong> 天</span></span>
       </div>
       <div class="recap-hero-actions">
@@ -113,7 +113,7 @@
         <span class="snapshot-pill">Gong Cha?</span>
       </div>
       <div class="hero-snapshot-big" id="heroBigMessages">—</div>
-      <div class="hero-snapshot-caption" id="heroSnapshotCaption">有效消息总数（296 个自然日 · 含 3 条无署名）</div>
+      <div class="hero-snapshot-caption" id="heroSnapshotCaption">全年群聊消息总数</div>
       <div class="hero-snapshot-mini" id="heroMiniSplit"></div>
     </aside>
   </div>
@@ -136,14 +136,14 @@
         </div>
         <h2 class="section-title" id="secTitle01">年度总览 <span class="scope-tag scope-single">im@s @ HKU</span></h2>
       </div>
-      <p class="section-note" id="overviewRangeNote">香港时间 2026.03.06 19:00 — 2026.12.26 20:00（首尾月份不完整）</p>
+      <p class="section-note" id="overviewRangeNote">2026.03.06 — 2026.12.26</p>
     </div>
 
     <div class="kpi-grid" id="overviewKpis"></div>
 
     <div class="overview-split-grid">
       <article class="recap-card" id="splitCompareCard">
-        <h3 class="card-heading accent-blue">8 月 1 日对半分界：谁让群聊热闹了起来？</h3>
+        <h3 class="card-heading accent-blue">8 月之后，群里彻底热起来了</h3>
         <div id="splitCompareContent"></div>
       </article>
 
@@ -155,8 +155,7 @@
 
     <article class="recap-card peak-days-card" id="peakDaysCard">
       <div class="card-toolbar">
-        <h3 class="card-heading accent-yellow">年度高峰日 Top 5 &amp; 参与人数纪录</h3>
-        <span class="toolbar-hint">话题摘自当天对话，不代表当天全部消息归因</span>
+        <h3 class="card-heading accent-yellow">年度高峰日 Top 5 &amp; 同天冒泡纪录</h3>
       </div>
       <div id="peakDaysContent"></div>
     </article>
@@ -186,16 +185,15 @@
       <div class="card-toolbar">
         <div class="tab-row" id="memberMetricTabs" role="tablist" aria-label="排行维度">
           <button type="button" class="skew-tab active" role="tab" aria-selected="true" data-metric="messages"><span class="unskew">发言</span></button>
-          <button type="button" class="skew-tab" role="tab" aria-selected="false" data-metric="stickers"><span class="unskew">动画表情</span></button>
+          <button type="button" class="skew-tab" role="tab" aria-selected="false" data-metric="stickers"><span class="unskew">表情包</span></button>
           <button type="button" class="skew-tab" role="tab" aria-selected="false" data-metric="images"><span class="unskew">图片</span></button>
-          <button type="button" class="skew-tab" role="tab" aria-selected="false" data-metric="quotes"><span class="unskew">发出引用</span></button>
+          <button type="button" class="skew-tab" role="tab" aria-selected="false" data-metric="quotes"><span class="unskew">引用</span></button>
           <button type="button" class="skew-tab" role="tab" aria-selected="false" data-metric="night"><span class="unskew">凌晨 0–6 时</span></button>
-          <button type="button" class="skew-tab" role="tab" aria-selected="false" data-metric="repeat_total"><span class="unskew">复读参与</span></button>
+          <button type="button" class="skew-tab" role="tab" aria-selected="false" data-metric="repeat_total"><span class="unskew">复读</span></button>
         </div>
-        <span class="toolbar-hint">点击任意群友查看个人年报与历史昵称</span>
+        <span class="toolbar-hint">点击任意群友查看个人年报</span>
       </div>
       <div class="rank-list" id="memberRankList"></div>
-      <p class="chart-caption">群昵称取自可匹配引用中最后一次出现的非空显示名，改名合并统计；带 <code>*</code> 的 5 位为仅导出显示名（<code>source=export</code>）。另有 3 条无发送者 ID 记录仅计入群总量，不归属个人。</p>
     </article>
   </section>
 
@@ -207,7 +205,7 @@
           <span class="eyebrow-accent" aria-hidden="true"></span>
           <span class="eyebrow-text">03 // TIMELINE &amp; RENAMES</span>
         </div>
-        <h2 class="section-title" id="secTitle03">聊天时间曲线与群名编年史 <span class="scope-tag scope-combined">296 天 · 13 次改名</span></h2>
+        <h2 class="section-title" id="secTitle03">聊天节奏与群名编年史 <span class="scope-tag scope-combined">296 天 · 13 次改名</span></h2>
       </div>
     </div>
 
@@ -215,7 +213,7 @@
       <article class="recap-card timeline-chart-card">
         <div class="card-toolbar">
           <div class="tab-row" id="timelineViewTabs" role="tablist" aria-label="时间图表视图">
-            <button type="button" class="skew-tab active" role="tab" aria-selected="true" data-tl-view="monthly"><span class="unskew">月度堆叠</span></button>
+            <button type="button" class="skew-tab active" role="tab" aria-selected="true" data-tl-view="monthly"><span class="unskew">月度</span></button>
             <button type="button" class="skew-tab" role="tab" aria-selected="false" data-tl-view="daily"><span class="unskew">每日</span></button>
             <button type="button" class="skew-tab" role="tab" aria-selected="false" data-tl-view="weekday"><span class="unskew">星期</span></button>
             <button type="button" class="skew-tab" role="tab" aria-selected="false" data-tl-view="hourly"><span class="unskew">24 小时</span></button>
@@ -237,14 +235,14 @@
       </article>
 
       <article class="recap-card dayparts-card">
-        <h3 class="card-heading accent-yellow">一天里的群聊 &amp; 连续纪录</h3>
+        <h3 class="card-heading accent-yellow">一天里的群聊</h3>
         <div id="dayPartsContent"></div>
       </article>
     </div>
 
     <details class="recap-card imas-details-card" id="monthlyDetailsCard">
       <summary class="imas-details-summary">
-        <span>展开 10 个月完整数据明细（3 月与 12 月仅计覆盖日期）</span>
+        <span>展开各月数据明细</span>
         <span class="details-chevron" aria-hidden="true">▾</span>
       </summary>
       <div class="audit-table-wrap" id="monthlyTableWrap"></div>
@@ -252,12 +250,11 @@
 
     <article class="recap-card renames-card" id="renamesCard">
       <div class="card-toolbar">
-        <h3 class="card-heading accent-red">最忙的两个小时，群名都变了 · 13 次群名记录</h3>
+        <h3 class="card-heading accent-red">最忙的两个小时，群名刚好都换了 · 13 次改名记录</h3>
         <span class="count-pill" id="renameCountPill">13 次</span>
       </div>
       <div id="renamePeaksContent"></div>
       <div class="rename-timeline" id="renameTimeline"></div>
-      <p class="chart-caption">两个高峰整点小时与改名操作在时间上重合，未证明因果关系；11 月 11 日 <code>↑RBABAB</code> 仅持续 18 秒即改为 <code>↑BRABAB</code>，12 月 6 日竖线串持续 1 分 48 秒。</p>
     </article>
   </section>
 
@@ -269,15 +266,14 @@
           <span class="eyebrow-accent" aria-hidden="true"></span>
           <span class="eyebrow-text">04 // INTERACTION &amp; STICKERS</span>
         </div>
-        <h2 class="section-title" id="secTitle04">引用互动与消息构成 <span class="scope-tag scope-single">95 组跨账号引用</span></h2>
+        <h2 class="section-title" id="secTitle04">互动与表情包 <span class="scope-tag scope-single">95 组引用搭档</span></h2>
       </div>
     </div>
 
     <div class="interaction-top-grid">
       <article class="recap-card">
         <div class="card-toolbar">
-          <h3 class="card-heading accent-blue">跨账号引用关系网络图</h3>
-          <span class="toolbar-hint">仅计引用，不含普通接话与 @</span>
+          <h3 class="card-heading accent-blue">引用互动关系图</h3>
         </div>
         <div class="network-stage" id="networkSvgStage"></div>
         <div class="network-pair-summary" id="networkPairSummary"></div>
@@ -293,7 +289,7 @@
         <div class="pair-filter-bar">
           <div class="recap-search-wrap">
             <svg class="recap-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="search" class="recap-input" id="pairSearchInput" placeholder="单人或空格双人搜索，如：Vivo luzen" aria-label="搜索引用搭档">
+            <input type="search" class="recap-input" id="pairSearchInput" placeholder="单人或空格双人搜索，如：A B" aria-label="搜索引用搭档">
             <button type="button" class="recap-search-clear" id="pairSearchClear" aria-label="清空引用搜索" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
@@ -321,7 +317,7 @@
       </article>
 
       <article class="recap-card">
-        <h3 class="card-heading accent-yellow">全群消息类型构成</h3>
+        <h3 class="card-heading accent-yellow">群里都在发什么</h3>
         <div class="emoji-layout" id="kindsBreakdownContent"></div>
         <div class="kinds-other-pills" id="kindsOtherPills"></div>
       </article>
@@ -329,36 +325,34 @@
 
     <article class="recap-card top-stickers-card" id="topStickersCard">
       <div class="card-toolbar">
-        <h3 class="card-heading accent-blue">热门动画表情 Top 5（按资源路径）</h3>
-        <span class="toolbar-hint" id="stickersHeaderHint">8,780 条动画表情 · 677 个路径</span>
+        <h3 class="card-heading accent-blue">本群热门表情包 Top 10</h3>
+        <span class="toolbar-hint" id="stickersHeaderHint">点击可放大预览与保存</span>
       </div>
-      <div class="imas-stickers-grid" id="topStickersGrid"></div>
-      <p class="chart-caption">有本地资源路径的 8,146 条动画表情共分出 677 类，另有 634 条缺路径仅计入总数。原始表情动图未随导包打包；按路径视为同款，未做视觉去重。</p>
+      <div class="stickers-grid" id="topStickersGrid"></div>
     </article>
   </section>
 
-  <!-- 05 // KEYWORDS, PHRASES & AUDIT -->
+  <!-- 05 // TOPICS & PHRASES -->
   <section class="recap-section" id="keywords" data-section="keywords" aria-labelledby="secTitle05">
     <div class="section-head">
       <div class="section-head-left">
         <div class="eyebrow-ribbon section-eyebrow">
           <span class="eyebrow-accent" aria-hidden="true"></span>
-          <span class="eyebrow-text">05 // TOPICS, PHRASES &amp; AUDIT</span>
+          <span class="eyebrow-text">05 // TOPICS &amp; PHRASES</span>
         </div>
-        <h2 class="section-title" id="secTitle05">精选梗词、复读与昵称核对 <span class="scope-tag scope-single">可溯源统计</span></h2>
+        <h2 class="section-title" id="secTitle05">年度热梗与口头禅 <span class="scope-tag scope-single">im@s @ HKU</span></h2>
       </div>
     </div>
 
     <article class="recap-card">
       <div class="card-toolbar">
-        <div class="tab-row" id="keywordViewTabs" role="tablist" aria-label="梗词与核对视图">
-          <button type="button" class="skew-tab active" role="tab" aria-selected="true" data-kw-view="topics"><span class="unskew">精选话题词 (11)</span></button>
-          <button type="button" class="skew-tab" role="tab" aria-selected="false" data-kw-view="phrases"><span class="unskew">高频短句 &amp; 复读</span></button>
-          <button type="button" class="skew-tab" role="tab" aria-selected="false" data-kw-view="audit"><span class="unskew">昵称核对表 (26)</span></button>
+        <div class="tab-row" id="keywordViewTabs" role="tablist" aria-label="热梗视图">
+          <button type="button" class="skew-tab active" role="tab" aria-selected="true" data-kw-view="topics"><span class="unskew">高频话题 (11)</span></button>
+          <button type="button" class="skew-tab" role="tab" aria-selected="false" data-kw-view="phrases"><span class="unskew">口头禅 &amp; 复读名场面</span></button>
         </div>
-        <div class="tab-row" id="topicSortTabs" role="group" aria-label="话题词排序">
+        <div class="tab-row" id="topicSortTabs" role="group" aria-label="话题排序">
           <button type="button" class="skew-tab active" data-topic-sort="active_days" aria-pressed="true"><span class="unskew">按出现天数</span></button>
-          <button type="button" class="skew-tab" data-topic-sort="messages" aria-pressed="false"><span class="unskew">按命中条数</span></button>
+          <button type="button" class="skew-tab" data-topic-sort="messages" aria-pressed="false"><span class="unskew">按提及次数</span></button>
         </div>
       </div>
 
@@ -380,8 +374,8 @@
 
     <div class="submit-stage memories-stage">
       <div class="memories-copy">
-        <span class="submit-kicker">IM@S @ HKU 2026 // 感谢每一位在群里发消息的制作人</span>
-        <h3 class="memories-title">39,190 条消息，群名最后改成了 Gong Cha?</h3>
+        <span class="submit-kicker">IM@S @ HKU 2026 // 感谢每一位在群里冒泡的制作人</span>
+        <h3 class="memories-title">39,190 条消息，年末群名定格在 Gong Cha?</h3>
         <p class="memories-desc" id="memoriesDesc">2026.03.06 — 2026.12.26 · 连续活跃 252 天 · 最热一天 2026.11.28（613 条）</p>
         <div class="memories-stats" id="memoriesStats"></div>
       </div>
@@ -407,11 +401,11 @@
 <footer class="page-footer recap-footer">
   <div class="footer-inner">
     <p class="footer-brand">im@s @ HKU | Gong Cha? · 2026 群聊年度报告</p>
-    <p class="footer-disclaimer">数据说明：Moect 本地导出，香港时间 2026-03-06 19:00 至 12-26 20:00。39,643 条记录扣除 453 条系统消息，保留 39,190 条有效消息（含 3 条无发送者 ID 记录）。按账号区分发言者，群名取系统记录；字数与短句仅计文本及引用正文，字数剔除空白，短句去首尾空白后精确匹配；复读指相邻的相同正文或同路径表情（至少两个账号，无时间上限）；互动仅计引用，未推断 @ 对象。如需更正或隐藏个人信息，请联系群主 Vivo Walker。</p>
+    <p class="footer-disclaimer">这份年报记录了大家在群里的一年。如需更正或隐藏个人信息，请联系群管处理。</p>
   </div>
 </footer>
 
-<!-- Dialog: Personal Recap / All 26 Members -->
+<!-- Dialog A: Personal Recap / All 26 Members -->
 <dialog class="recap-dialog personal-dialog" id="personalDialog" aria-labelledby="personalDialogTitle">
   <div class="dialog-panel">
     <div class="dialog-bar">
@@ -433,7 +427,7 @@
         <div class="personal-search-row">
           <div class="recap-search-wrap">
             <svg class="recap-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="search" class="recap-input" id="memberSearchInput" placeholder="输入群友昵称或历史别名…" aria-label="搜索群友昵称或历史别名">
+            <input type="search" class="recap-input" id="memberSearchInput" placeholder="输入群友昵称或曾用名…" aria-label="搜索群友昵称或曾用名">
             <button type="button" class="recap-search-clear" id="memberSearchClear" aria-label="清空搜索" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
@@ -443,7 +437,7 @@
 
         <div class="tab-row personal-sort-tabs" id="personalSortTabs" role="group" aria-label="列表排序维度">
           <button type="button" class="skew-tab active" data-sort-metric="messages"><span class="unskew">发言</span></button>
-          <button type="button" class="skew-tab" data-sort-metric="stickers"><span class="unskew">动画表情</span></button>
+          <button type="button" class="skew-tab" data-sort-metric="stickers"><span class="unskew">表情包</span></button>
           <button type="button" class="skew-tab" data-sort-metric="images"><span class="unskew">图片</span></button>
           <button type="button" class="skew-tab" data-sort-metric="quotes"><span class="unskew">引用</span></button>
           <button type="button" class="skew-tab" data-sort-metric="night"><span class="unskew">凌晨</span></button>
@@ -456,6 +450,23 @@
       <!-- Detail View -->
       <div id="personalDetailView" hidden></div>
     </div>
+  </div>
+</dialog>
+
+<!-- Dialog B: Sticker Preview -->
+<dialog class="recap-dialog sticker-dialog" id="stickerPreviewDialog" aria-labelledby="stickerDialogTitle">
+  <div class="dialog-panel">
+    <div class="dialog-bar">
+      <div class="dialog-bar-left">
+        <span class="dialog-kicker" id="stickerDialogKicker">TOP STICKER</span>
+        <h2 class="dialog-title" id="stickerDialogTitle">热门表情包预览</h2>
+      </div>
+      <button type="button" class="modal-close" data-dialog-close aria-label="关闭表情包预览">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span>关闭</span>
+      </button>
+    </div>
+    <div class="dialog-scroll sticker-dialog-body" id="stickerDialogBody"></div>
   </div>
 </dialog>
 

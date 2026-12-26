@@ -7,41 +7,60 @@
   letter-spacing: -0.04em;
 }
 
-.export-star {
-  color: var(--coral);
-  font-weight: 900;
-  margin-left: 1px;
+/* ===== Overview: Aug 1 Growth & Peak Days Top 5 ===== */
+.split-growth-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
 
-.export-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 7px;
-  background: var(--yellow-soft);
-  color: var(--ink);
+.split-growth-tile {
+  padding: 11px 12px;
+  background: var(--surface-tint);
   border: 1.5px solid var(--border-ink);
-  transform: skewX(-10deg);
-  font-size: 11px;
-  font-weight: 800;
-  margin-left: 6px;
-  vertical-align: middle;
-}
-
-/* ===== Overview: Aug 1 Split & Peak Days Top 5 ===== */
-.split-note-box {
-  margin-top: 12px;
-  padding: 10px 12px;
-  background: var(--yellow-soft);
-  border: 1.5px solid var(--border-ink);
-  border-left: 4px solid var(--coral);
+  border-left: 4px solid var(--kirameki);
   border-radius: 2px;
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--ink-body);
+  min-width: 0;
 }
 
-.split-note-box strong {
+.split-growth-tile.is-coral {
+  border-left-color: var(--coral);
+}
+
+.split-growth-tile.is-green {
+  border-left-color: var(--wechat);
+}
+
+.split-growth-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  margin-bottom: 3px;
+}
+
+.split-growth-val {
+  font-family: var(--font-cond);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.1;
   color: var(--ink);
+}
+
+.split-growth-tile.is-coral .split-growth-val {
+  color: var(--coral);
+}
+
+.split-growth-tile.is-green .split-growth-val {
+  color: var(--wechat-ink);
+}
+
+.split-growth-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-body);
+  margin-top: 3px;
+  line-height: 1.4;
 }
 
 .peak-days-card {
@@ -265,23 +284,6 @@
   border-bottom: none;
 }
 
-.imas-table td.cell-wrap {
-  white-space: normal;
-  min-width: 180px;
-  text-align: left;
-  line-height: 1.5;
-}
-
-.imas-table tr.is-clickable {
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .imas-table tr.is-clickable:hover td {
-    background: var(--yellow-soft);
-  }
-}
-
 .renames-card {
   margin-top: 18px;
 }
@@ -409,7 +411,7 @@
   vertical-align: middle;
 }
 
-/* ===== Interaction: Kinds Pills & Top 5 Stickers (No Fake Images) ===== */
+/* ===== Interaction: Kinds Pills & Sticker Preview Stats ===== */
 .kinds-other-pills {
   display: flex;
   flex-wrap: wrap;
@@ -434,82 +436,11 @@
   margin-left: 3px;
 }
 
-.imas-stickers-grid {
+.imas-sticker-stats {
+  width: 100%;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.imas-sticker-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 13px 13px 12px;
-  background: var(--surface-tint);
-  border: 2px solid var(--border-ink);
-  border-radius: 3px;
-  box-shadow: 3px 3px 0 var(--shadow-color);
-  min-width: 0;
-}
-
-.imas-sticker-tile.is-r1 {
-  background: linear-gradient(155deg, #FFF5F5 0%, var(--surface) 58%, #FFF7D6 100%);
-  border-color: var(--coral);
-}
-
-.imas-sticker-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.imas-sticker-badge {
-  padding: 1px 8px;
-  border: 1.5px solid var(--border-ink);
-  border-radius: 2px;
-  transform: skewX(-12deg);
-  font-family: var(--font-cond);
-  font-style: italic;
-  font-weight: 800;
-  font-size: 14px;
-  background: var(--ink-surface);
-  color: #FFFFFF;
-}
-
-.imas-sticker-tile.is-r1 .imas-sticker-badge { background: var(--coral-fill); }
-.imas-sticker-tile.is-r2 .imas-sticker-badge { background: var(--kirameki-fill); }
-.imas-sticker-tile.is-r3 .imas-sticker-badge { background: var(--yellow); color: var(--ink-dark); }
-
-.imas-sticker-dates {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ink-muted);
-}
-
-.imas-sticker-count {
-  font-family: var(--font-cond);
-  font-style: italic;
-  font-weight: 800;
-  font-size: 32px;
-  line-height: 1;
-  color: var(--ink);
-}
-
-.imas-sticker-count small {
-  font-family: var(--font-sans);
-  font-style: normal;
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--ink-muted);
-  margin-left: 3px;
-}
-
-.imas-sticker-sub {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ink-body);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
 
 /* ===== Keywords: Curated Topics, Phrases & Repeat Highlights ===== */
@@ -708,15 +639,6 @@
   color: var(--ink-body);
 }
 
-.audit-section-subhead {
-  font-size: 13.5px;
-  font-weight: 900;
-  color: var(--ink);
-  margin: 18px 0 8px;
-  padding-left: 8px;
-  border-left: 3px solid var(--coral);
-}
-
 /* ===== Personal Modal Additions ===== */
 .alias-chips {
   display: flex;
@@ -757,8 +679,7 @@
 }
 
 /* ===== Dark Mode Overrides ===== */
-html[data-theme="dark"] .peak-day-tile.is-top1,
-html[data-theme="dark"] .imas-sticker-tile.is-r1 {
+html[data-theme="dark"] .peak-day-tile.is-top1 {
   background: linear-gradient(155deg, #24161B 0%, #171924 58%, #262112 100%);
 }
 
@@ -768,8 +689,7 @@ html[data-theme="dark"] .rename-item.is-highlight {
 
 /* ===== Responsive ===== */
 @media (max-width: 1024px) {
-  .peak-days-grid,
-  .imas-stickers-grid {
+  .peak-days-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
@@ -783,8 +703,11 @@ html[data-theme="dark"] .rename-item.is-highlight {
 }
 
 @media (max-width: 720px) {
-  .peak-days-grid,
-  .imas-stickers-grid {
+  .split-growth-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .peak-days-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
@@ -796,16 +719,19 @@ html[data-theme="dark"] .rename-item.is-highlight {
 }
 
 @media (max-width: 440px) {
-  .peak-days-grid,
-  .imas-stickers-grid {
+  .peak-days-grid {
     grid-template-columns: 1fr;
+  }
+
+  .imas-sticker-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
   }
 }
 
 /* ===== Print ===== */
 @media print {
-  .peak-days-grid,
-  .imas-stickers-grid {
+  .peak-days-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
     gap: 8px !important;
   }
@@ -817,7 +743,6 @@ html[data-theme="dark"] .rename-item.is-highlight {
   }
 
   .peak-day-tile,
-  .imas-sticker-tile,
   .rename-peak-box {
     box-shadow: none !important;
     break-inside: avoid;
@@ -827,8 +752,7 @@ html[data-theme="dark"] .rename-item.is-highlight {
     display: none !important;
   }
 
-  html[data-theme="dark"] .peak-day-tile.is-top1,
-  html[data-theme="dark"] .imas-sticker-tile.is-r1 {
+  html[data-theme="dark"] .peak-day-tile.is-top1 {
     background: #FFFFFF !important;
   }
 }
