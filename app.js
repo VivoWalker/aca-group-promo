@@ -1411,13 +1411,11 @@
     if (!info) return;
     const ov = info.overview;
     const peak = ov.peak_day;
-    const peakParts = String(peak.date || '').split('.');
-    const peakShort = peakParts.length === 3 ? `${Number(peakParts[1])} 月 ${Number(peakParts[2])} 日` : peak.date;
     const byG1 = ov.by_group?.find((g) => g.key === 'group1');
     const byG2 = ov.by_group?.find((g) => g.key === 'group2');
 
     // Ticker highlight injection
-    const tickerText = zh(`RECAP // 2026 微信一群+二群共聊 ${ov.total_messages.toLocaleString('zh-CN')} 条消息 · 最热一天 ${peakShort} ${peak.messages.toLocaleString('zh-CN')} 条`);
+    const tickerText = zh(`RECAP // 2026 微信一群+二群共聊 ${ov.total_messages.toLocaleString('zh-CN')} 条消息 · 最热一天 ${peak.messages.toLocaleString('zh-CN')} 条`);
     document.querySelectorAll('.ticker-group').forEach((grp) => {
       let span = grp.querySelector('.ticker-recap-highlight');
       let sep = grp.querySelector('.ticker-recap-sep');
@@ -1443,7 +1441,7 @@
           <div class="recap-summary-kpi"><span>${esc(zh('双群消息总数'))}</span><strong>${ov.total_messages.toLocaleString('zh-CN')}</strong></div>
           <div class="recap-summary-kpi"><span>${esc(zh('发言群友'))}</span><strong>${ov.unique_active_members.toLocaleString('zh-CN')}</strong></div>
           <div class="recap-summary-kpi"><span>${esc(zh('活跃天数'))}</span><strong>${ov.active_days}</strong></div>
-          <div class="recap-summary-kpi"><span>${esc(zh(`最热一天 (${peak.date})`))}</span><strong>${peak.messages.toLocaleString('zh-CN')}</strong></div>
+          <div class="recap-summary-kpi"><span>${esc(zh('最热一天'))}</span><strong>${peak.messages.toLocaleString('zh-CN')}</strong></div>
         </div>
         <div class="recap-summary-groups">
           <div class="recap-group-box">

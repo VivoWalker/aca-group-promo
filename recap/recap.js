@@ -169,6 +169,10 @@
     return `${p.a}|${p.b}`;
   }
 
+  function recapPeriod(meta) {
+    return meta.start_date.slice(0, 7) + ' - ' + meta.end_date.slice(0, 7);
+  }
+
   function parseIsoDate(dotDate) {
     const [y, m, d] = String(dotDate).split('.').map(Number);
     return new Date(Date.UTC(y, m - 1, d));
@@ -346,8 +350,7 @@
     const byG2 = ov.by_group.find((g) => g.key === 'group2');
 
     document.getElementById('heroSubtitle').textContent =
-      `${meta.start_date} — ${meta.end_date} · 微信一群 & 微信二群`;
-    document.getElementById('heroSnapDate').textContent = meta.end_date;
+      `${recapPeriod(meta)} · 微信一群 & 微信二群`;
     document.getElementById('heroBigMessages').textContent = fmt(ov.total_messages);
     document.getElementById('heroMiniSplit').innerHTML = `
       <div class="mini-split-item">
@@ -362,8 +365,7 @@
       </div>
     `;
 
-    document.getElementById('overviewRangeNote').textContent =
-      `${meta.start_date} — ${meta.end_date}`;
+    document.getElementById('overviewRangeNote').textContent = recapPeriod(meta);
 
     const kpis = [
       { cls: '', label: '双群总消息', val: fmt(ov.total_messages), sub: `日均 ${ov.daily_avg.toFixed(1)} 条` },
@@ -394,7 +396,7 @@
       </div>
       <div class="share-block">
         <div class="share-header">
-          <span class="share-title">同期 ${overlap.days} 天对比（08.26 — 12.22）</span>
+          <span class="share-title">同期 ${overlap.days} 天对比</span>
         </div>
         <div class="share-svg-wrap">${buildShareSvg(overlap.g1Pct, overlap.g2Pct)}</div>
         <div class="share-legend">
@@ -407,7 +409,7 @@
     const peak = ov.peak_day;
     document.getElementById('peakDayContent').innerHTML = `
       <div class="peak-date-row">
-        <span class="peak-date">${escapeHtml(peak.date)}</span>
+        <span class="peak-date">${escapeHtml(peak.date.slice(0, 7))}</span>
         <span class="peak-weekday">${escapeHtml(peak.weekday)}</span>
       </div>
       <div class="peak-metrics">
@@ -418,8 +420,7 @@
     `;
 
     // 06 // Memories
-    document.getElementById('memoriesDesc').textContent =
-      `${meta.start_date} — ${meta.end_date} · 最热一天 ${peak.date}（${fmt(peak.messages)} 条）`;
+    document.getElementById('memoriesDesc').textContent = recapPeriod(meta);
     document.getElementById('memoriesStats').innerHTML = [
       [fmt(ov.total_messages), '条消息'],
       [fmt(ov.unique_active_members), '位群友发言'],
@@ -532,13 +533,13 @@
       legendEl.innerHTML = scope === 'combined'
         ? `<span class="legend-item"><span class="dot dot-g1"></span>微信一群</span>
            <span class="legend-item"><span class="dot dot-g2"></span>微信二群</span>
-           <span class="legend-item"><span class="dot dot-peak"></span>选中 / 08.25 启用</span>`
+           <span class="legend-item"><span class="dot dot-peak"></span>选中 / 二群启用</span>`
         : `<span class="legend-item"><span class="heat-swatch" style="background:${ct[scope]}"></span>${GROUP_LABELS[scope]}</span>
            <span class="legend-item"><span class="heat-swatch" style="background:${ct.peak}"></span>选中 / 最高月</span>`;
     } else if (view === 'daily') {
       renderDailyAreaSvg(stage, tl);
       legendEl.innerHTML = `<span class="legend-item"><span class="heat-swatch" style="background:${scope === 'group2' ? ct.group2 : ct.group1}"></span>每日消息数</span>
-        ${scope === 'combined' ? '<span class="legend-item"><span class="dot dot-peak"></span>08.25 二群启用</span>' : ''}`;
+        ${scope === 'combined' ? '<span class="legend-item"><span class="dot dot-peak"></span>8 月二群启用</span>' : ''}`;
     } else if (view === 'weekday') {
       renderSimpleBarSvg(stage, tl.weekday, (d) => d.label, scope === 'group2' ? ct.group2 : ct.group1);
       legendEl.innerHTML = `<span class="legend-item"><span class="heat-swatch" style="background:${ct.peak}"></span>选中 / 最高星期</span>`;
@@ -578,7 +579,7 @@
         const c2 = state.data.groups.group2.timeline.daily.find((d) => d.date === p.date)?.count || 0;
         extra += ` · 一群 ${fmt(c1)} / 二群 ${fmt(c2)}`;
       }
-      el.innerHTML = `<span class="readout-label">${escapeHtml(p.date)}（${escapeHtml(p.weekday)}）</span>
+      el.innerHTML = `<span class="readout-label">${escapeHtml(p.date.slice(0, 7))}（${escapeHtml(p.weekday)}）</span>
         <span class="readout-val">${fmt(p.count)} 条</span>
         <span class="readout-detail">${escapeHtml(extra)}</span>`;
     } else if (view === 'weekday') {
@@ -668,7 +669,7 @@
         svgEl('line', { x1: mx, y1: pad.t - 8, x2: mx, y2: pad.t + ch, stroke: ct.peak, 'stroke-width': 1.8, 'stroke-dasharray': '4 3' }, svg);
         svgEl('rect', { x: mx - 48, y: 4, width: 96, height: 18, rx: 2, fill: ct.yellow, stroke: ct.darkInk, 'stroke-width': 1.2 }, svg);
         const mt = svgEl('text', { x: mx, y: 16.5, 'text-anchor': 'middle', fill: ct.darkInk, 'font-size': 10, 'font-weight': 900 }, svg);
-        mt.textContent = '08.25 二群启用';
+        mt.textContent = '8 月二群启用';
       }
     }
   }
@@ -719,7 +720,7 @@
         svgEl('line', { x1: mx, y1: pad.t - 8, x2: mx, y2: pad.t + ch, stroke: ct.peak, 'stroke-width': 1.8, 'stroke-dasharray': '4 3' }, svg);
         svgEl('rect', { x: Math.min(W - 104, Math.max(pad.l, mx - 48)), y: 4, width: 96, height: 18, rx: 2, fill: ct.yellow, stroke: ct.darkInk, 'stroke-width': 1.2 }, svg);
         const mt = svgEl('text', { x: Math.min(W - 56, Math.max(pad.l + 48, mx)), y: 16.5, 'text-anchor': 'middle', fill: ct.darkInk, 'font-size': 10, 'font-weight': 900 }, svg);
-        mt.textContent = '08.25 二群启用';
+        mt.textContent = '8 月二群启用';
       }
     }
 
@@ -817,7 +818,7 @@
       cell.style.gridColumn = 2 + (parseIsoDate(day.date).getUTCDay() + 6) % 7;
       cell.style.backgroundColor = day.count === peak ? ct.peak : ct.heatColors[day.level];
       cell.style.color = day.count === peak || day.level >= 3 ? (ct.isDark ? ct.darkInk : '#fff') : ct.ink;
-      cell.setAttribute('aria-label', day.date + ' ' + day.weekday + '，' + fmt(day.count) + ' 条消息');
+      cell.setAttribute('aria-label', day.date.slice(0, 7) + ' ' + day.weekday + ' ' + cell.textContent + '日' + '，' + fmt(day.count) + ' 条消息');
       cell.tabIndex = idx === state.timelineIdx ? 0 : -1;
       cell.setAttribute('aria-pressed', String(idx === state.timelineIdx));
       if (idx === state.timelineIdx) selected = cell;
@@ -886,7 +887,7 @@
         class: 'svg-cell'
       }, svg);
       const title = svgEl('title', {}, rect);
-      title.textContent = `${d.date} (${d.weekday}): ${fmt(d.count)} 条 / ${fmt(d.members)} 位群友`;
+      title.textContent = `${d.date.slice(0, 7)} (${d.weekday}): ${fmt(d.count)} 条 / ${fmt(d.members)} 位群友`;
       rect.addEventListener('click', () => { state.timelineIdx = idx; renderTimelineSection(); });
     });
   }
@@ -1660,7 +1661,7 @@
       peers.forEach((pt, i) => text(memberName(pt.id, group), 42 + 154 * i, 713, 15, '#fff', 144));
       if (!peers.length) text('暂无互动记录', 42, 713, 15, '#fff');
       const meta = state.data.meta;
-      text(meta.start_date + '  —  ' + meta.end_date, 25, 778, 14, ink);
+      text(recapPeriod(meta), 25, 778, 14, ink);
       text('ACA  /  WECHAT RECAP', 343, 778, 13, ink, 176);
       const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('PNG encoding failed');
