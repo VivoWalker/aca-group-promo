@@ -267,8 +267,17 @@ for (const jsonRel of ['recap/data/acahku-2026.json', 'recap/data/index.json', '
     try {
       const parsed = JSON.parse(fs.readFileSync(jp, 'utf8'));
       if (jsonRel === 'recap/data/acahku-2026.json') {
+        const drawOwners = new Map();
         for (const grp of Object.values(parsed?.groups || {})) {
           for (const member of grp?.members || []) {
+            const suffix = member.id?.slice(-6).toUpperCase();
+            if (!/^[A-Z0-9]{6}$/.test(suffix)) {
+              fail(`${jsonRel}: 抽奖编号后缀格式错误`);
+            } else if (drawOwners.has(suffix) && drawOwners.get(suffix) !== member.id) {
+              fail(`${jsonRel}: 不同成员的抽奖编号重复`);
+            } else {
+              drawOwners.set(suffix, member.id);
+            }
             if (member.avatar) addRef(path.posix.join('recap', member.avatar), jsonRel);
           }
           for (const st of grp?.interactions?.emojis?.top_stickers || []) {

@@ -1518,6 +1518,11 @@
     document.getElementById('personalDialogBody').scrollTop = 0;
   }
 
+  // Public draw reference only. The site validator checks suffixes across both groups.
+  function drawCode(member) {
+    return 'ACA29-' + member.id.slice(-6).toUpperCase();
+  }
+
   async function savePersonalPng(button, m, group) {
     const label = button.querySelector('span');
     button.disabled = true;
@@ -1596,8 +1601,9 @@
       rect(42, 103, 82, 82, darkInk);
       if (loaded) ctx.drawImage(photo, 45, 106, 76, 76);
       else text(initialChar(m.name), 63, 157, 36, '#fff', 45);
-      text(m.name, 143, 134, 27, darkInk, 350);
-      text(`发言第 ${m.rank} 名   /   占本群 ${m.share_pct.toFixed(2)}%`, 144, 169, 16, darkInk);
+      text(m.name, 143, 122, 27, darkInk, 350);
+      text(`发言第 ${m.rank} 名   /   占本群 ${m.share_pct.toFixed(2)}%`, 144, 152, 16, darkInk);
+      text('抽奖专属编号  ' + drawCode(m), 144, 181, 16, darkInk);
       panel(222, 198);
       const metrics = [
         ['发言条数', m.messages], ['发言天数', m.active_days], ['最长连续天数', m.longest_streak],
@@ -1689,6 +1695,7 @@
           <div class="personal-hero-info">
             <div class="personal-name">${escapeHtml(m.name)}</div>
             <div class="personal-rank-line">${escapeHtml(GROUP_LABELS[state.activeGroup])} · 第 <strong>#${m.rank}</strong> 名 · 占本群 <strong>${m.share_pct.toFixed(2)}%</strong></div>
+            <div class="personal-rank-line">抽奖专属编号 <strong>${escapeHtml(drawCode(m))}</strong></div>
           </div>
         </div>
         <div class="personal-grid-9">

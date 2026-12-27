@@ -2574,3 +2574,25 @@ html[data-theme="dark"] .recap-dialog::backdrop {
     background-image: radial-gradient(rgba(17, 17, 20, 0.085) 1.15px, transparent 1.15px) !important;
   }
 }
+
+@media print {
+  body:has(#personalDialog[open] #personalDetailView:not([hidden])) > :not(#personalDialog),
+  #personalDialog::backdrop,
+  #personalDialog .modal-close,
+  #personalDialog .detail-back-row {
+    display: none !important;
+  }
+
+  #personalDialog[open]:has(#personalDetailView:not([hidden])) {
+    display: block !important;
+    position: static;
+    width: 100%;
+    max-height: none;
+  }
+
+  #personalDialog .dialog-panel,
+  #personalDialog .dialog-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+}
