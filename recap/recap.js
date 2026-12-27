@@ -1292,6 +1292,7 @@
     document.getElementById('stickerDialogBody').append(download);
     const dlg = document.getElementById('stickerPreviewDialog');
     if (dlg && !dlg.open) dlg.showModal();
+    window.dispatchEvent(new CustomEvent('acahku:dialogtoggle'));
   }
 
   // ===== 05 // Keywords =====
@@ -1517,6 +1518,7 @@
     const dlg = document.getElementById('personalDialog');
     if (!dlg.open) dlg.showModal();
     document.getElementById('personalDialogBody').scrollTop = 0;
+    window.dispatchEvent(new CustomEvent('acahku:dialogtoggle'));
   }
 
   // Public draw reference only. The site validator checks suffixes across both groups.
@@ -2087,6 +2089,231 @@
     populate();
   }
 
+  function initDrawFloater() {
+    const floater = document.getElementById('drawFloater');
+    const actionBtn = document.getElementById('drawFloaterAction');
+    const closeBtn = document.getElementById('drawFloaterClose');
+    const barEl = floater?.querySelector('.draw-floater-bar');
+    if (!floater || !actionBtn || !closeBtn) return;
+
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const EDGE_PAD = 8;
+    const SHADOW_PAD = 6;
+    const ANGLE = 0.62; // ~35.5 deg diagonal glide
+
+    let x = 0;
+    let y = 0;
+    let width = 0;
+    let height = 0;
+    let vx = 0;
+    let vy = 0;
+    let toneIdx = 0;
+    let hoverPaused = false;
+    let focusPaused = false;
+    let dismissed = false;
+    let rafId = 0;
+    let lastTs = 0;
+
+    function baseSpeed() {
+      return mobileCharts.matches ? 54 : 76;
+    }
+
+    function hasOpenDialog() {
+      return Boolean(document.querySelector('dialog.recap-dialog[open]'));
+    }
+
+    function bounds() {
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = window.innerHeight;
+      return {
+        minX: EDGE_PAD,
+        minY: EDGE_PAD,
+        maxX: Math.max(EDGE_PAD, vw - width - EDGE_PAD - SHADOW_PAD),
+        maxY: Math.max(EDGE_PAD, vh - height - EDGE_PAD - SHADOW_PAD)
+      };
+    }
+
+    function measure() {
+      width = floater.offsetWidth || 256;
+      height = floater.offsetHeight || 148;
+    }
+
+    function renderPos() {
+      floater.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    }
+
+    function clampToViewport() {
+      measure();
+      const b = bounds();
+      x = Math.min(b.maxX, Math.max(b.minX, x));
+      y = Math.min(b.maxY, Math.max(b.minY, y));
+      renderPos();
+    }
+
+    function syncMotion() {
+      const userPaused = hoverPaused || focusPaused;
+      floater.classList.toggle('is-paused', userPaused);
+      const shouldPause = dismissed || reduced.matches || document.hidden || userPaused || hasOpenDialog();
+      if (shouldPause) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        lastTs = 0;
+        return;
+      }
+      if (!rafId) {
+        lastTs = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function tick(now) {
+      rafId = 0;
+      if (dismissed || reduced.matches || document.hidden || hoverPaused || focusPaused || hasOpenDialog()) {
+        lastTs = 0;
+        return;
+      }
+      if (!lastTs) lastTs = now;
+      const dt = Math.min(0.05, Math.max(0, (now - lastTs) / 1000));
+      lastTs = now;
+
+      const b = bounds();
+      x += vx * dt;
+      y += vy * dt;
+
+      let bounced = false;
+      if (b.maxX > b.minX) {
+        if (x <= b.minX) {
+          x = b.minX;
+          vx = Math.abs(vx);
+          bounced = true;
+        } else if (x >= b.maxX) {
+          x = b.maxX;
+          vx = -Math.abs(vx);
+          bounced = true;
+        }
+      } else {
+        x = b.minX;
+      }
+
+      if (b.maxY > b.minY) {
+        if (y <= b.minY) {
+          y = b.minY;
+          vy = Math.abs(vy);
+          bounced = true;
+        } else if (y >= b.maxY) {
+          y = b.maxY;
+          vy = -Math.abs(vy);
+          bounced = true;
+        }
+      } else {
+        y = b.minY;
+      }
+
+      if (bounced) {
+        toneIdx = (toneIdx + 1) % 3;
+        floater.dataset.bounceTone = String(toneIdx);
+      }
+
+      renderPos();
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function openSearchFromFloater() {
+      hoverPaused = false;
+      focusPaused = false;
+      if (document.activeElement && floater.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
+      openPersonalDialog(null);
+      const searchInput = document.getElementById('memberSearchInput');
+      if (searchInput && !mobileCharts.matches) {
+        requestAnimationFrame(() => searchInput.focus());
+      }
+      syncMotion();
+    }
+
+    floater.hidden = false;
+    measure();
+    const b = bounds();
+    x = Math.max(b.minX, b.maxX - 20);
+    y = Math.max(b.minY, b.maxY - 28);
+    const sp = baseSpeed();
+    vx = -Math.cos(ANGLE) * sp;
+    vy = -Math.sin(ANGLE) * sp;
+    floater.dataset.bounceTone = '0';
+    if (!reduced.matches) renderPos();
+
+    floater.addEventListener('pointerenter', () => {
+      hoverPaused = true;
+      syncMotion();
+    });
+    floater.addEventListener('pointerleave', () => {
+      hoverPaused = false;
+      syncMotion();
+    });
+    floater.addEventListener('mouseenter', () => {
+      hoverPaused = true;
+      syncMotion();
+    });
+    floater.addEventListener('mouseleave', () => {
+      hoverPaused = false;
+      syncMotion();
+    });
+    floater.addEventListener('focusin', (e) => {
+      if (e.target && e.target.matches?.(':focus-visible')) {
+        focusPaused = true;
+        syncMotion();
+      }
+    });
+    floater.addEventListener('focusout', (e) => {
+      if (!floater.contains(e.relatedTarget)) {
+        focusPaused = false;
+        syncMotion();
+      }
+    });
+
+    actionBtn.addEventListener('click', openSearchFromFloater);
+    if (barEl) {
+      barEl.addEventListener('click', (e) => {
+        if (e.target.closest('#drawFloaterClose')) return;
+        openSearchFromFloater();
+      });
+    }
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dismissed = true;
+      syncMotion();
+      floater.hidden = true;
+    });
+
+    document.querySelectorAll('dialog.recap-dialog').forEach((dlg) => {
+      dlg.addEventListener('close', syncMotion);
+    });
+    window.addEventListener('acahku:dialogtoggle', syncMotion);
+    document.addEventListener('visibilitychange', syncMotion);
+    window.addEventListener('resize', () => {
+      if (dismissed || reduced.matches) return;
+      const curSpeed = baseSpeed();
+      const signX = vx < 0 ? -1 : 1;
+      const signY = vy < 0 ? -1 : 1;
+      vx = signX * Math.cos(ANGLE) * curSpeed;
+      vy = signY * Math.sin(ANGLE) * curSpeed;
+      clampToViewport();
+    });
+    reduced.addEventListener('change', () => {
+      if (reduced.matches) {
+        floater.style.transform = '';
+      } else {
+        clampToViewport();
+      }
+      syncMotion();
+    });
+
+    syncMotion();
+  }
+
   async function init() {
     try {
       const res = await fetch(DATA_URL, { cache: 'no-cache' });
@@ -2108,6 +2335,7 @@
     renderHeroAndOverview();
     renderTimelineSection();
     setActiveGroup(getInitialGroupFromUrl(), { fromInit: true });
+    initDrawFloater();
   }
 
   init();

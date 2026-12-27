@@ -1924,6 +1924,213 @@ html {
   .draw-ticket { break-inside: avoid; }
 }
 
+/* ===== Floating Bouncing Annual Draw Popup ===== */
+.draw-floater {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  width: 256px;
+  background: var(--surface);
+  border: 2.5px solid var(--border-ink);
+  border-radius: 3px;
+  box-shadow: 5px 5px 0 var(--shadow-color);
+  will-change: transform;
+  user-select: none;
+  transition: box-shadow 0.16s var(--ease-snap), border-color 0.16s ease;
+}
+
+.draw-floater[hidden] {
+  display: none !important;
+}
+
+.draw-floater.is-paused {
+  border-color: var(--coral);
+  box-shadow: 7px 7px 0 var(--yellow);
+}
+
+.draw-floater-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px 6px 10px;
+  background: var(--coral-fill);
+  color: #FFFFFF;
+  border-bottom: 2px solid var(--border-ink);
+  cursor: pointer;
+  transition: background-color 0.22s ease;
+}
+
+.draw-floater[data-bounce-tone="1"] .draw-floater-bar {
+  background: var(--kirameki-fill);
+}
+
+.draw-floater[data-bounce-tone="2"] .draw-floater-bar {
+  background: var(--wechat-ink);
+}
+
+.draw-floater-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.draw-floater-close {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(17, 17, 20, 0.28);
+  color: #FFFFFF;
+  border: 1.5px solid #111114;
+  border-radius: 2px;
+  flex-shrink: 0;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.draw-floater-close svg {
+  width: 13px;
+  height: 13px;
+}
+
+@media (hover: hover) {
+  .draw-floater-close:hover {
+    background: var(--yellow);
+    color: var(--ink-dark);
+  }
+}
+
+.draw-floater-body {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 11px 12px 12px;
+  border: 0;
+  background: linear-gradient(155deg, var(--yellow-soft) 0%, var(--surface) 64%);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.draw-floater-body:focus-visible,
+.draw-floater-close:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: -3px;
+}
+
+.draw-floater-title {
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.draw-floater-desc {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink-body);
+}
+
+.draw-floater-desc code {
+  padding: 0 5px;
+  background: var(--ink-surface);
+  color: var(--yellow);
+  border-radius: 2px;
+  font: 900 11.5px/1.4 Consolas, monospace;
+}
+
+.draw-floater-cta {
+  align-self: stretch;
+  margin-top: 3px;
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--yellow);
+  color: var(--ink-dark);
+  border: 2px solid var(--border-ink);
+  border-radius: 2px;
+  transform: skewX(-10deg);
+  box-shadow: 3px 3px 0 var(--shadow-color);
+  font-size: 12.5px;
+  font-weight: 900;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s var(--ease-snap);
+}
+
+@media (hover: hover) {
+  .draw-floater-body:hover .draw-floater-cta {
+    background: var(--coral-fill);
+    color: #FFFFFF;
+    transform: skewX(-10deg) translate(-1px, -1px);
+  }
+}
+
+html[data-theme="dark"] .draw-floater-body {
+  background: linear-gradient(155deg, #272213 0%, #171924 64%);
+}
+
+html[data-theme="dark"] .draw-floater.is-paused {
+  box-shadow: 6px 6px 0 var(--yellow);
+}
+
+@media (max-width: 640px) {
+  .draw-floater {
+    width: min(214px, calc(100vw - 24px));
+  }
+
+  .draw-floater-bar {
+    padding: 5px 7px 5px 9px;
+  }
+
+  .draw-floater-badge {
+    font-size: 11px;
+  }
+
+  .draw-floater-body {
+    gap: 5px;
+    padding: 9px 10px 10px;
+  }
+
+  .draw-floater-title {
+    font-size: 13.5px;
+  }
+
+  .draw-floater-desc {
+    font-size: 11.5px;
+  }
+
+  .draw-floater-cta {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw-floater {
+    top: auto;
+    left: auto;
+    right: 16px;
+    bottom: 16px;
+    transform: none !important;
+  }
+}
+
+@media print {
+  .draw-floater {
+    display: none !important;
+  }
+}
+
 .personal-grid-9 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

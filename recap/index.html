@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <script src="../theme.js?v=20261223t"></script>
 <link rel="stylesheet" href="../styles.css?v=20261223t">
-<link rel="stylesheet" href="recap.css?v=20261226draw1">
-<script src="recap.js?v=20261226month1" defer></script>
+<link rel="stylesheet" href="recap.css?v=20261227draw2">
+<script src="recap.js?v=20261227draw2" defer></script>
 </head>
 <body class="recap-body">
 
@@ -411,6 +411,21 @@
     <p class="footer-disclaimer">这份年报记录了大家在群里的一年。如需更正或隐藏个人信息，请联系 ACAHKU 庄友。</p>
   </div>
 </footer>
+
+<!-- Floating Bouncing Annual Draw Popup -->
+<aside class="draw-floater" id="drawFloater" aria-label="年报抽奖入口" hidden>
+  <div class="draw-floater-bar">
+    <span class="draw-floater-badge">★ 年报抽奖进行中</span>
+    <button type="button" class="draw-floater-close" id="drawFloaterClose" aria-label="关闭年报抽奖浮窗" title="关闭">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <button type="button" class="draw-floater-body" id="drawFloaterAction">
+    <strong class="draw-floater-title">点开个人年报就能抽奖！</strong>
+    <span class="draw-floater-desc">搜自己的昵称，解锁并复制专属 <code>ACA29</code> 抽奖编号</span>
+    <span class="draw-floater-cta"><span class="unskew">点我搜个人年报 →</span></span>
+  </button>
+</aside>
 
 <!-- Dialog A: Personal Recap / All Members -->
 <dialog class="recap-dialog personal-dialog" id="personalDialog" aria-labelledby="personalDialogTitle">
