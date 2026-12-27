@@ -1521,6 +1521,8 @@
     window.dispatchEvent(new CustomEvent('acahku:dialogtoggle'));
   }
 
+  const DRAW_FORM_URL = 'https://forms.gle/KxVTq69R1TY6VR8z5';
+
   // Public draw reference only. The site validator checks suffixes across both groups.
   function drawCode(member) {
     return 'ACA29-' + member.id.slice(-6).toUpperCase();
@@ -1546,7 +1548,7 @@
     } finally {
       button.disabled = false;
     }
-    status.textContent = copied ? '✓ 编号已复制' : '请长按或选中编号，手动复制';
+    status.textContent = copied ? '✓ 编号已复制，点「填写抽奖问卷」即可提交！' : '请长按或选中编号，手动复制';
   }
 
   async function savePersonalPng(button, m, group) {
@@ -1729,7 +1731,10 @@
             <strong>★ 凭专属编号参加年报抽奖</strong>
             <div class="draw-code">${escapeHtml(drawCode(m))}</div>
           </div>
-          <button type="button" class="draw-copy">一键复制</button>
+          <div class="draw-actions">
+            <button type="button" class="draw-copy">一键复制</button>
+            <a class="draw-form-btn" href="${DRAW_FORM_URL}" target="_blank" rel="noopener noreferrer">填写抽奖问卷 ↗</a>
+          </div>
           <span role="status"></span>
         </section>
         <div class="personal-grid-9">
