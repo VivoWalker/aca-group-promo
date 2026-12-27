@@ -1631,8 +1631,8 @@
       else text(initialChar(m.name), 63, 157, 36, '#fff', 45);
       text(m.name, 143, 122, 27, darkInk, 350);
       text(`发言第 ${m.rank} 名   /   占本群 ${m.share_pct.toFixed(2)}%`, 144, 152, 16, darkInk);
-      rect(144, 162, 271, 29, darkInk);
-      text('年报抽奖  /  ' + drawCode(m), 153, 182, 16, yellow);
+      rect(144, 162, 344, 29, darkInk);
+      text('年报抽奖(1/17截止)  /  ' + drawCode(m), 153, 182, 15, yellow, 326);
       panel(222, 198);
       const metrics = [
         ['发言条数', m.messages], ['发言天数', m.active_days], ['最长连续天数', m.longest_streak],
@@ -1728,7 +1728,7 @@
         </div>
         <section class="draw-ticket" aria-label="年报抽奖">
           <div>
-            <strong>★ 凭专属编号参加年报抽奖</strong>
+            <strong>★ 凭专属编号参加年报抽奖（1/17 截止）</strong>
             <div class="draw-code">${escapeHtml(drawCode(m))}</div>
           </div>
           <div class="draw-actions">
