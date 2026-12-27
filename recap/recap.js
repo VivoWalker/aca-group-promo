@@ -1523,6 +1523,29 @@
     return 'ACA29-' + member.id.slice(-6).toUpperCase();
   }
 
+  async function copyDrawCode(ticket) {
+    const code = ticket.querySelector('.draw-code');
+    const button = ticket.querySelector('button');
+    const status = ticket.querySelector('[role="status"]');
+    status.textContent = '';
+    button.disabled = true;
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      copied = true;
+    } catch {
+      // Embedded browsers may only support copying a selection inside the dialog.
+      if (!ticket.isConnected || !ticket.closest('dialog[open]')) return;
+      const selection = window.getSelection();
+      selection.selectAllChildren(code);
+      try { copied = document.execCommand('copy'); } catch {}
+      if (copied) selection.removeAllRanges();
+    } finally {
+      button.disabled = false;
+    }
+    status.textContent = copied ? '✓ 编号已复制' : '请长按或选中编号，手动复制';
+  }
+
   async function savePersonalPng(button, m, group) {
     const label = button.querySelector('span');
     button.disabled = true;
@@ -1603,7 +1626,8 @@
       else text(initialChar(m.name), 63, 157, 36, '#fff', 45);
       text(m.name, 143, 122, 27, darkInk, 350);
       text(`发言第 ${m.rank} 名   /   占本群 ${m.share_pct.toFixed(2)}%`, 144, 152, 16, darkInk);
-      text('抽奖专属编号  ' + drawCode(m), 144, 181, 16, darkInk);
+      rect(144, 162, 271, 29, darkInk);
+      text('年报抽奖  /  ' + drawCode(m), 153, 182, 16, yellow);
       panel(222, 198);
       const metrics = [
         ['发言条数', m.messages], ['发言天数', m.active_days], ['最长连续天数', m.longest_streak],
@@ -1695,9 +1719,16 @@
           <div class="personal-hero-info">
             <div class="personal-name">${escapeHtml(m.name)}</div>
             <div class="personal-rank-line">${escapeHtml(GROUP_LABELS[state.activeGroup])} · 第 <strong>#${m.rank}</strong> 名 · 占本群 <strong>${m.share_pct.toFixed(2)}%</strong></div>
-            <div class="personal-rank-line">抽奖专属编号 <strong>${escapeHtml(drawCode(m))}</strong></div>
           </div>
         </div>
+        <section class="draw-ticket" aria-label="年报抽奖">
+          <div>
+            <strong>★ 凭专属编号参加年报抽奖</strong>
+            <div class="draw-code">${escapeHtml(drawCode(m))}</div>
+          </div>
+          <button type="button" class="draw-copy">一键复制</button>
+          <span role="status"></span>
+        </section>
         <div class="personal-grid-9">
           <div class="p9-cell"><span>发言条数</span><strong>${fmt(m.messages)}</strong></div>
           <div class="p9-cell"><span>发言天数</span><strong>${fmt(m.active_days)}</strong></div>
@@ -1731,6 +1762,8 @@
         </div>
       `;
       const saveBtn = document.getElementById('savePersonalPng');
+      const ticket = detailView.querySelector('.draw-ticket');
+      ticket.querySelector('button').addEventListener('click', () => copyDrawCode(ticket));
       const group = state.activeGroup;
       saveBtn.addEventListener('click', () => savePersonalPng(saveBtn, m, group));
     } else {
