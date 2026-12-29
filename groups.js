@@ -6,8 +6,8 @@ window.ACA_DATA = {
     posterThumb: 'assets/thumbs/official-poster.webp',
     posterSize: [1080, 1528],
     posterFull: '素材/Wechat promotion poster.jpg',
-    lastUpdatedLabel: '2026.12.13',
-    lastUpdatedShort: '12/13'
+    lastUpdatedLabel: '2026.12.26',
+    lastUpdatedShort: '12/26'
   },
 
   officialAdmins: [
@@ -177,7 +177,15 @@ window.ACA_DATA = {
       qr: '宣群资料/QRim@s.jpg?v=2',
       qrSize: [888, 1128],
       addedAt: '2026-08-12',
-      keywords: 'imas iM@S 偶像大师 二偶 制作人 P 学偶 sc ml cg'
+      keywords: 'imas iM@S 偶像大师 二偶 制作人 P 学偶 sc ml cg',
+      recap: {
+        url: 'recap/imas/',
+        kicker: '2026 GROUP RECAP',
+        badge: 'Gong Cha?',
+        title: 'im@s @ HKU · 2026 群聊年度报告',
+        summary: '39,190 条消息 · 26 位群友 · 252 天连续活跃 · 13 次改群名',
+        cta: '查看 2026 群聊年报 →'
+      }
     },
     {
       id: 'rhythm-wx',
@@ -313,6 +321,16 @@ window.ACA_DATA = {
   ],
 
   updateLogs: [
+    {
+      time: '2026-12-23 22:56',
+      iso: '2026-12-23T22:56:00+08:00',
+      text: '新增全局深色模式，支持自动跟随系统外观与顶栏一键切换，并在同好群目录和 2026 微信双群年报之间同步生效。'
+    },
+    {
+      time: '2026-12-23 15:50',
+      iso: '2026-12-23T15:50:00+08:00',
+      text: '上线 2026 ACAHKU 微信一群 & 二群年度报告，涵盖双群总览、群友活跃榜、时间曲线与日历热力图、互动关系图、热门表情包 Top 10、复读金句、热梗词云及个人年报长图。'
+    },
     {
       time: '2026-12-13 19:46',
       iso: '2026-12-13T19:46:00+08:00',

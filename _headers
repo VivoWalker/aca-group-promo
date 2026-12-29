@@ -50,3 +50,15 @@
 # Prevent search engines from indexing spreadsheets if deployed from repo root
 /*.xlsx
   X-Robots-Tag: noindex, nofollow
+
+# 2026 WeChat Dual-Group Recap: always revalidate and block search indexing
+/recap/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+  Cache-Control: public, max-age=0, must-revalidate
+
+/recap/data/*.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+/recap/assets/stickers/*.webp
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
